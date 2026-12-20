@@ -171,3 +171,55 @@ body.big #stage{height:100dvh!important}
 #dof,#blurValue{color:#8be8ce;font-variant-numeric:tabular-nums}
 #focusCriterion{margin-bottom:10px}
 #stop .control{margin-top:16px}
+.courseLink{display:block;text-align:center;margin:10px 0 14px;color:#88dece;text-decoration:none;font-size:13px;padding:6px 0}
+#cityCards{display:flex;gap:7px}
+#cityCards button{display:grid;flex:1;min-width:0;padding:4px;gap:3px;border:1px solid #42444c;font-size:13px}
+#cityCards button[aria-pressed=true]{border-color:var(--gold)}
+#cityCards small{font-size:11px;color:#c7c9cf}
+#cityCards canvas{width:100%;height:65px;object-fit:contain;position:static;border-radius:7px;background:#0d0e10}
+#cityPlan{background:#1e2025;padding:8px;border-radius:11px}
+#cityWait{position:fixed;z-index:12;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;border-radius:10px;padding:4px 8px 4px 14px;background:#26272b;white-space:nowrap}
+#cityWait button{color:var(--gold)}
+.cityStart button,#paintOn,#paintOff{font-size:13px;min-height:39px}
+#quickCity{margin-block:10px;border:1px solid #5c827b;color:#9de4d7}
+#course{width:min(100%,1360px);margin:auto;padding:0 26px 30px}
+.studyNav{display:flex;gap:20px;align-items:center;border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:24px}
+.studyNav a{font-weight:700;font-size:20px;color:var(--gold);text-decoration:none;white-space:nowrap}
+.studyNav select{width:min(65%,510px);font-size:15px;min-width:0;flex:1}
+.studyNav output{font:14px ui-monospace,monospace;white-space:nowrap;color:#88dece}
+.studyGrid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(348px,1fr);gap:30px;align-items:start}
+.studyView{position:sticky;top:12px;background:#101113;z-index:1}
+#studyStage{position:relative;display:flex;min-height:100px;justify-content:center;background:#090909;border-radius:12px;overflow:hidden}
+#studyImage{position:static;display:block;width:auto;height:auto;max-height:calc(100svh - 264px);max-width:100%;object-fit:contain;touch-action:manipulation}
+#studyBusy:not(:empty){position:absolute;left:8px;bottom:8px;background:#111e;padding:6px 10px;border-radius:8px;pointer-events:none}
+#studyChoices{margin:12px 0 8px;background:var(--panel);padding:5px}
+#studyChoices button{white-space:normal;font-size:14px}
+#studyChoices button[aria-pressed=true]{color:#17181b;background:#ffbf50}
+.studyTools button{font-size:13px;min-height:35px}
+#studyMetric,#studyTip{color:#95e5d4;font-size:13px;text-align:center}
+#studyTip{color:var(--muted);margin-top:4px}
+.studyText{padding-bottom:30px}
+.studyText h1{font-size:clamp(24px,2.4vw,36px);letter-spacing:-.04em;line-height:1.1;margin:5px 0 17px}
+.studyText p,.studyText details div{color:#ccced5;line-height:1.54;font-size:15px}
+.studyText details div{margin:12px 0 0}
+#studyDo{padding:15px;background:#22252a;border-radius:12px;color:white;border-left:3px solid var(--gold)}
+.studyText a{color:#92e5d4}
+@media(max-width:830px){
+ #course{padding:0 12px 18px}
+ .studyNav{gap:8px;padding:7px 0;margin:0}
+ .studyNav select{font-size:12px}
+ .studyNav a{font-size:15px}
+ .studyGrid{display:block}
+ .studyView{top:0;padding:6px 0 9px}
+ #studyImage{max-height:31svh}
+ #studyChoices{margin:5px 0}
+ #studyChoices button,.studyTools button{font-size:12px;padding:1px}
+ .studyTools{margin:5px 0}
+ #studyMetric,#studyTip{font-size:11px}
+ .studyText{margin-top:10px}
+}
+@media(max-height:630px){.studyView{position:static}#studyImage{max-height:65svh}}
+
+#studyChart{position:static;width:100%;height:auto;cursor:crosshair;background:#111216;border-radius:6px}
+#studyAxis{width:100%}
+#studyProbe{display:block;white-space:normal;cursor:auto;color:#95e5d4;font-size:13px;line-height:1.45;margin-top:7px}

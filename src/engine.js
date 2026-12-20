@@ -175,6 +175,7 @@ function render(src,w,h,map,s,progress=()=>{}){
  const coc=use?optics(s,map):null;
  const extra=2**(s.lights||0)-1;
  const ct=1+s.contrast/100,sat=1+s.sat/100,temp=s.warm*.42;
+ const paint=(s.paint||0)/100;
  const ring=2*maxR+1;
  // Identical output columns, bounded scanline memory. Each tile sees all
  // contributing sources, including a full blur radius beyond both sides.
@@ -313,9 +314,19 @@ function render(src,w,h,map,s,progress=()=>{}){
     }
     const r=W>1e-5?encode(R/W):src[i],g=W>1e-5?encode(G/W):src[i+1],b=W>1e-5?encode(B/W):src[i+2];
     const gray=.2126*r+.7152*g+.0722*b;
-    res[i]=((r-gray)*sat+gray-128)*ct+128+temp;
-    res[i+1]=((g-gray)*sat+gray-128)*ct+128;
-    res[i+2]=((b-gray)*sat+gray-128)*ct+128-temp;
+    // Optional display-referred colour treatment. Keep neutral pixels
+    // neutral and limit added chroma to the distance to the gamut boundary.
+    let chroma=sat,tone=gray
+    if(paint){
+     const hi=Math.max(r,g,b)-gray,lo=gray-Math.min(r,g,b)
+     const mid=4*(gray/255)*(1-gray/255)
+     if(!s.chromaOnly)tone-=paint*mid*7
+     const room=Math.min((255-tone)/Math.max(.001,hi),tone/Math.max(.001,lo))
+     chroma+=Math.min(Math.max(0,room-sat),.45*paint*mid*(1-(hi+lo)/255))
+    }
+    res[i]=((r-gray)*chroma+tone-128)*ct+128+temp;
+    res[i+1]=((g-gray)*chroma+tone-128)*ct+128;
+    res[i+2]=((b-gray)*chroma+tone-128)*ct+128-temp;
     res[i+3]=255;
   }
   accum.fill(0,base,base+stride);

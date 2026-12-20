@@ -1,0 +1,81 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Тесты практикума и автоподбора</title>
+<style>body{background:#191b20;color:white;font:16px system-ui}iframe{border:0;display:block}pre{white-space:pre-wrap}</style>
+<pre id="log"></pre><iframe id="case" width="393" height="852"></iframe>
+<script>
+const el=document.querySelector('iframe'),log=t=>{document.querySelector('#log').textContent+=t+'\n'}
+const pause=ms=>new Promise(r=>setTimeout(r,ms))
+async function test(width,height,query){
+ el.width=width;el.height=height;
+ const load=new Promise(done=>el.onload=done)
+ el.src='../?'+query
+ await load
+ const w=el.contentWindow,$=id=>w.document.getElementById(id),click=id=>$(id).click()
+ w.addEventListener('error',e=>log(e.message+' '+e.lineno))
+ const assert=(v,msg)=>{if(!v)throw Error(msg)}
+ async function until(f){for(let i=0;i<100;i++){if(f())return;await pause(65)}throw Error('Timeout '+f+' '+$('toast').textContent+' '+$('studyBusy').textContent)}
+ const tab=k=>w.document.querySelector('[data-tab="'+k+'"]').click()
+ const fits=()=>assert(w.document.documentElement.scrollWidth<=width,'overflow '+w.document.documentElement.scrollWidth)
+ function tap(x,y){
+  const r=$('studyImage').getBoundingClientRect()
+  $('studyImage').dispatchEvent(new w.MouseEvent('click',{clientX:r.left+r.width*x,clientY:r.top+r.height*y,bubbles:true}))
+ }
+ if(query.includes('guide')){
+  const ready=()=>until(()=>!$('studyBusy').textContent&&$('studyMetric').textContent)
+  for(let n=1;n<=8;n++){
+   await ready();fits()
+   const radii=[]
+   for(const button of $('studyChoices').children){
+    if(!button.disabled){
+     button.click();await ready()
+     if(n===3)radii.push(Number($('studyMetric').textContent.split('R = ')[1].split(' ')[0]))
+    }
+   }
+   click('studyMask');await ready();click('studyMask');await ready()
+   if(n===3){
+    log('Радиусы '+radii.join(' / '))
+    assert(radii[2]>0&&Math.abs(radii[0]-2*radii[1])<.02&&Math.abs(radii[1]-2*radii[2])<.02,'aperture')
+   }
+   if(n===3||n===5){
+    $('studySlice').open=true;await pause(80)
+    $('studyCut').value=43;$('studyCut').dispatchEvent(new w.Event('input'))
+    assert($('studyProbe').textContent.includes('px / 1000'),'slice')
+    click('studyMask');await ready()
+    $('studyChoices').children[1].click();await ready()
+    assert($('studyMask').getAttribute('aria-pressed')==='true','mask reset')
+    click('studyMask');await ready()
+    log('Разрез '+$('studyProbe').textContent)
+   }
+   if(n===8){
+    for(let k of [0,1]){
+     $('studyChoices').children[k].click();await ready()
+     click('studyMask');await ready();click('studyMask');await ready()
+     assert($('studyChoices').children[k].getAttribute('aria-pressed')==='true','mode lost after mask')
+    }
+   }
+   if(n===5){for(const [x,y] of [[.18,.49],[.36,.41],[.28,.34]]){tap(x,y);await ready()}}
+   $('studyAnswer').open=true;$('studyTheory').open=true;fits()
+   log(width+' гл. '+n+' '+$('studyMetric').textContent)
+   if(n<8)click('studyNext')
+  }
+  return
+ }
+ await until(()=>$('guides').open);fits()
+ click('scanCity')
+ await until(()=>!$('cityPlan').hidden)
+ log(width+' '+$('cityCards').innerText.replaceAll('\n',' ')+' '+$('cityWhy').textContent)
+ fits()
+ for(const card of $('cityCards').children){card.click();click('cityLines');click('cityMask');click('cityResult')}
+ click('lockCity')
+ await until(()=>$('cityWait').hidden)
+ fits();assert(!$('cityPlan').hidden,'lock')
+ tab('color');click('paintOn');assert($('paint').value>0,'paint')
+ click('paintOff');assert($('paint').value==0,'paintOff')
+ click('undo');assert($('paint').value>0,'undo')
+ tab('depth');click('quickCity');await until(()=>!$('cityPlan').hidden)
+ click('save');click('process')
+ await until(()=>!$('download').hidden)
+ const pic=new w.Image();pic.src=$('download').href;await pic.decode()
+ log('JPEG '+pic.naturalWidth+' × '+pic.naturalHeight+' OK')
+}
+(async()=>{for(let [w,h] of [[393,852],[1360,870]]){await test(w,h,'example=facade');await test(w,h,'guide=1')}log('ALL OK')})().catch(e=>log('Ошибка '+e+' '+e.stack))
+</script>

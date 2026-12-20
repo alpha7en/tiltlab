@@ -1,4 +1,4 @@
-const CACHE='tiltlab-9f323fe7ad25', FILES=['./','./index.html','./app.webmanifest','./mark.svg','./mark192.png','./mark512.png'];
+const CACHE='tiltlab-c6ea12bcd506', FILES=['./','./index.html','./app.webmanifest','./mark.svg','./mark192.png','./mark512.png'];
 const MODEL_CACHE='tiltlab-models-95a238f349b749f7'
 async function migrateModels(){
  const next=await caches.open(MODEL_CACHE)

@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#131416">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: 'self'; worker-src blob: 'self'; img-src data: blob: 'self'; style-src 'unsafe-inline'; manifest-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
-<title>Tiltlab Studio · 2.10</title>
+<title>Tiltlab Studio · 2.11</title>
 <link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./mark.svg">
 <style>*{box-sizing:border-box} [hidden]{display:none!important}
 :root{color-scheme:dark;--bg:#101113;--panel:#191a1e;--line:#303136;--muted:#a5a6ad;--gold:#ffbf50;--text:#f5f4f1;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -178,6 +178,58 @@ body.big #stage{height:100dvh!important}
 #dof,#blurValue{color:#8be8ce;font-variant-numeric:tabular-nums}
 #focusCriterion{margin-bottom:10px}
 #stop .control{margin-top:16px}
+.courseLink{display:block;text-align:center;margin:10px 0 14px;color:#88dece;text-decoration:none;font-size:13px;padding:6px 0}
+#cityCards{display:flex;gap:7px}
+#cityCards button{display:grid;flex:1;min-width:0;padding:4px;gap:3px;border:1px solid #42444c;font-size:13px}
+#cityCards button[aria-pressed=true]{border-color:var(--gold)}
+#cityCards small{font-size:11px;color:#c7c9cf}
+#cityCards canvas{width:100%;height:65px;object-fit:contain;position:static;border-radius:7px;background:#0d0e10}
+#cityPlan{background:#1e2025;padding:8px;border-radius:11px}
+#cityWait{position:fixed;z-index:12;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;border-radius:10px;padding:4px 8px 4px 14px;background:#26272b;white-space:nowrap}
+#cityWait button{color:var(--gold)}
+.cityStart button,#paintOn,#paintOff{font-size:13px;min-height:39px}
+#quickCity{margin-block:10px;border:1px solid #5c827b;color:#9de4d7}
+#course{width:min(100%,1360px);margin:auto;padding:0 26px 30px}
+.studyNav{display:flex;gap:20px;align-items:center;border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:24px}
+.studyNav a{font-weight:700;font-size:20px;color:var(--gold);text-decoration:none;white-space:nowrap}
+.studyNav select{width:min(65%,510px);font-size:15px;min-width:0;flex:1}
+.studyNav output{font:14px ui-monospace,monospace;white-space:nowrap;color:#88dece}
+.studyGrid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(348px,1fr);gap:30px;align-items:start}
+.studyView{position:sticky;top:12px;background:#101113;z-index:1}
+#studyStage{position:relative;display:flex;min-height:100px;justify-content:center;background:#090909;border-radius:12px;overflow:hidden}
+#studyImage{position:static;display:block;width:auto;height:auto;max-height:calc(100svh - 264px);max-width:100%;object-fit:contain;touch-action:manipulation}
+#studyBusy:not(:empty){position:absolute;left:8px;bottom:8px;background:#111e;padding:6px 10px;border-radius:8px;pointer-events:none}
+#studyChoices{margin:12px 0 8px;background:var(--panel);padding:5px}
+#studyChoices button{white-space:normal;font-size:14px}
+#studyChoices button[aria-pressed=true]{color:#17181b;background:#ffbf50}
+.studyTools button{font-size:13px;min-height:35px}
+#studyMetric,#studyTip{color:#95e5d4;font-size:13px;text-align:center}
+#studyTip{color:var(--muted);margin-top:4px}
+.studyText{padding-bottom:30px}
+.studyText h1{font-size:clamp(24px,2.4vw,36px);letter-spacing:-.04em;line-height:1.1;margin:5px 0 17px}
+.studyText p,.studyText details div{color:#ccced5;line-height:1.54;font-size:15px}
+.studyText details div{margin:12px 0 0}
+#studyDo{padding:15px;background:#22252a;border-radius:12px;color:white;border-left:3px solid var(--gold)}
+.studyText a{color:#92e5d4}
+@media(max-width:830px){
+ #course{padding:0 12px 18px}
+ .studyNav{gap:8px;padding:7px 0;margin:0}
+ .studyNav select{font-size:12px}
+ .studyNav a{font-size:15px}
+ .studyGrid{display:block}
+ .studyView{top:0;padding:6px 0 9px}
+ #studyImage{max-height:31svh}
+ #studyChoices{margin:5px 0}
+ #studyChoices button,.studyTools button{font-size:12px;padding:1px}
+ .studyTools{margin:5px 0}
+ #studyMetric,#studyTip{font-size:11px}
+ .studyText{margin-top:10px}
+}
+@media(max-height:630px){.studyView{position:static}#studyImage{max-height:65svh}}
+
+#studyChart{position:static;width:100%;height:auto;cursor:crosshair;background:#111216;border-radius:6px}
+#studyAxis{width:100%}
+#studyProbe{display:block;white-space:normal;cursor:auto;color:#95e5d4;font-size:13px;line-height:1.45;margin-top:7px}
 </style>
 </head>
 <body>
@@ -196,14 +248,14 @@ body.big #stage{height:100dvh!important}
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
 </svg>
 <header>
-<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.10</small></div>
+<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.11</small></div>
 <button id="about" aria-label="Справка" class="icon"><svg><use href="#i-info"/></svg></button>
 <div class="spacer"></div>
 <input id="photo" type="file" accept="image/*,.heic,.heif" hidden>
 <button id="open" class="soft"><svg><use href="#i-open"/></svg>Открыть</button>
 <button id="save" class="gold" disabled><svg><use href="#i-save"/></svg>Экспорт</button>
 </header>
-<section id="intro" hidden><div class="welcome"><svg><use href="#i-depth"/></svg><h1>Выбери кадр</h1><p>Открой оригинал портрета OPPO или обычное фото. Снимки обрабатываются на устройстве.</p><button id="choose" class="gold full">Выбрать фотографию</button><button id="cityDemo" class="soft full">Примеры фокуса на Праге</button><small>Фото © Carlos Delgado · CC BY-SA 3.0</small><p id="installInfo" role="status"></p><button class="soft full" id="install" hidden>Установить Tiltlab</button></div></section>
+<section id="intro" hidden><div class="welcome"><svg><use href="#i-depth"/></svg><h1>Выбери кадр</h1><p>Открой оригинал портрета OPPO или обычное фото. Снимки обрабатываются на устройстве.</p><button id="choose" class="gold full">Выбрать фотографию</button><button id="cityDemo" class="soft full">Примеры фокуса на Праге</button><a class="courseLink" href="?guide=1" target="_blank" rel="noopener">Как снять миниатюру · практикум ↗</a><small>Фото © Carlos Delgado · CC BY-SA 3.0</small><p id="installInfo" role="status"></p><button class="soft full" id="install" hidden>Установить Tiltlab</button></div></section>
 <main id="workbench" hidden>
 <section class="studio">
 <div id="stage">
@@ -231,6 +283,12 @@ body.big #stage{height:100dvh!important}
 <div class="tabs">
 <button data-tab="depth">1　Карта</button><button data-tab="focus">2　Фокус</button><button data-tab="lens">3　Оптика</button><button data-tab="color">4　Цвет</button></div>
 <section id="focus" class="panel">
+<div class="pair cityStart"><button class="gold" id="scanCity">Авто · город</button><button id="lockCity">Через мою точку</button></div>
+<div id="cityPlan" hidden>
+<div id="cityCards"></div><p class="hint" id="cityWhy"></p>
+<div class="methods"><button id="cityLines">Геометрия</button><button id="cityMask">Резкость</button><button id="cityResult">Результат</button></div>
+<p class="hint" id="cityEvidence" hidden></p>
+</div><a class="courseLink" href="?guide=1" target="_blank" rel="noopener">Как снять миниатюру · практикум ↗</a>
 <div class="pair"><button id="planeA">Плоскость A</button><button id="planeB">+ Плоскость B</button><button id="dropB" hidden title="Убрать вторую плоскость">×</button></div>
 <div class="methods">
 <button id="single">Точка</button><button id="two">2 точки</button><button id="three">3 точки</button><button id="region">Область</button></div>
@@ -292,6 +350,8 @@ body.big #stage{height:100dvh!important}
 </section>
 <section id="color" class="panel" hidden>
 <h2>Цвет и свет</h2>
+<div class="pair"><button id="paintOff">Без окраски</button><button id="paintOn">С окраской</button></div>
+<p class="hint">«Окраска макета» усиливает приглушённые цвета и чуть затемняет полутона. Оптика остаётся прежней.</p>
 <div id="colorSliders"></div><button class="gold full" id="last">Экспортировать</button>
 <p>Двойное касание значения возвращает исходную настройку.</p>
 </section>
@@ -299,6 +359,7 @@ body.big #stage{height:100dvh!important}
 <div id="mapBar" hidden><small>Карта для следующего шага</small>
 <select id="pickDepth" aria-label="Карта для следующего шага"></select>
 <div class="pair"><button id="quickFocus">К фокусу →</button><button class="gold" id="quickMini">Миниатюра · авто</button></div>
+<button class="soft full" id="quickCity">Авто · геометрия города</button>
 <small id="mapTip"></small></div>
 <details class="inspect"><summary>Сцены с готовой глубиной</summary>
 <div class="methods"><button data-scene="prague">Прага</button><button data-scene="tokyo">Токио</button><button data-scene="moscow">Москва</button></div>
@@ -370,17 +431,60 @@ body.big #stage{height:100dvh!important}
 <div class="foot"><svg><use href="#i-lock"/></svg>Фото остаются на устройстве</div>
 </aside>
 </main>
+<section id="course" hidden>
+ <div class="studyNav"><a href="./">‹ Tiltlab</a><select id="lessonMenu" aria-label="Глава практикума"></select><output id="lessonCount"></output></div>
+ <div class="studyGrid">
+  <div class="studyView">
+   <div id="studyStage"><canvas id="studyImage" aria-label="Фотография для упражнения"></canvas><span id="studyBusy" role="status"></span></div>
+   <div class="methods" id="studyChoices"></div>
+   <div class="pair studyTools"><button id="studySource">Исходник</button><button id="studyMask">Резкость</button><button id="studyReset">Сначала</button></div>
+   <div id="studyMetric"></div>
+   <div id="studyTip"></div>
+  </div>
+  <article class="studyText">
+   <h1 id="studyTitle"></h1>
+   <p id="studyAim"></p>
+   <p id="studyDo"></p>
+   <details id="studySlice" class="inspect">
+    <summary>Разрез сцены и фокуса</summary>
+    <p>Белая линия на фото задаёт разрез. Передвигай её ползунком. Коснись графика, чтобы проверить радиус в выбранной точке.</p>
+    <select id="studyAxis" aria-label="Направление разреза"><option value="y">Сверху вниз</option><option value="x">Слева направо</option></select>
+    <input id="studyCut" type="range" min="0" max="100" value="50" aria-label="Положение разреза">
+    <canvas id="studyChart" width="720" height="290" tabindex="0" aria-label="Разрез обратной глубины. Выбери точку стрелками влево или вправо."></canvas>
+    <output id="studyProbe" aria-live="polite"></output>
+    <p>Чем выше, тем ближе. <strong style="color:#83ffe9">Бирюзовая линия</strong> показывает обратную глубину сцены. <strong style="color:#ffbd55">Жёлтая прямая</strong> показывает фокус. Вокруг неё выделена зона резкости при r &lt; 0,6 px на 1000 px длинной стороны.</p>
+    <p>В точке пересечения геометрическое пятно исчезает. На резком скачке глубины линия может перескочить через фокус между двумя объектами. Проверь маску на фото.</p>
+   </details>
+   <details id="studyAnswer" class="inspect"><summary>Что должно получиться и почему</summary>
+    <div id="studyWhy"></div>
+   </details>
+   <details class="inspect" id="studyTheory"><summary>Физика и ограничения</summary><div id="studyMath"></div></details>
+   <a class="courseLink" id="studyOpen" target="_blank" rel="noopener">Открыть сцену в редакторе ↗</a>
+   <div class="pair"><button id="studyPrev">Назад</button><button class="gold" id="studyNext">Дальше →</button></div>
+   <details class="inspect"><summary>Исследования и фотографии</summary>
+    <p>Упражнения иллюстрируют принципы из работ ниже. Условия экспериментов здесь не воспроизведены. Карты V2 Q8 и масштабы приблизительные. Во всех главах используются оценки 12–180 м и сенсор 36 мм.</p>
+    <p><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0285423" target="_blank" rel="noopener">Meese, Baker и Summers · 2023</a> · варианты размытия и реальные железнодорожные макеты, рис. 1–5.</p>
+    <p><a href="https://graphics.berkeley.edu/papers/Held-UBA-2010-03/Held-UBA-2010-03.pdf#page=9" target="_blank" rel="noopener">Held и соавт. · 2010</a> · глубина и угловое распределение размытия, рис. 5 и 8.</p>
+    <p><a href="https://link.springer.com/chapter/10.1007/978-1-4842-7185-8_31" target="_blank" rel="noopener">Kensler · 2021</a> · наклон тонкой линзы.</p>
+    <p><a href="https://www.keer.org/keer2007/Paper/Keer2007-paper-0091.pdf" target="_blank" rel="noopener">Kawamura и Komori · 2007</a> и <a href="https://www.qiankunphd.com/files/2019_KST.pdf" target="_blank" rel="noopener">Qian и соавт. · 2019</a> · цветность и светлота.</p>
+    <p>Прага © Carlos Delgado, Токио © David Kernan, Москва © Andrey Filippov. <a href="./LICENSES.txt" target="_blank" rel="noopener">Лицензии и оригиналы</a>.</p>
+   </details>
+  </article>
+ </div>
+</section>
+
+<div id="cityWait" hidden role="status">Ищу опоры на фото… <button id="cancelCity">Отменить</button></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="help"><div class="title"><h2>Как пользоваться</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
-<p>Открой оригинал или демонстрационную фотографию. Все расчёты выполняются на устройстве. Файлы моделей кэшируются браузером. <a href="./LICENSES.txt" target="_blank" rel="noopener">Лицензии</a></p>
+<a class="courseLink" href="?guide=1" target="_blank" rel="noopener">Как снять миниатюру · практикум ↗</a><p>Открой оригинал или демонстрационную фотографию. Все расчёты выполняются на устройстве. Файлы моделей кэшируются браузером. <a href="./LICENSES.txt" target="_blank" rel="noopener">Лицензии</a></p>
 <p>1. Выбери карту. «Сравнить» даёт подвижную границу, «Разница» показывает расхождения на общей шкале, «Опора» — где есть данные для локального уточнения. Тапни по фото, чтобы сравнить числа. Для выбора отдельной карты нажми «Взять карту». «Автосмесь» снижает вклад сильно расходящихся оценок.</p>
-<p>Для быстрого результата открой «Карта» → «Миниатюра · авто». При отсутствии глубины нажми «Построить карту». Автомасштаб подбирает размытие вокруг выбранного объекта. Коснись фото для перефокусировки.</p><p>2. Укажи объект одним касанием и нажми «Подобрать фокус» или обведи область. Две точки задают минимальный наклон через обе глубины, три определяют плоскость. «Резкость» показывает эффект в ориентации кадра. Зона бирюзового цвета соответствует радиусу меньше 0,6 пикселя на 1000 пикселей длинной стороны. Порог используется только для оценки. Чтобы расширить резкость в «Миниатюре», увеличь число f или уменьши масштаб.</p>
+<p>В «Авто · город» редактор ищет участок земли, линии перспективы и локальные плоскости. Сравни карточки, проверь опоры кнопкой «Геометрия». Для привязки к детали сначала коснись фото, затем выбери «Через мою точку». Подбор включит одну плоскость A и подберёт масштаб. Для быстрого результата открой «Карта» → «Миниатюра · авто». При отсутствии глубины нажми «Построить карту». Автомасштаб подбирает размытие вокруг выбранного объекта. Коснись фото для перефокусировки.</p><p>2. Укажи объект одним касанием и нажми «Подобрать фокус» или обведи область. Две точки задают минимальный наклон через обе глубины, три определяют плоскость. «Резкость» показывает эффект в ориентации кадра. Зона бирюзового цвета соответствует радиусу меньше 0,6 пикселя на 1000 пикселей длинной стороны. Порог используется только для оценки. Чтобы расширить резкость в «Миниатюре», увеличь число f или уменьши масштаб.</p>
 <p>Щёлкни по объекту. Настрой наклон и сдвиг или укажи три точки на разных частях объекта. Наклон X и Y задаёт изменение близости на ширину и высоту кадра в процентных пунктах. Карту можно посмотреть кнопкой под фото.</p>
 <p>Для совместимого портрета задней камеры OPPO редактор извлечёт JPEG до боке и сопоставит два служебных изображения. Неизвестные форматы HEIC зависят от поддержки браузера. Для обычного фото добавь карту, серию, ручные опоры или запусти нейросеть.</p>
 <p>Глубина относительная. Плоскости заданы в координатах изображения и относительной близости. Рендер приближённый, скрытые фрагменты сцены не восстанавливаются. Фон за контуром оценивается по видимым соседям. Вторая плоскость имитирует совмещение фокусировок.</p>
 <p>Двойной щелчок по значению сбрасывает параметр. Перед сменой своего файла экспортируй результат. Экспорт сохраняет SDR-копию без исходного EXIF.</p>
 <button id="demo" class="soft full">Открыть фотографию</button>
-<p class="sub">Tiltlab Studio 2.10 · Zstd — fzstd, MIT</p></dialog>
+<p class="sub">Tiltlab Studio 2.11 · Zstd — fzstd, MIT</p></dialog>
 <dialog id="export"><div class="title"><h2>Экспорт</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
 <label>Размер<select id="resolution"></select></label><label>Формат<select id="format"><option value="jpeg">JPEG · 95%</option><option value="png">PNG</option></select></label>
 <p id="exportNote">Копия в sRGB без меток фокуса и координат съёмки.</p>
@@ -1367,6 +1471,7 @@ function render(src,w,h,map,s,progress=()=>{}){
  const coc=use?optics(s,map):null;
  const extra=2**(s.lights||0)-1;
  const ct=1+s.contrast/100,sat=1+s.sat/100,temp=s.warm*.42;
+ const paint=(s.paint||0)/100;
  const ring=2*maxR+1;
  // Identical output columns, bounded scanline memory. Each tile sees all
  // contributing sources, including a full blur radius beyond both sides.
@@ -1505,9 +1610,19 @@ function render(src,w,h,map,s,progress=()=>{}){
     }
     const r=W>1e-5?encode(R/W):src[i],g=W>1e-5?encode(G/W):src[i+1],b=W>1e-5?encode(B/W):src[i+2];
     const gray=.2126*r+.7152*g+.0722*b;
-    res[i]=((r-gray)*sat+gray-128)*ct+128+temp;
-    res[i+1]=((g-gray)*sat+gray-128)*ct+128;
-    res[i+2]=((b-gray)*sat+gray-128)*ct+128-temp;
+    // Optional display-referred colour treatment. Keep neutral pixels
+    // neutral and limit added chroma to the distance to the gamut boundary.
+    let chroma=sat,tone=gray
+    if(paint){
+     const hi=Math.max(r,g,b)-gray,lo=gray-Math.min(r,g,b)
+     const mid=4*(gray/255)*(1-gray/255)
+     if(!s.chromaOnly)tone-=paint*mid*7
+     const room=Math.min((255-tone)/Math.max(.001,hi),tone/Math.max(.001,lo))
+     chroma+=Math.min(Math.max(0,room-sat),.45*paint*mid*(1-(hi+lo)/255))
+    }
+    res[i]=((r-gray)*chroma+tone-128)*ct+128+temp;
+    res[i+1]=((g-gray)*chroma+tone-128)*ct+128;
+    res[i+2]=((b-gray)*chroma+tone-128)*ct+128-temp;
     res[i+3]=255;
   }
   accum.fill(0,base,base+stride);
@@ -1515,6 +1630,321 @@ function render(src,w,h,map,s,progress=()=>{}){
  }
  }
  return res;
+}
+
+function quantile(arr,q){
+ const a=arr.slice().sort((a,b)=>a-b);
+ return a[Math.floor((a.length-1)*q)]||0
+}
+function throughTwo(pts,m){
+ const [[x,y],[u,v]]=pts,dx=u-x,dy=v-y,n=dx*dx+dy*dy;
+ if(n<.001)throw Error('Разнеси точки дальше');
+ // Minimum slope in sensor coordinates, including non-square frames.
+ const k=(median(m,u,v)-median(m,x,y))/(dx*dx*m.w*m.w+dy*dy*m.h*m.h);
+ const gx=k*dx*m.w*m.w,gy=k*dy*m.h*m.h;
+ if(Math.max(Math.abs(gx),Math.abs(gy))>3)throw Error('Слишком резкий наклон');
+ return {pos:[x,y],shift:0,sx:gx*100,sy:gy*100}
+}
+// Robust local fit in the space of image coordinates and relative proximity.
+// Only data near the chosen depth are allowed to vote. Regularization pulls
+// the slopes toward zero if an edge or a long, narrow region is selected.
+function suggest(m,box,anchor=null){
+ const [x0,y0,x1,y1]=box,rx=Math.max(.005,x1-x0),ry=Math.max(.005,y1-y0);
+ const [x,y]=anchor||[(x0+x1)/2,(y0+y1)/2];
+ const points=[],core=[];
+ for(let j=0;j<31;j++)for(let i=0;i<31;i++){
+  const u=x0+rx*(i+.5)/31,v=y0+ry*(j+.5)/31;
+  if(u<0||u>1||v<0||v>1)continue;
+  const z=sample(m,u,v),r=((u-x)/rx)**2+((v-y)/ry)**2;
+  if(r<.044)core.push(z);
+  points.push([u-x,v-y,z,Math.exp(-5*r)])
+ }
+ const center=median(m,x,y),seed=anchor?center:quantile(core,.56);
+ const sigma=Math.max(.024,Math.min(.11,quantile(core.map(z=>Math.abs(z-seed)),.6)*3.5+.013));
+ let hi=seed,b=0,c=0;
+ for(let iter=0;iter<5;iter++){
+  let sum=0,X=0,Y=0,Z=0,XX=0,YY=0,XY=0,XZ=0,YZ=0;
+  for(const [u,v,z,base] of points){
+   let d=z-hi-b*u-c*v;
+   let w=base/(1+(d/sigma)**2)**2;
+   sum+=w;X+=u*w;Y+=v*w;Z+=z*w;XX+=u*u*w;YY+=v*v*w;XY+=u*v*w;XZ+=u*z*w;YZ+=v*z*w
+  }
+  if(sum<.001)break;
+  XX+=sum*.00008-X*X/sum;YY+=sum*.00008-Y*Y/sum;XY-=X*Y/sum;XZ-=X*Z/sum;YZ-=Y*Z/sum;
+  let det=XX*YY-XY*XY;
+  if(det<1e-12)break;
+  b=Math.max(-1.5,Math.min(1.5,(XZ*YY-YZ*XY)/det));c=Math.max(-1.5,Math.min(1.5,(YZ*XX-XZ*XY)/det));
+  hi=anchor?center:(Z-b*X-c*Y)/sum
+ }
+ const residual=points.filter(([u,v,z])=>Math.abs(z-seed)<sigma*2).map(([u,v,z])=>Math.abs(z-hi-b*u-c*v));
+ return {p:{pos:[x,y],sx:100*b,sy:100*c,shift:(hi-center)*100},ratio:residual.length/Math.max(1,points.length)}
+}
+function chooseOptics(m,s){
+ let all=[],front=[],back=[];
+ const [a,b,c]=plane(s[s.active],m);
+ for(let j=0;j<60;j++)for(let i=0;i<80;i++){
+  let x=(i+.5)/80,y=(j+.5)/60,d=sample(m,x,y)-a-b*x-c*y;
+  if(Math.abs(d)>0){all.push(Math.abs(d));(d>0?front:back).push(Math.abs(d))}
+ }
+ let fade=Math.max(4,Math.min(95,Math.round(quantile(all,.88)*100)));
+ let near=front.length?Math.min(95,Math.max(50,Math.round(62+28*quantile(front,.7)/(.01*fade)))):82;
+ return {near,far:76,blur:14,aperture:2.8,curve:125,fade,occlusion:96}
+}
+function propose(m,box,anchor,s){
+ const fit=suggest(m,box,anchor),pos=fit.p.pos;
+ const flat={pos,sx:0,sy:0,shift:0},[x,y]=pos;
+ const [l,t,r,d]=box;
+ function evaluate(p){
+  const [a,b,c]=plane(p,m),state={...s,[s.active]:p},test=radiusAt(state,m);let hit=0,nt=0,bg=0,nf=0;
+  for(let j=0;j<31;j++)for(let i=0;i<31;i++){
+   const u=l+(r-l)*(.15+.7*(i+.5)/31),v=t+(d-t)*(.15+.7*(j+.5)/31);
+   if(u<0||u>1||v<0||v>1)continue;
+   nt++;if(isSharp(test(u,v)))hit++
+  }
+  for(let i=0;i<96;i++)for(let j=0;j<64;j++){
+   const u=(i+.5)/96,v=(j+.5)/64;if(u>=l&&u<=r&&v>=t&&v<=d)continue;
+   nf++;if(isSharp(test(u,v)))bg++
+  }
+  const invalid=s.mini&&miniOptics(state,m)[s.active].approx;
+  const inside=hit/Math.max(1,nt),outside=bg/Math.max(1,nf);
+  return {p,inside,outside,invalid,score:inside-.65*outside-.025*Math.hypot(b,c)}
+ }
+ let f=evaluate(flat),g=evaluate(fit.p);
+ const use=!g.invalid&&g.score>f.score+.01&&fit.ratio>.18;
+ return {flat:f,tilt:g,best:use?g:f,box,ratio:fit.ratio}
+}
+
+// City focus proposals. All fits use normalized image coordinates and
+// relative inverse depth. No EXIF, metric camera pose or semantic labels.
+function citySamples(m,pic){
+ const W=60,H=40,grid=[],{width:w,height:h,data:d}=pic;
+ const luma=(x,y)=>{
+  const k=4*(Math.max(0,Math.min(w-1,Math.floor(x*w)))+w*Math.max(0,Math.min(h-1,Math.floor(y*h))));
+  return .299*d[k]+.587*d[k+1]+.114*d[k+2]
+ }
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  const x=(i+.5)/W,y=(j+.5)/H,z=bilinear(m,x,y)
+  let xx=0,xy=0,yy=0,total=0,vert=0,delta=0
+  for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){
+   const u=x+a/240,v=y+b/160
+   const dx=luma(u+.0025,v)-luma(u-.0025,v),dy=luma(u,v+.0035)-luma(u,v-.0035)
+   xx+=dx*dx;xy+=dx*dy;yy+=dy*dy
+   total+=Math.min(90,Math.hypot(dx,dy))
+   if(Math.abs(dx)>2.8*Math.abs(dy))vert+=Math.min(90,Math.abs(dx))
+   delta+=Math.abs(bilinear(m,u,v)-z)
+  }
+  const corner=Math.sqrt(Math.max(0,(xx*yy-xy*xy)/(xx+yy+1))/25)
+  const detail=.55*Math.min(1,total/1000)+.45*Math.min(1,corner/23)
+  grid.push({x,y,z,detail,vertical:vert/850,noise:delta/25})
+ }
+ return {grid,luma}
+}
+// Deterministic consensus fit, followed by weighted least squares.
+// Only a spatially extended rising surface can be called a ground estimate.
+function cityGround(grid){
+ const pool=grid.filter(t=>t.y>.43&&t.y<.98&&Math.abs(t.x-.5)<.43&&t.noise<.045)
+ if(pool.length<140)return null
+ let seed=191,top=0,best
+ const pick=()=>pool[(seed=(Math.imul(seed,1664525)+1013904223)>>>0)%pool.length]
+ for(let trial=0;trial<176;trial++){
+  const t=pick(),p=pick(),q=pick(),x=p.x-t.x,y=p.y-t.y,u=q.x-t.x,v=q.y-t.y,det=x*v-y*u
+  if(Math.abs(det)<.025)continue
+  const b=((p.z-t.z)*v-(q.z-t.z)*y)/det,c=((q.z-t.z)*x-(p.z-t.z)*u)/det
+  if(c<.16||c>3.5||Math.abs(b)>.65*c)continue
+  const a=t.z-b*t.x-c*t.y
+  let score=0
+  for(const r of pool){
+   const d=Math.abs(a+b*r.x+c*r.y-r.z)
+   if(d<.047)score+=(1-d/.047)*(.5+r.y)*(1-Math.abs(r.x-.5))
+  }
+  if(score>top){top=score;best={a,b,c}}
+ }
+ if(!best)return null
+ let {a,b,c}=best
+ for(let k=0;k<3;k++){
+  let n=0,X=0,Y=0,Z=0,U=0,V=0,T=0,L=0,M=0
+  for(const p of pool){
+   const {x,y,z}=p,d=(a+b*x+c*y-z)/.044
+   if(Math.abs(d)>=1)continue
+   const w=(1-d*d)**2
+   n+=w;X+=w*x;Y+=w*y;Z+=w*z;U+=w*x*x;V+=w*y*y;T+=w*x*y;L+=w*x*z;M+=w*y*z
+  }
+  if(n<65)return null
+  U-=X*X/n;V-=Y*Y/n;T-=X*Y/n;L-=X*Z/n;M-=Y*Z/n
+  const det=U*V-T*T
+  if(det<1e-6)return null
+  b=(L*V-M*T)/det;c=(M*U-L*T)/det;a=(Z-b*X-c*Y)/n
+ }
+ const support=pool.filter(p=>Math.abs(a+b*p.x+c*p.y-p.z)<.04)
+ const span=k=>Math.max(...support.map(p=>p[k]))-Math.min(...support.map(p=>p[k]))
+ if(c<.15||Math.abs(b)>.7*c||support.length<160||span('x')<.38||span('y')<.27)return null
+ return {a,b,c,coverage:support.length/pool.length}
+}
+// A restricted Hough transform for oblique edges. Opposing families must
+// converge above their observed supports. Spurious single edges cannot vote
+// for a vanishing point on their own.
+function cityConvergence(luma,ground,map){
+ if(!ground)return null
+ const w=192,h=128,edges=[]
+ for(let j=2;j<h-2;j++)for(let i=2;i<w-2;i++){
+  const x=i/w,y=j/h
+  const dx=luma(x+1/w,y)-luma(x-1/w,y),dy=luma(x,y+1/h)-luma(x,y-1/h)
+  if(Math.hypot(dx,dy)<30||Math.abs(dx)<8)continue
+  if(Math.abs(ground.a+ground.b*x+ground.c*y-bilinear(map,x,y))>.13)continue
+  edges.push({x,y,m:-dy*h/(dx*w)})
+ }
+ const lines=[]
+ for(const sign of [-1,1])for(let it=0;it<53;it++){
+  const m=sign*(.14+it*.045),votes=new Float32Array(640),lo=new Float32Array(640).fill(1),hi=new Float32Array(640),rows=new Int32Array(640)
+  for(const p of edges){
+   if(p.y<.35||Math.abs(p.m-m)>.13+.25*Math.abs(m))continue
+   const bin=Math.round(160*(2+p.x-m*p.y))
+   if(bin<0||bin>=640)continue
+   votes[bin]++;rows[bin]|=1<<(p.y*32|0);lo[bin]=Math.min(lo[bin],p.y);hi[bin]=Math.max(hi[bin],p.y)
+  }
+  for(let k=1;k<639;k++){
+   let runs=0,n=rows[k]
+   while(n){runs++;n&=n-1}
+   if(runs<5||votes[k]<8||votes[k]<votes[k-1]||votes[k]<votes[k+1]||hi[k]-lo[k]<.12)continue
+   lines.push({m,b:k/160-2,lo:lo[k],hi:hi[k],w:votes[k]+.35*(votes[k-1]+votes[k+1])})
+  }
+ }
+ const list=[]
+ for(const p of lines.sort((a,b)=>b.w-a.w)){
+  if(!list.some(q=>Math.abs(q.m-p.m)<.14&&Math.abs(q.b-p.b+.65*(q.m-p.m))<.04))list.push(p)
+  if(list.length>=32)break
+ }
+ let best=null,score=0
+ for(const p of list)for(const q of list){
+  if(p.m>0||q.m<0)continue
+  const y=(q.b-p.b)/(p.m-q.m),x=p.b+p.m*y
+  if(x<.05||x>.95||y<-.42||y>.6)continue
+  const group=list.filter(r=>r.lo>y-.065&&r.hi>y+.17&&Math.abs(r.b+r.m*y-x)/Math.hypot(1,r.m)<.034)
+  const left=group.filter(r=>r.m<0).length
+  if(!left||left===group.length||group.length<3||group.every(r=>r.w<18)||group.every(r=>r.m<0||r.w<13)||group.every(r=>r.m>0||r.w<13))continue
+  const weight=group.reduce((s,p)=>s+p.w,0)
+  if(weight>score){score=weight;best={x,y,lines:group.slice(0,6)}}
+ }
+ return best
+}
+function cityFocus(m,pic,s,anchor=null){
+ const {grid,luma}=citySamples(m,pic)
+ const ground=cityGround(grid),vp=cityConvergence(luma,ground,m)
+ const sorted=grid.map(p=>p.z).sort((a,b)=>a-b),span=sorted[2351]-sorted[48]
+ if(span<.065||grid.reduce((v,t)=>v+t.detail,0)<20)return {problem:'Мало перепадов глубины. Попробуй другую карту или поставь фокус вручную.'}
+ const road=p=>ground?Math.abs(p.z-ground.a-ground.b*p.x-ground.c*p.y):1
+ for(const t of grid){
+  const center=Math.exp(-5*(t.x-.5)**2-8*(t.y-.54)**2)
+  // Small textured patches standing just above the ground plane are
+  // plausible subjects. This is a geometric cue, not an object detector.
+  const diff=ground?t.z-(ground.a+ground.b*t.x+ground.c*t.y):0
+  const raised=ground?Math.exp(-((diff-.045)**2)/.004):1
+  t.object=raised*t.detail*Math.exp(-25*t.noise)*(.65+.35*center)
+  t.salience=(.15+t.detail)*center*Math.exp(-17*t.noise)
+  t.subject=t.salience*(.16+.84*raised)
+  t.wall=(.22+t.detail+1.7*t.vertical)*Math.exp(-18*t.noise-3*(t.y-.45)**2)
+ }
+ const targets=key=>{
+  if(anchor)return [{x:anchor[0],y:anchor[1],z:median(m,...anchor)}]
+  const points=[]
+  for(const p of grid.slice().sort((a,b)=>b[key]-a[key])){
+   if(p.x<.11||p.x>.89||p.y<.19||p.y>.86||p.z<=sorted[48]||p.z>=sorted[2351])continue
+   if(points.every(t=>Math.hypot(t.x-p.x,t.y-p.y)>.094))points.push(p)
+   if(points.length===10)break
+  }
+  return points
+ }
+ const subjects=targets('subject'),walls=targets('wall')
+ const options={},state={...s,mini:true,dual:false,active:'A'}
+ const baseline=tuneScale({...state,A:{pos:anchor||[.5,.5],sx:0,sy:0,shift:0}},m)
+ // Screen candidates with one optical gain. Refine only finalists with
+ // the actual aperture, calibration, scale cap and thin lens solver.
+ function score(key,p,sx,sy,bonus=0){
+  if(Math.max(Math.abs(sx),Math.abs(sy))>3)return
+  const A={pos:[p.x,p.y],sx:100*sx,sy:100*sy,shift:0}
+  const model=miniOptics({...state,scale:baseline,A},m)
+  if(model.A.approx||model.A.angle>15||model.A.at<=0)return
+  let mass=0,sharp=0,interest=0,near=0,far=0,details=0,local=0,nd=0
+  for(const t of grid){
+   const r=model.raw(t.x,t.y,t.z),d=Math.abs(r),k=1/(1+(d/.85)**2)
+   if(isSharp(d))sharp++
+   if(r>1.5)near++;if(r< -1.5)far++
+   const dx=t.x-p.x,dy=t.y-p.y
+   if(dx*dx+dy*dy<.006){local+=k;nd++}
+   mass+=k;details+=k*t.detail
+   interest+=k*(key==='wall'?t.wall:key==='road' ? .9*t.object+.1*t.salience:.65*t.object+.35*t.salience)
+  }
+  if(!mass||!nd)return
+  const share=sharp/grid.length,balance=Math.min(1,Math.min(near,far)/400)
+  // Compare the defocus gradient with the estimated ground gradient
+  // in square sensor units, independent of the orientation of the phone.
+  const aspect=m.h/m.w,dx=ground?(ground.b-sx)*aspect:0,dy=ground?ground.c-sy:0
+  const alignment=ground?(dx*ground.b*aspect+dy*ground.c)/(1e-9+Math.hypot(dx,dy)*Math.hypot(ground.b*aspect,ground.c)):1
+  if(key==='road'&&alignment<.8)return
+  const score=(key==='wall' ? .5:1)*(1.65*interest/mass+.0012*interest)+.06*details/mass+.15*local/nd+.1*balance-.18*(1-alignment)
+   -1.15*Math.abs(share-.092)-.16*Math.hypot(sx,sy)+bonus
+  ;(options[key]??=[]).push({key,A,score})
+ }
+ for(const p of subjects){
+  const t=p.subject||0
+  score('subject',p,0,0,.2*t)
+  if(!ground||road(p)>.135)continue
+  // Project the ground gradient onto the receding street axis in sensor
+  // coordinates. Partial tilt keeps the far end of the street defocused.
+  const dx=vp?p.x-vp.x:ground.b*(m.h/m.w)**2,dy=vp?p.y-vp.y:ground.c
+  const den=dx*dx*m.w*m.w+dy*dy*m.h*m.h
+  if(den<.00001||vp&&dy<.09)continue
+  const k=(ground.b*dx+ground.c*dy)/den
+  const u=k*dx*m.w*m.w,v=k*dy*m.h*m.h
+  for(const f of [.22,.45,.68])score('road',p,u*f,v*f,.2*t)
+  // Also evaluate a weak tilt across the street. This retains the depth
+  // progression of the ground instead of putting the entire road in focus.
+  for(const f of [-.18,.18])score('road',p,ground.c*f,ground.c*.13-ground.b*f,.2*t)
+ }
+ for(const p of walls){
+  const {x,y}=p
+  const fit=suggest(m,[x-.19,y-.22,x+.19,y+.22],[x,y])
+  const {sx,sy}=fit.p
+  if(fit.ratio<.2||Math.abs(sx)<7||Math.abs(sy)>Math.abs(sx)*1.35)continue
+  const support=grid.filter(t=>Math.abs(t.x-x)<.18&&Math.abs(t.y-y)<.21&&Math.abs(t.z-p.z-(t.x-x)*sx*.01-(t.y-y)*sy*.01)<.04)
+  if(support.length<110||support.reduce((n,t)=>n+t.vertical,0)<7||ground&&support.filter(t=>road(t)>.08).length<support.length*.6)continue
+  score('wall',p,sx/100,sy/100,.001*support.length)
+ }
+ const variants=[]
+ for(const list of Object.values(options)){
+  // Retuning scale may push an otherwise valid tilt beyond the limit.
+  // Try the next geometry before giving up on the whole family.
+  for(const c of list.sort((a,b)=>b.score-a.score)){
+   const cfg={...state,A:c.A}
+   cfg.scale=tuneScale(cfg,m)
+   const stats=miniStats(cfg,m),lens=miniOptics(cfg,m)
+   if(stats.approx||stats.clip>.04||lens.A.angle>15||lens.A.at<=0||stats.p85<.75)continue
+   variants.push({...c,scale:cfg.scale,angle:lens.A.angle,stats})
+   break
+  }
+ }
+ if(!variants.length)return {problem:'Нет устойчивой плоскости при этой оптике. Попробуй другую точку или уменьши фокусное.'}
+ // An architectural alternative deliberately prioritizes the surface.
+ // Offer it separately from the miniature recommendation when there is ground.
+ const rank=t=>t.score+(t.key==='wall'&&ground?-8:t.key==='road' ? .055:0)-Math.abs(t.stats.sharp-.095)
+ variants.sort((a,b)=>rank(b)-rank(a))
+ return {ground,vp,variants}
+}
+
+// Tiny renders use the same optics, visibility and colour pipeline as export.
+function cityPreviews(m,pic,s,anchor){
+ const result=cityFocus(m,pic,s,anchor)
+ if(result.problem)return result
+ const w=Math.max(1,Math.round(192*m.w/Math.max(m.w,m.h))),h=Math.max(1,Math.round(192*m.h/Math.max(m.w,m.h)))
+ const src=new Uint8ClampedArray(w*h*4)
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const k=4*(Math.floor((j+.5)*pic.height/h)*pic.width+Math.floor((i+.5)*pic.width/w))
+  for(let c=0;c<4;c++)src[4*(j*w+i)+c]=pic.data[k+c]
+ }
+ for(const v of result.variants){
+  v.thumb={w,h,data:render(src,w,h,m,{...s,mini:true,A:v.A,dual:false,scale:v.scale})}
+ }
+ return result
 }
 
 function getPair(raw,w,h,ori,ordinal){
@@ -2002,6 +2432,7 @@ function completeDepth(sgm,net,factory,strict=false,measure=false){
 
 self.onmessage=({data:m})=>{
  try {
+   if(m.type==='city'){self.postMessage(cityPreviews(m.map,m.pic,m.state,m.anchor));return}
    if(m.type==='complete')self.postMessage(completeDepth(m.sgm,m.net,m.factory,m.strict));else if(m.type==='dense')self.postMessage(denseOppo(m.pair,m.T,m.base));else if(m.type==='rectified')self.postMessage(rectifiedMap(m.a,m.b,m.w,m.h));else if(m.type==='scan'){
      const blocks=directory(m.bytes);
      const entries=Object.entries(blocks||{}).map(([name,d])=>({name,bytes:d.length,offset:d.byteOffset-m.bytes.byteOffset}));
@@ -2204,6 +2635,7 @@ function render(src,w,h,map,s,progress=()=>{}){
  const coc=use?optics(s,map):null;
  const extra=2**(s.lights||0)-1;
  const ct=1+s.contrast/100,sat=1+s.sat/100,temp=s.warm*.42;
+ const paint=(s.paint||0)/100;
  const ring=2*maxR+1;
  // Identical output columns, bounded scanline memory. Each tile sees all
  // contributing sources, including a full blur radius beyond both sides.
@@ -2342,9 +2774,19 @@ function render(src,w,h,map,s,progress=()=>{}){
     }
     const r=W>1e-5?encode(R/W):src[i],g=W>1e-5?encode(G/W):src[i+1],b=W>1e-5?encode(B/W):src[i+2];
     const gray=.2126*r+.7152*g+.0722*b;
-    res[i]=((r-gray)*sat+gray-128)*ct+128+temp;
-    res[i+1]=((g-gray)*sat+gray-128)*ct+128;
-    res[i+2]=((b-gray)*sat+gray-128)*ct+128-temp;
+    // Optional display-referred colour treatment. Keep neutral pixels
+    // neutral and limit added chroma to the distance to the gamut boundary.
+    let chroma=sat,tone=gray
+    if(paint){
+     const hi=Math.max(r,g,b)-gray,lo=gray-Math.min(r,g,b)
+     const mid=4*(gray/255)*(1-gray/255)
+     if(!s.chromaOnly)tone-=paint*mid*7
+     const room=Math.min((255-tone)/Math.max(.001,hi),tone/Math.max(.001,lo))
+     chroma+=Math.min(Math.max(0,room-sat),.45*paint*mid*(1-(hi+lo)/255))
+    }
+    res[i]=((r-gray)*chroma+tone-128)*ct+128+temp;
+    res[i+1]=((g-gray)*chroma+tone-128)*ct+128;
+    res[i+2]=((b-gray)*chroma+tone-128)*ct+128-temp;
     res[i+3]=255;
   }
   accum.fill(0,base,base+stride);
@@ -2736,7 +3178,7 @@ async function startMobile(){
 const $=id=>document.getElementById(id), $$=sel=>[...document.querySelectorAll(sel)];
 const gallery=[];
 const flatPlane=pos=>({sx:0,sy:0,shift:0,pos:[...pos]});
-const defaults=(pos=[.5,.5])=>({anchors:null,lights:0,mini:true,focal:40,scale:48,front:12,rear:180,A:flatPlane(pos),B:flatPlane([.3,.8]),dual:false,active:'A',guard:true,depth:true,aperture:2.8,fade:24,near:92,far:78,curve:110,blur:19,occlusion:96,iris:'disk',sat:5,contrast:2,warm:0,oppo:80,stereo:65,sgm:0,filled:0,reveal:0,strict:false,agreement:false,ai:55,ai3:55,aif:55,external:55,stack:60,manual:75,reverse:false,pinZ:80,pins:[]});
+const defaults=(pos=[.5,.5])=>({anchors:null,paint:0,lights:0,mini:true,focal:40,scale:48,front:12,rear:180,A:flatPlane(pos),B:flatPlane([.3,.8]),dual:false,active:'A',guard:true,depth:true,aperture:2.8,fade:24,near:92,far:78,curve:110,blur:19,occlusion:96,iris:'disk',sat:5,contrast:2,warm:0,oppo:80,stereo:65,sgm:0,filled:0,reveal:0,strict:false,agreement:false,ai:55,ai3:55,aif:55,external:55,stack:60,manual:75,reverse:false,pinZ:80,pins:[]});
 const sessions=new Map();
 let sources={},initial=[.5,.5],sampleId=0,picking=[],pinning=false,neural=null;
 const active=()=>S[S.active];
@@ -2791,7 +3233,7 @@ const controls=[
  ['focus','sx','Наклон X',-300,300,'%',.5],['focus','sy','Наклон Y',-300,300,'%',.5],['focus','shift','Сдвиг по глубине',-100,100,'%',.1],
  ['focus','aperture','Диафрагма',.7,16,'',.1],
  ['lens','blur','Радиус боке',0,42,' px'],['lens','near','Ближний план',0,100,'%'],['lens','far','Дальний план',0,100,'%'],['lens','fade','Длина перехода',1,100,'%'],['lens','curve','Степень кривой',25,300,'%'],['lens','occlusion','Перекрытие планов',0,100,'%'],
- ['lens','reveal','Фон за контуром',0,100,'%'],['lens','lights','Световые блики',0,4,' EV',.25],['color','sat','Насыщенность',-100,100,''],['color','contrast','Контраст',-50,60,''],['color','warm','Температура',-80,80,''],
+ ['lens','reveal','Фон за контуром',0,100,'%'],['lens','lights','Световые блики',0,4,' EV',.25],['color','paint','Окраска макета',0,100,'%'],['color','sat','Насыщенность',-100,100,''],['color','contrast','Контраст',-50,60,''],['color','warm','Температура',-80,80,''],
  ['pin','pinZ','Близость опоры',0,100,'%'],
  ...Object.entries(mixNames).map(([id,title])=>['mix',id,title,0,100,''])
 ];
@@ -2850,7 +3292,7 @@ function sync(){
  press('guard',S.guard);$('guard').hidden=!sources.oppo;
  $('guard').textContent=S.guard?'Защита OPPO включена':'Обычное смешивание';
  $('weights').textContent=S.guard&&sources.oppo&&S.oppo?'Стерео корректирует OPPO локально. Сила зависит от отношения весов стерео и OPPO до 1. Вклад других карт снижается при расхождении.':'Веса нормируются с учётом опоры. При пропусках используется базовая карта.';
- panelState();miniUpdate();plot();readBlur();guideUI()
+ panelState();miniUpdate();plot();readBlur();guideUI();cityControls()
  $('focusCriterion').textContent=S.mini?'Миниатюра · ƒ/'+S.aperture+' · бирюза при радиусе < 0,6 px на 1000. Для большей глубины резкости увеличь число ƒ в «Оптике».':'Свободная кривая · бирюза при радиусе < 0,6 px на 1000. Порог влияет только на подсветку.'
  $('wrapaperture').querySelector('span').textContent=S.mini?'Диафрагма':'Переход · условная диафрагма'
 }
@@ -2913,6 +3355,7 @@ function overlay(){
   if(pickPos&&!pinning)dot(pickPos,'','#fff');
   if(!pinning)return
  }
+ if(!showMap)drawCity(g,w,h)
  if(tab==='focus'&&(rectStart||selection)){
   const [a,b,c,d]=rectStart?[...rectStart,...rectEnd]:selection;
   g.strokeStyle='#ffc260';g.setLineDash([10,6]);g.strokeRect(a*w,b*h,(c-a)*w,(d-b)*h);g.setLineDash([])
@@ -2920,7 +3363,7 @@ function overlay(){
  if(pinning)S.pins.forEach(p=>dot(p,p[2]+'%','#fff'));
  else if(three)picking.forEach((pt,i)=>dot(pt,i+1,'white'));
  else if(tab==='focus'&&active().pins&&marks)active().pins.forEach((p,i)=>dot(p,i+1,'#ffbf50'));
- else if(marks||dragging||showMap||showTimer){dot(S.A.pos,'A','#ffbf50');if(S.dual)dot(S.B.pos,'B','#93aaff')}
+ else if(marks||dragging||showMap||showTimer||geometryVisible&&tab==='focus'){dot(S.A.pos,'A','#ffbf50');if(S.dual)dot(S.B.pos,'B','#93aaff')}
 }
 function display(){
  if(!preview)return;
@@ -2969,7 +3412,7 @@ function refresh(quick=false){
  clearTimeout(refresh.fine);if(quick)refresh.fine=setTimeout(()=>{if(!dragging&&!tiltDrag)refresh()},300);
  if(quick&&tab==='focus'){clearTimeout(showTimer);showTimer=setTimeout(()=>{showTimer=null;overlay()},800)}
  if(showMap||marks)display();else overlay();
- if(quick&&!S.reveal&&!S.mini&&!S.lights&&!marks&&!showMap&&map&&gpuPreview(low,map,S)) {drawn=rev;reportStatus('');return}
+ if(quick&&!S.paint&&!S.reveal&&!S.mini&&!S.lights&&!marks&&!showMap&&map&&gpuPreview(low,map,S)) {drawn=rev;reportStatus('');return}
  pump()
 }
 async function pump(){
@@ -4030,10 +4473,326 @@ function routeTab(id){
  selectTab(id)
 }
 
-if(gallery.length)openImage(null);else if(standalone){$('intro').hidden=false;$('workbench').hidden=true;$('choose').onclick=()=>$('photo').click()}else startMobile();
+if(new URL(location.href).searchParams.has('guide')&&!new URL(location.href).searchParams.has('incoming')){window.addEventListener('DOMContentLoaded',startCourse)}else if(gallery.length)openImage(null);else if(standalone){$('intro').hidden=false;$('workbench').hidden=true;$('choose').onclick=()=>$('photo').click()}else startMobile();
 
 const exampleID=new URL(location.href).searchParams.get('example')
-if(Object.hasOwn(lessons,exampleID)&&!new URL(location.href).searchParams.has('incoming'))window.addEventListener('DOMContentLoaded',()=>sceneDemo(lessons[exampleID][0],exampleID))
+if(!new URL(location.href).searchParams.has('guide')&&Object.hasOwn(lessons,exampleID)&&!new URL(location.href).searchParams.has('incoming'))window.addEventListener('DOMContentLoaded',()=>sceneDemo(lessons[exampleID][0],exampleID))
+
+let cityPlan=null,cityJob=null,geometryVisible=false
+const cityNames={road:'Улица',wall:'Фасад',subject:'Сюжет'}
+function cityKey(){
+ return JSON.stringify([S.A,S.scale,S.active,S.mini,S.dual,S.aperture,S.focal,S.front,S.rear,S.anchors,S.sat,S.paint,S.warm,S.contrast,S.lights,S.reveal,S.occlusion,S.iris])
+}
+function cityControls(){
+ const valid=cityPlan&&cityPlan.map===map&&cityPlan.key===cityKey()
+ if(!valid){cityPlan=null;geometryVisible=false}
+ $('cityPlan').hidden=!valid
+ $('focusMask').parentElement.hidden=!!valid
+ press('cityMask',marks&&!before)
+ press('cityResult',!marks&&!before&&!showMap&&!geometryVisible)
+ for(const k of ['quickCity','scanCity','lockCity'])$(k).disabled=!!cityJob||!map
+ $('quickCity').hidden=!map
+ $('cityWait').hidden=!cityJob
+ $('scanCity').textContent=cityJob?'Анализ…':'Авто · город'
+ $('quickCity').textContent=cityJob?'Ищу плоскости…':'Авто · геометрия города'
+ press('cityLines',geometryVisible)
+ press('paintOff',S.paint===0)
+ press('paintOn',S.paint>0)
+}
+function citySelect(index,initial=false){
+ if(!cityPlan||cityPlan.map!==map)return
+ const v=cityPlan.variants[index]
+ remember();resetTools()
+ Object.assign(S,{mini:true,dual:false,active:'A',A:{...v.A,pos:v.A.pos.slice()},scale:v.scale,scaleSet:true,lesson:null})
+ cityPlan.index=index;cityPlan.key=cityKey()
+ if(initial){
+  geometryVisible=false
+  $('cityCards').replaceChildren()
+  cityPlan.variants.forEach((choice,i)=>{
+   const b=document.createElement('button'),c=document.createElement('canvas'),desc=document.createElement('small')
+   c.width=choice.thumb.w;c.height=choice.thumb.h;c.getContext('2d').putImageData(new ImageData(choice.thumb.data,c.width,c.height),0,0)
+   b.append(c,cityNames[choice.key]);desc.textContent=i===0?'Выбор авто':choice.angle.toFixed(1).replace('.',',')+'°'
+   b.append(desc);b.onclick=()=>citySelect(i);$('cityCards').append(b)
+  })
+  if(tab!=='focus')selectTab('focus')
+ }
+ Array.from($('cityCards').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)))
+ const note=v.key==='road'?'Неполный наклон сохраняет переход вдоль земли.':v.key==='wall'?'Наклон вдоль поверхности с вертикальными границами.':'Одна дистанция на весь кадр. Фокус на локальных деталях.'
+ $('cityWhy').textContent=note+' Наклон '+v.angle.toFixed(1).replace('.',',')+'° · в резкости ≈ '+fmt(v.stats.sharp)+' · 1∶'+v.scale
+ $('cityEvidence').textContent=(cityPlan.ground?'Зелёные точки — опора предполагаемой земли. Белый пунктир — её пересечение с плоскостью фокуса. ':'Земля не определена. ')+(cityPlan.vp?'Жёлтые лучи — предполагаемое направление улицы.':'Устойчивого схода линий нет.')+' Проверь по фото.'
+ $('cityLines').disabled=!cityPlan.ground
+ $('cityEvidence').hidden=!geometryVisible
+ if(initial)marks=false
+ before=showMap=false;refresh()
+}
+async function scanCity(locked=false){
+ if(!map||cityJob||loading||exporting)return
+ if(tab==='depth'&&chosen!=='final'&&chosen!=='photo')applyMap(chosen)
+ const source=map,photo=img,config=JSON.stringify(S),start=tab,abort=new AbortController()
+ cityJob=abort;cityControls()
+ try{
+  const plan=await compute({type:'city',map,pic:readPixels(800),state:S,anchor:locked?active().pos:null},[],abort.signal)
+  if(map!==source||img!==photo||JSON.stringify(S)!==config||tab!==start)return
+  if(plan.problem){notify(plan.problem);return}
+  cityPlan={...plan,map}
+  citySelect(0,true)
+ }catch(e){if(!abort.signal.aborted)notify(e.message)}
+ finally{cityJob=null;cityControls()}
+}
+function drawCity(g,w,h){
+ if(!geometryVisible||!cityPlan||tab!=='focus'||!cityPlan.ground)return
+ const {ground:t,vp}=cityPlan
+ g.save();g.shadowBlur=2;g.lineWidth=2;g.fillStyle='#83ffe9'
+ for(let j=9;j<20;j++)for(let i=3;i<37;i++){
+  const x=(i+.5)/40,y=(j+.5)/20
+  if(Math.abs(t.a+t.b*x+t.c*y-bilinear(map,x,y))<.04)g.fillRect(x*w-2,y*h-2,5,5)
+ }
+ if(vp){
+  g.strokeStyle='#ffc762';g.globalAlpha=.85
+  for(const l of vp.lines){
+   g.beginPath();g.moveTo(vp.x*w,vp.y*h);g.lineTo((l.m*l.hi+l.b)*w,l.hi*h);g.stroke()
+  }
+ }
+ const [a,b,c]=plane(S.A,map),A=t.a-a,B=t.b-b,C=t.c-c
+ g.strokeStyle='#fff';g.setLineDash([14,9]);g.lineWidth=3;g.beginPath()
+ if(Math.abs(C)>Math.abs(B)){g.moveTo(0,-A*h/C);g.lineTo(w,-(A+B)*h/C)}
+ else if(Math.abs(B)>1e-6){g.moveTo(-A*w/B,0);g.lineTo(-(A+C)*w/B,h)}
+ g.stroke();g.restore()
+}
+$('cityLines').onclick=()=>{
+ geometryVisible=!geometryVisible;$('cityEvidence').hidden=!geometryVisible
+ marks=showMap=before=false;sync();display()
+}
+$('quickCity').onclick=$('scanCity').onclick=()=>scanCity()
+$('lockCity').onclick=()=>scanCity(true)
+$('cancelCity').onclick=()=>cityJob?.abort()
+let paintStrength=65
+$('paintOff').onclick=()=>{if(S.paint){remember();paintStrength=S.paint;S.paint=0;refresh()}}
+$('paintOn').onclick=()=>{if(!S.paint){remember();S.paint=paintStrength;refresh()}}
+$('cityMask').onclick=()=>{geometryVisible=false;$('cityEvidence').hidden=true;focusView(true)}
+$('cityResult').onclick=()=>{geometryVisible=false;$('cityEvidence').hidden=true;focusView(false)}
+
+async function startCourse(){
+ document.querySelector('header').hidden=true
+ $('intro').hidden=$('workbench').hidden=true
+ $('course').hidden=false;document.title='Как снять миниатюру · Tiltlab'
+ if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+ const chapters=[
+ {title:'Почему город кажется маленьким',scene:'street',choices:['Сверху вниз','Поворот 90°','По глубине'],
+  aim:'Посмотри на верхние этажи слева и маленькие машины у входа в улицу. Представь два отпечатка одного размера. Что изменится, если развернуть направление размытия?',
+  task:'Сначала сравни два направления. Затем выбери «По глубине» и включи «Резкость». Найди участки одного фасада, которые полоса разрезала пополам.',
+  why:'Когда взгляд направлен вниз, мостовая обычно удаляется снизу вверх. Размытие в этом направлении согласуется с перспективой. Поворот на 90° почти сохраняет распределение радиусов, но часто противоречит расположению объектов. На площади резкость может огибать памятник и захватывать части разных домов.',
+  math:'Meese, Baker и Summers просили отличать реальные железные дороги от макетов 1∶76. В их задаче поворот градиента заметно ослаблял иллюзию. Различие между плавным и почти ступенчатым переходом не было статистически значимым. Здесь два первых варианта используют диски с радиусом 18 |u − 0,5| на 1000 px, где u — доля высоты или ширины. Третий использует карту глубины. В статье были другие сцены и гауссово размытие.'},
+ {title:'Одна точка задаёт дистанцию',scene:'statue',choices:['Памятник','Улица','Моя точка'],
+  aim:'Плоскость без наклона параллельна сенсору. Для начала выбери маленький объект с читаемым силуэтом. Хорошо работают машина, фигура человека или постамент.',
+  task:'Сравни памятник и улицу при одном масштабе. Затем коснись своего объекта. Проверь по маске, что на его глубине осталось резким ещё что-то.',
+  why:'Дистанция измеряется вдоль оси камеры. Разные части кадра могут лежать на одной плоскости, даже если на экране между ними целый дом. Два отдельных бирюзовых островка сами по себе нормальны. Резкий разрыв посреди ровной стены стоит сверить с глубиной.',
+  math:'В этом упражнении касание задаёт медиану близости вокруг точки. Карта предполагает линейную зависимость от 1/Z. В редакторе две известные осевые дистанции позволяют уточнить шкалу. Один снимок и относительная карта не определяют абсолютный размер города.'},
+ {title:'Почему диафрагма меняет резкость',scene:'street',choices:['ƒ/2','ƒ/4','ƒ/8'],
+  aim:'Сохраним 40 мм, позицию фокуса и масштаб 1∶32. Угадай, во сколько раз уменьшится пятно от одной фары при переходе с ƒ/2 на ƒ/4.',
+  task:'Посмотри на размер пятна в контрольной точке на памятнике. Переключай диафрагму при включённой маске или разрезе. Сравни, насколько расширилась зона резкости.',
+  why:'При удвоении числа N диаметр входного зрачка f/N уменьшается вдвое. Настолько же уменьшается геометрический радиус до ограничения рендера. Доля резких пикселей может измениться совсем иначе. Она зависит от распределения глубин в самом кадре.',
+  math:'Для тонкой линзы 1/f = 1/Z + 1/v. Лучи от точки сходятся на расстоянии v от линзы. На сенсоре в положении v₀ сечение пучка имеет радиус r = f/(2N) · |1 − v₀/v|. После подстановки r = f² |1/Z − 1/Z₀| / [2N (1 − f/Z₀)]. Все длины в мм. Для радиуса на 1000 px умножь на 1000/36. Граница маски 0,6 px условна, само размытие непрерывно.'},
+ {title:'Что меняет масштаб макета',scene:'crossing',choices:['1∶12','1∶24','1∶48'],
+  aim:'Мысленно уменьши весь перекрёсток вместе с расстоянием до него. Сохрани положение людей в кадре. Что произойдёт с ближайшим зданием справа?',
+  task:'Сравни три масштаба при ƒ/2,8. Найди самый сильный вариант, при котором пешеходы ещё читаются. Если всё выглядит как мутное стекло, вернись на один шаг.',
+  why:'Уменьшение всех дистанций увеличивает разности обратных дистанций. Объектив и зрачок остаются большими относительно модели. В опыте зрителя такой рисунок часто связан со съёмкой вблизи.',
+  math:'Вместо исходной дистанции в метрах Z в расчёт поступает 1000 Z/K миллиметров для масштаба 1∶K. Радиус растёт примерно пропорционально K, пока дистанция много больше f. Вблизи фокусного расстояния появляется поправка. Это симуляция при фиксированной композиции. Реальный объектив при фокусировке может менять поле зрения.'},
+ {title:'Как наклонить плоскость',scene:'facade',choices:['Одна точка','Две точки','Три точки'],
+  aim:'Хочется оставить резким ряд окон, который уходит в глубину. Сколько точек задают такой фокус однозначно?',
+  task:'Начни с одной опоры слева. Сравни две и три. Теперь укажи на фото три свои точки на том же фасаде, разнеси их по ширине и высоте. Открой разрез и проверь, где совпадают жёлтая и бирюзовая линии.',
+  why:'Одна точка фиксирует глубину при заданном наклоне. Через две проходит целое семейство плоскостей, поэтому редактор выбирает наименьший наклон в координатах сенсора. Третья точка вне прямой фиксирует оставшуюся степень свободы. Если окно попало на отражение, попробуй стену рядом.',
+  math:'Подставь X = x Z и Y = y Z в уравнение плоскости aX + bY + cZ = d. Получится 1/Z = (ax + by + c)/d. Поэтому мы подгоняем линейную функцию обратной глубины. При физическом наклоне продолжения плоскостей сенсора, линзы и резкого объекта пересекаются по одной прямой — принцип Шаймпфлюга. Реальный клин ГРИП зависит и от диафрагмы. Здесь вытягивание диска приближено.'},
+ {title:'Вдоль улицы или поперёк',scene:'street',choices:['Сюжет','Улица','Фасад'],
+  aim:'На улице видна перспектива, на стенах — ряды окон. Эти ориентиры подсказывают разные плоскости. Самая большая область резкости редко даёт самый выразительный макет.',
+  task:'Сравни решения автомата. У «Улицы» на маске найди поперечную область фокуса. У «Фасада» проследи, как резкость уходит вдаль. Реши, что здесь главный сюжет.',
+  why:'Если фокус совпадёт со всей мостовой, пропадёт заметная смена резкости по мере удаления. «Улица» сохраняет часть перепада. «Фасад» допускает более сильный поворот ради стены. В редакторе включи «Геометрия», чтобы увидеть, на какие участки опирается расчёт.',
+  math:'Земля и фокус задаются двумя линейными функциями близости. Их разность равна нулю на линии пересечения. На земле поперёк этой линии меняется дефокус. Для варианта «Улица» редактор ограничивает отклонение направления этого изменения от градиента глубины земли. Численный допуск — инженерное решение. Исследование Meese не задаёт оптимальный угол. Для каждой карточки автомасштаб рассчитан отдельно.'},
+ {title:'Цвет меняет ощущение масштаба',scene:'neon',choices:['Нейтрально','Только цвет','Цвет и тон'],
+  aim:'Оставь плоскость и оптику прежними. Сравни вывески и цвет машин. Какой вариант больше похож на крашеные детали диорамы?',
+  task:'Переключи три варианта. С маской проверь, что положение резкости одинаковое. На ярком неоне обрати внимание на потерю оттенков.',
+  why:'В экспериментах Kawamura и Komori, а также Qian и соавторов усиление цветности увеличивало ощущение макета. Влияние светлоты зависело от насыщенности. Эффект индивидуален. В редакторе настрой «Цвет → Окраска макета», оставляя запас в светах.',
+  math:'Здесь в двух цветных вариантах используется одинаковое прибавление цветности в полутонах. Последний немного затемняет полутона и учитывает оставшийся запас каналов. Это авторская обработка sRGB. Она не копирует шкалу Photoshop из исследований. Снижение контраста вдали может дополнительно сообщать о расстоянии, но из этого не следует, что любому снимку полезен сильный контраст.'},
+ {title:'Где ошибается карта',scene:'night',choices:['Глубина','Фото','Эффект'],
+  aim:'Сравни силуэт башни, дым и огни. Что из этого можно описать единственным расстоянием в каждом пикселе?',
+  task:'Начни с карты. Найди края, не совпадающие с фото. Затем посмотри эффект и маску на границе башни. Прежде чем усиливать боке, реши, стоит ли сменить карту.',
+  why:'Дым полупрозрачен, в окне есть отражения, а фон за башней скрыт. Даже идеальная тонкая линза не восстановит потерянные данные. На своём фото сравни две карты, поставь точку глубже внутри объекта, проверь результат на силуэте и только тогда увеличивай масштаб.',
+  math:'Для проверки раздели причины. Скачок радиуса на гладкой стене указывает на карту или наклон. Пятно упирается в предел 42 px / 1000 — ослабь эффект. Ореол возле резкого объекта при корректной глубине может быть ошибкой восстановления перекрытий. Сгоревшие фары в JPEG не хранят реальную яркость. В редакторе «Световые блики» лишь оценивают её.'}
+ ]
+ let i=0,mode=0,view='',token=0,custom=[],selected=null,scene=null,plan=null
+ const menu=$('lessonMenu'),canvas=$('studyImage')
+ for(const [n,c] of chapters.entries())menu.add(new Option((n+1)+' · '+c.title,n))
+ // Plot the same field and aperture tolerance that the renderer uses.
+ // Along a screen line the focus surface is affine in inverse distance.
+ const slice=$('studySlice'),plot=$('studyChart'),cut=$('studyCut'),axis=$('studyAxis')
+ let current,probe=.5
+ function drawSlice(){
+  if(!current)return
+  const {m,s,opt,frame}=current,g=canvas.getContext('2d'),{width:w,height:h}=canvas
+  g.putImageData(frame,0,0)
+  if(!slice.open||slice.hidden)return
+  const u=cut.value/100,horizontal=axis.value==='x',xy=t=>horizontal?[t,u]:[u,t]
+  cut.style.setProperty('--pct',cut.value+'%')
+  const point=t=>{const [x,y]=xy(t);return [w*x,h*y]}
+  g.save();g.beginPath();g.moveTo(...point(0));g.lineTo(...point(1))
+  g.lineWidth=4;g.strokeStyle='#0009';g.stroke();g.lineWidth=2;g.strokeStyle='#ffffff';g.stroke()
+  g.beginPath();g.arc(...point(probe),7,0,Math.PI*2);g.fillStyle='#ffbf50';g.fill();g.stroke();g.restore()
+  const c=plot.getContext('2d'),W=plot.width,H=plot.height
+  const [a,b,d]=plane(s.A,m),q=t=>{const [x,y]=xy(t);return a+b*x+d*y}
+  const z=t=>bilinear(m,...xy(t)),eps=(opt.A.closest-opt.A.at)/(opt.inv(1)-opt.inv(0))
+  const top=Math.max(1,q(0),q(1))+.05,bot=Math.min(0,q(0),q(1))-.05
+  const Y=v=>H*(top-v)/(top-bot)
+  c.clearRect(0,0,W,H)
+  for(let k=0;k<5;k++){
+   c.fillStyle='#ffffff22';c.fillRect(0,Y(k/4),W,1);c.fillRect(W*k/4,0,1,H)
+  }
+  c.beginPath()
+  for(const [t,sign] of [[0,1],[1,1],[1,-1],[0,-1]])c.lineTo(t*W,Y(q(t)+sign*eps))
+  c.closePath();c.fillStyle='#ffbd553d';c.fill()
+  c.strokeStyle='#ffbd55';c.lineWidth=3;c.beginPath();c.moveTo(0,Y(q(0)));c.lineTo(W,Y(q(1)));c.stroke()
+  c.strokeStyle='#83ffe9';c.beginPath()
+  for(let x=0;x<=W;x++)c.lineTo(x,Y(z(x/W)))
+  c.stroke()
+  c.fillStyle='#fff9';c.fillRect(probe*W-1,0,2,H)
+  for(const [v,ink] of [[q(probe),'#ffbd55'],[z(probe),'#83ffe9']]){
+   c.fillStyle=ink;c.beginPath();c.arc(probe*W,Y(v),7,0,Math.PI*2);c.fill()
+  }
+  const r=opt.raw(...xy(probe),z(probe)),status=isSharp(r)?'в резкости':r>0?'перед фокусом':'за фокусом'
+  $('studyProbe').textContent=(horizontal?'Слева направо':'Сверху вниз')+' · '+Math.round(probe*100)+'% · '+status+' · r = '+Math.abs(r).toFixed(2).replace('.',',')+' px / 1000'+(Math.abs(r)>42?' (рендер ограничен)':'')
+ }
+ slice.ontoggle=cut.oninput=axis.onchange=drawSlice
+ plot.onclick=e=>{
+  const box=plot.getBoundingClientRect()
+  probe=Math.max(0,Math.min(1,(e.clientX-box.left)/box.width));drawSlice()
+ }
+ plot.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault();probe=Math.max(0,Math.min(1,probe+(e.key==='ArrowLeft'?-.01:.01)));drawSlice()
+ }
+ const assets=new Map()
+ async function load(name){
+  if(!assets.has(name))assets.set(name,(async()=>{
+   const [image,depth]=await Promise.all(['Img','Map'].map(k=>decodeImage('data:image/'+(k==='Img'?'jpeg':'png')+';base64,'+$(name+k).textContent)))
+   const pic=readPixels(800,image),z=readPixels(1400,depth)
+   return {pic,m:{w:z.width,h:z.height,data:Uint8Array.from({length:z.width*z.height},(_,k)=>z.data[k*4])}}
+  })())
+  return assets.get(name)
+ }
+ function chapter(n){
+  i=(n+chapters.length)%chapters.length;mode=0;custom=[];selected=null;view='';scene=plan=null
+  current=null;slice.open=false;slice.hidden=i===0;probe=.5;axis.value=i===4?'x':'y';cut.value=i===4?'43':'50'
+  menu.value=i
+  history.replaceState(null,'','?guide='+(i+1))
+  const c=chapters[i]
+  $('lessonCount').textContent=(i+1)+' / '+chapters.length
+  for(const [id,key] of Object.entries({Title:'title',Aim:'aim',Do:'task',Why:'why',Math:'math'}))$('study'+id).textContent=c[key]
+  $('studyAnswer').open=$('studyTheory').open=false
+  $('studyOpen').href='?example='+c.scene
+  $('studyNext').textContent=i===chapters.length-1?'К началу':'Дальше →'
+  $('studyPrev').disabled=!i
+  $('studyChoices').replaceChildren()
+  c.choices.forEach((label,k)=>{
+   const b=document.createElement('button');b.textContent=label
+   b.onclick=()=>{mode=k;if(view!=='mask'||i===7)view='';custom=[];update()}
+   $('studyChoices').append(b)
+  })
+  canvas.style.cursor=[1,4].includes(i)?'crosshair':'default'
+  window.scrollTo(0,0);update()
+ }
+ function update(){show().catch(e=>{$('studyBusy').textContent=e.message})}
+ async function show(){
+  const id=++token,c=chapters[i],name=lessons[c.scene][0]
+  $('studyBusy').textContent='Расчёт…'
+  const loaded=await load(name)
+  if(token!==id)return
+  scene=loaded
+  const {pic,m}=loaded,{width:w,height:h}=pic
+  const s={...defaults(),sat:0,contrast:0,scale:[32,26,32,24,22,32,23,19][i]}
+  s.A=flatPlane(lessons[c.scene][2][0])
+  let pins=[s.A.pos],screen=i===0&&mode<2,depth=m
+  let tip=''
+  if(screen){
+   const w=pic.width,h=pic.height
+   depth={w,h,data:Uint8Array.from({length:w*h},(_,j)=>Math.round(255*(mode?(j%w+.5)/w:((j/w|0)+.5)/h)))}
+   Object.assign(s,{mini:false,blur:18,near:100,far:100,aperture:2.8,fade:100,curve:100,occlusion:0})
+  }
+  if(i===1){s.A=flatPlane(mode===0?[.502,.704]:mode===1?[.5,.5]:selected||[.5,.5]);pins=[s.A.pos];tip='Коснись детали, чтобы перевести фокус.'}
+  if(i===2)s.aperture=[2,4,8][mode]
+  if(i===3)s.scale=[12,24,48][mode]
+  if(i===4){
+   pins=custom.length?custom:lessons.facade[2].slice(0,mode+1)
+   const n=pins.length
+   s.A=n===3?solve(pins,m):n===2?throughTwo(pins,m):flatPlane(pins[0])
+   tip=custom.length&&n<3?'Укажи точку '+(n+1)+' из 3.':'Коснись фото, чтобы начать свои три точки.'
+  }
+  if(i===5){
+   const proposed=plan||await compute({type:'city',map:m,pic,state:s})
+   if(id!==token)return
+   plan=proposed
+   if(plan.problem)throw Error(plan.problem)
+   const keys=['subject','road','wall']
+   for(const [k,b] of [...$('studyChoices').children].entries())b.disabled=!plan.variants.some(v=>v.key===keys[k])
+   const v=plan.variants.find(t=>t.key===keys[mode])||plan.variants[0]
+   mode=keys.indexOf(v.key);s.A=v.A;s.scale=v.scale;pins=[s.A.pos]
+   tip='У каждого варианта свой автомасштаб. Включи маску для сравнения.'
+  }
+  if(i===6){s.paint=mode?80:0;s.chromaOnly=mode===1}
+  const zView=i===7&&mode===0&&!view
+  const sourceView=view==='source'||(i===7&&mode===1&&!view)
+  ;[...$('studyChoices').children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===mode)))
+  press('studySource',sourceView);press('studyMask',view==='mask')
+  const test=radiusAt(s,depth),opt=s.mini?miniOptics(s,m):null
+  let out=pic.data
+  if(!view&&!zView&&!sourceView){
+   out=(await compute({type:'render',src:pic.data,w,h,map:depth,state:s})).out
+   if(id!==token)return
+  }else if(view==='mask'||zView){
+   out=new Uint8ClampedArray(pic.data)
+   for(let j=0;j<w*h;j++){
+    const x=(j%w+.5)/w,y=((j/w|0)+.5)/h,r=test(x,y)
+    const ink=isSharp(r)?[83,255,194]:r>0?[255,153,50]:[80,145,255]
+    for(let k=0;k<3;k++)out[4*j+k]=zView?255*bilinear(m,x,y):.56*out[4*j+k]+.44*ink[k]
+   }
+  }
+  canvas.width=w;canvas.height=h
+  const g=canvas.getContext('2d');g.putImageData(new ImageData(out,w,h),0,0)
+  function dot([x,y],label,color){
+   g.fillStyle=color;g.strokeStyle='#141721';g.lineWidth=2;g.beginPath();g.arc(w*x,h*y,11,0,7);g.fill();g.stroke()
+   g.fillStyle='#15151a';g.font='bold 14px system-ui';g.textAlign='center';g.fillText(label,w*x,h*y+5)
+  }
+  if(!screen&&!zView&&!sourceView&&i!==6)pins.forEach((p,k)=>dot(p,String(k+1),'#ffbd55'))
+  let metric=screen?'Учебная полоса · радиус от 0 до 9 px / 1000':'40 мм · ƒ/'+s.aperture+' · 1∶'+opt.K+' · наклон '+(opt.A.approx?'вне модели':opt.A.angle.toFixed(1)+'°')
+  if(i===2){const pt=[.502,.704];if(view!=='source')dot(pt,'R','#8cf2df');metric+=' · R = '+Math.abs(test(...pt)).toFixed(2)+' px / 1000'}
+  if(view==='mask')tip='Бирюза — резкость, синий — за фокусом, оранжевый — перед ним.'
+  current=opt?{m,s,opt,frame:g.getImageData(0,0,w,h)}:null
+  slice.hidden=!current
+  drawSlice()
+  $('studyBusy').textContent='';$('studyMetric').textContent=metric;$('studyTip').textContent=tip
+ }
+ canvas.onclick=e=>{
+  if(!scene||![1,4].includes(i))return
+  const r=canvas.getBoundingClientRect(),pt=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]
+  if(i===1){mode=2;selected=pt}
+  else{
+   if(custom.length===3)custom=[]
+   const tmp=[...custom,pt]
+   try{if(tmp.length===2)throughTwo(tmp,scene.m);if(tmp.length===3)solve(tmp,scene.m)}catch(e){$('studyTip').textContent=e.message;return}
+   custom=tmp;mode=tmp.length-1
+  }
+  if(view==='source')view=''
+  update()
+ }
+ menu.onchange=()=>chapter(+menu.value)
+ $('studyNext').onclick=()=>chapter(i+1);$('studyPrev').onclick=()=>chapter(i-1)
+ $('studyReset').onclick=()=>chapter(i)
+ for(const k of ['Source','Mask'])$('study'+k).onclick=()=>{
+  if(i===7&&mode===1&&!view&&k==='Source')mode=2
+  else view=view===k.toLowerCase()?'':k.toLowerCase()
+  update()
+ }
+ const n=Number(new URL(location.href).searchParams.get('guide'))
+ chapter(n>=1&&n<=chapters.length&&Number.isInteger(n)?n-1:0)
+}
 </script>
 <script id="brainCode" type="text/plain">// Same input, resampling and inference for the in-editor worker and the bench.
 function netShape(w,h,limit){

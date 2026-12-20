@@ -11,9 +11,9 @@ binary=''.join('<script id="'+key+'" type="text/plain">'+fields[key]+'</script>\
 M={f.name:[f.stat().st_size,hashlib.sha256(f.read_bytes()).hexdigest()] for f in sorted((web/'ai').glob('*.bin'))}
 assert len(M)==5 and all(row[1] in old for row in M.values())
 cache='tiltlab-models-'+hashlib.sha256(json.dumps(M).encode()).hexdigest()[:16]
-worker='/* fzstd · 101arrowz/fzstd 0.1.1\n'+read('license')+'*/\n'+'\n'.join(read(v+'.js') for v in ['fz','codec','engine','stereo','fusion','dense','repair','worker'])
-app='\n'.join(read(v+'.js') for v in ['engine','geometry','fusion','gpu','mobile','app']).replace('@@GALLERY@@','[]').replace('@@MANIFEST@@',json.dumps(M)).replace('@@LOCAL@@','false').replace('@@MODEL_CACHE@@',cache)
-code=read('template.html').replace('/*STYLE*/',read('app.css')).replace('/*WORKER*/',worker).replace('/*APP*/',app).replace('<!--binary-->',binary).replace('<!--PWA-->','<link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./mark.svg">')
+worker='/* fzstd · 101arrowz/fzstd 0.1.1\n'+read('license')+'*/\n'+'\n'.join(read(v+'.js') for v in ['fz','codec','engine','geometry','scene','stereo','fusion','dense','repair','worker'])
+app='\n'.join(read(v+'.js') for v in ['engine','geometry','fusion','gpu','mobile','app','city-ui','course']).replace('@@GALLERY@@','[]').replace('@@MANIFEST@@',json.dumps(M)).replace('@@LOCAL@@','false').replace('@@MODEL_CACHE@@',cache)
+code=read('template.html').replace('<!--COURSE-->',read('course.html')).replace('/*STYLE*/',read('app.css')).replace('/*WORKER*/',worker).replace('/*APP*/',app).replace('<!--binary-->',binary).replace('<!--PWA-->','<link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./mark.svg">')
 assert 'const gallery=[];' in code and not re.search(r'@@|data:image/jpeg;base64,|x-goog-api-key|/Users/|IMG202612|личные фото|AQ\.[\w-]{30}',code)
 sw=read('sw.js').replace('@@MODEL_CACHE@@',cache).replace('@@LENGTHS@@',json.dumps({k:v[0] for k,v in M.items()}))
 stamp=hashlib.sha256((code+sw).encode()).hexdigest()[:12]
