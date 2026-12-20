@@ -223,3 +223,6 @@ body.big #stage{height:100dvh!important}
 #studyChart{position:static;width:100%;height:auto;cursor:crosshair;background:#111216;border-radius:6px}
 #studyAxis{width:100%}
 #studyProbe{display:block;white-space:normal;cursor:auto;color:#95e5d4;font-size:13px;line-height:1.45;margin-top:7px}
+#releaseNotice{position:fixed;z-index:20;bottom:max(14px,env(safe-area-inset-bottom));right:14px;width:min(340px,calc(100vw - 28px));background:#202126;border:1px solid #54565c;border-radius:16px;padding:16px;box-shadow:0 10px 34px #0008}
+#releaseNotice span{display:block;margin:5px 0 14px;color:#ccc;font-size:14px}
+#releaseNotice strong{color:#95e5d4}

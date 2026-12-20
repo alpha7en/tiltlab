@@ -20,7 +20,23 @@ async function migrateModels(){
  }
 }
 const root=self.registration.scope, INBOX='tiltlab-incoming-v1';
-self.oninstall=e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));
+// Fetch one build-specific HTML file for both entry points. Reject a stale
+// or partial response before replacing a working offline installation.
+const BUILD='@@VERSION@@'
+self.oninstall=e=>e.waitUntil((async()=>{
+ const url=new URL('index.html',root)
+ url.searchParams.set('v',BUILD)
+ const page=await fetch(url,{cache:'no-store',integrity:'sha256-@@INTEGRITY@@'})
+ if(!page.ok)throw Error('Editor unavailable')
+ const c=await caches.open(CACHE)
+ await c.addAll(FILES.slice(2).map(p=>new Request(new URL(p,root),{cache:'reload'})))
+ await c.put(new URL('index.html',root),page)
+ await self.skipWaiting()
+})())
+self.onmessage=e=>{
+ if(e.data==='tiltlab-build')e.ports[0]?.postMessage({build:BUILD,version:'@@RELEASE@@'})
+}
+
 async function prune(){
  const c=await caches.open(INBOX);
  for(const k of await c.keys()){
@@ -48,7 +64,17 @@ self.onfetch=e=>{
   e.respondWith(accept(e.request));return
  }
  if(e.request.method!=='GET')return;
- if(url.pathname===new URL(root).pathname&&url.origin===new URL(root).origin)url.search='';
+ if(url.origin!==new URL(root).origin)return
+ const index=new URL('index.html',root)
+ if(url.pathname===index.pathname||url.pathname===new URL(root).pathname){
+  // Versioned direct links can bypass an older worker during rollout.
+  const v=url.searchParams.get('v')
+  if(v&&v!==BUILD){
+   e.respondWith(fetch(e.request,{cache:'no-store'}).catch(async()=>await (await caches.open(CACHE)).match(index)||Response.error()))
+   return
+  }
+  url.href=index.href
+ }
  const file=FILES.find(p=>new URL(p,root).href===url.href);
  if(file)e.respondWith(caches.open(CACHE).then(c=>c.match(file)).then(r=>r||fetch(e.request)))
 };

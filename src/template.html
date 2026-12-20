@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru"><head>
+<html lang="ru" data-build="@@BUILD@@"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#131416">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: 'self'; worker-src blob: 'self'; img-src data: blob: 'self'; style-src 'unsafe-inline'; manifest-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
-<title>Tiltlab Studio · 2.11</title>
+<title>Tiltlab Studio · @@RELEASE@@</title>
 <!--PWA-->
 <style>/*STYLE*/</style>
 </head>
@@ -23,7 +23,7 @@
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
 </svg>
 <header>
-<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.11</small></div>
+<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>@@RELEASE@@</small></div>
 <button id="about" aria-label="Справка" class="icon"><svg><use href="#i-info"/></svg></button>
 <div class="spacer"></div>
 <input id="photo" type="file" accept="image/*,.heic,.heif" hidden>
@@ -207,6 +207,11 @@
 </aside>
 </main>
 <!--COURSE-->
+<div id="releaseNotice" role="status" hidden>
+ <strong id="releaseTitle"></strong>
+ <span>Открой в новой вкладке. Текущие правки останутся здесь.</span>
+ <div class="pair"><a class="gold full" id="releaseLink" target="_blank" rel="noopener">Открыть ↗</a><button class="soft" id="releaseLater">Позже</button></div>
+</div>
 <div id="cityWait" hidden role="status">Ищу опоры на фото… <button id="cancelCity">Отменить</button></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="help"><div class="title"><h2>Как пользоваться</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
@@ -218,7 +223,7 @@
 <p>Глубина относительная. Плоскости заданы в координатах изображения и относительной близости. Рендер приближённый, скрытые фрагменты сцены не восстанавливаются. Фон за контуром оценивается по видимым соседям. Вторая плоскость имитирует совмещение фокусировок.</p>
 <p>Двойной щелчок по значению сбрасывает параметр. Перед сменой своего файла экспортируй результат. Экспорт сохраняет SDR-копию без исходного EXIF.</p>
 <button id="demo" class="soft full">Открыть фотографию</button>
-<p class="sub">Tiltlab Studio 2.11 · Zstd — fzstd, MIT</p></dialog>
+<p class="sub">Tiltlab Studio @@RELEASE@@ · Zstd — fzstd, MIT</p></dialog>
 <dialog id="export"><div class="title"><h2>Экспорт</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
 <label>Размер<select id="resolution"></select></label><label>Формат<select id="format"><option value="jpeg">JPEG · 95%</option><option value="png">PNG</option></select></label>
 <p id="exportNote">Копия в sRGB без меток фокуса и координат съёмки.</p>

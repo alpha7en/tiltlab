@@ -2,7 +2,7 @@ async function startCourse(){
  document.querySelector('header').hidden=true
  $('intro').hidden=$('workbench').hidden=true
  $('course').hidden=false;document.title='Как снять миниатюру · Tiltlab'
- if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+ if('serviceWorker' in navigator&&isSecureContext)registerEditor().catch(()=>{})
  const chapters=[
  {title:'Почему город кажется маленьким',scene:'street',choices:['Сверху вниз','Поворот 90°','По глубине'],
   aim:'Посмотри на верхние этажи слева и маленькие машины у входа в улицу. Представь два отпечатка одного размера. Что изменится, если развернуть направление размытия?',

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru"><head>
+<html lang="ru" data-build="6247028feb4e"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#131416">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: 'self'; worker-src blob: 'self'; img-src data: blob: 'self'; style-src 'unsafe-inline'; manifest-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
-<title>Tiltlab Studio · 2.11</title>
+<title>Tiltlab Studio · 2.11.1</title>
 <link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./mark.svg">
 <style>*{box-sizing:border-box} [hidden]{display:none!important}
 :root{color-scheme:dark;--bg:#101113;--panel:#191a1e;--line:#303136;--muted:#a5a6ad;--gold:#ffbf50;--text:#f5f4f1;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -230,6 +230,9 @@ body.big #stage{height:100dvh!important}
 #studyChart{position:static;width:100%;height:auto;cursor:crosshair;background:#111216;border-radius:6px}
 #studyAxis{width:100%}
 #studyProbe{display:block;white-space:normal;cursor:auto;color:#95e5d4;font-size:13px;line-height:1.45;margin-top:7px}
+#releaseNotice{position:fixed;z-index:20;bottom:max(14px,env(safe-area-inset-bottom));right:14px;width:min(340px,calc(100vw - 28px));background:#202126;border:1px solid #54565c;border-radius:16px;padding:16px;box-shadow:0 10px 34px #0008}
+#releaseNotice span{display:block;margin:5px 0 14px;color:#ccc;font-size:14px}
+#releaseNotice strong{color:#95e5d4}
 </style>
 </head>
 <body>
@@ -248,7 +251,7 @@ body.big #stage{height:100dvh!important}
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
 </svg>
 <header>
-<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.11</small></div>
+<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.11.1</small></div>
 <button id="about" aria-label="Справка" class="icon"><svg><use href="#i-info"/></svg></button>
 <div class="spacer"></div>
 <input id="photo" type="file" accept="image/*,.heic,.heif" hidden>
@@ -473,6 +476,11 @@ body.big #stage{height:100dvh!important}
  </div>
 </section>
 
+<div id="releaseNotice" role="status" hidden>
+ <strong id="releaseTitle"></strong>
+ <span>Открой в новой вкладке. Текущие правки останутся здесь.</span>
+ <div class="pair"><a class="gold full" id="releaseLink" target="_blank" rel="noopener">Открыть ↗</a><button class="soft" id="releaseLater">Позже</button></div>
+</div>
 <div id="cityWait" hidden role="status">Ищу опоры на фото… <button id="cancelCity">Отменить</button></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="help"><div class="title"><h2>Как пользоваться</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
@@ -484,7 +492,7 @@ body.big #stage{height:100dvh!important}
 <p>Глубина относительная. Плоскости заданы в координатах изображения и относительной близости. Рендер приближённый, скрытые фрагменты сцены не восстанавливаются. Фон за контуром оценивается по видимым соседям. Вторая плоскость имитирует совмещение фокусировок.</p>
 <p>Двойной щелчок по значению сбрасывает параметр. Перед сменой своего файла экспортируй результат. Экспорт сохраняет SDR-копию без исходного EXIF.</p>
 <button id="demo" class="soft full">Открыть фотографию</button>
-<p class="sub">Tiltlab Studio 2.11 · Zstd — fzstd, MIT</p></dialog>
+<p class="sub">Tiltlab Studio 2.11.1 · Zstd — fzstd, MIT</p></dialog>
 <dialog id="export"><div class="title"><h2>Экспорт</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
 <label>Размер<select id="resolution"></select></label><label>Формат<select id="format"><option value="jpeg">JPEG · 95%</option><option value="png">PNG</option></select></label>
 <p id="exportNote">Копия в sRGB без меток фокуса и координат съёмки.</p>
@@ -3140,6 +3148,50 @@ function gpuPreview(pic,m,s){
  }catch(e){gpu=false;return false}
 }
 
+// Leave every open edit intact, including when another tab installs an update.
+async function registerEditor(){
+ const sw=navigator.serviceWorker,local=document.documentElement.dataset.build
+ const banner=$('releaseNotice'),jump=$('releaseLink')
+ let dismissed='',last=Date.now()
+ function dest(build){
+  const u=new URL('index.html',location.href),q=new URL(location.href).searchParams
+  for(const k of ['example','guide'])if(q.has(k))u.searchParams.set(k,q.get(k))
+  u.searchParams.set('v',build)
+  return u.href
+ }
+ function compare(){
+  const controller=sw.controller
+  if(!controller)return
+  const channel=new MessageChannel()
+  const timer=setTimeout(()=>channel.port1.close(),5000)
+  channel.port1.onmessage=e=>{
+   clearTimeout(timer);channel.port1.close()
+   const {build,version}=e.data||{}
+   if(sw.controller!==controller||!/^[a-f0-9]{12}$/.test(build))return
+   banner.hidden=build===local||build===dismissed
+   if(!banner.hidden){
+    $('releaseTitle').textContent='Готова версия '+version
+    jump.href=dest(build)
+    jump.onclick=()=>{jump.href=dest(build)}
+    $('releaseLater').onclick=()=>{dismissed=build;banner.hidden=true}
+   }
+  }
+  controller.postMessage('tiltlab-build',[channel.port2])
+ }
+ sw.addEventListener('controllerchange',compare)
+ const reg=await sw.register('./sw.js',{updateViaCache:'none'})
+ function check(){
+  if(document.hidden||!navigator.onLine||Date.now()-last<120000)return
+  last=Date.now()
+  reg.update().catch(()=>{})
+ }
+ document.addEventListener('visibilitychange',check)
+ window.addEventListener('online',check)
+ window.addEventListener('pageshow',compare)
+ setInterval(check,600000)
+ await sw.ready
+ compare()
+}
 async function startMobile(){
  $('workbench').hidden=true;$('intro').hidden=false;$('strip').hidden=true;
  $('choose').onclick=()=>$('photo').click();
@@ -3149,7 +3201,7 @@ async function startMobile(){
  const out=$('installInfo');
  if('serviceWorker' in navigator&&isSecureContext){
   try{
-   await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;
+   await registerEditor()
    if(img)checkModels();out.textContent='Редактор сохранён. Для работы ИИ без сети открой кадр и сохрани нужную модель.';
   }catch{out.textContent='Автономное хранение недоступно. Проверь HTTPS и разрешения браузера.'}
  }else out.textContent='Для установки нужен HTTPS. Можно открыть снимок в браузере.';
@@ -4576,7 +4628,7 @@ async function startCourse(){
  document.querySelector('header').hidden=true
  $('intro').hidden=$('workbench').hidden=true
  $('course').hidden=false;document.title='Как снять миниатюру · Tiltlab'
- if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+ if('serviceWorker' in navigator&&isSecureContext)registerEditor().catch(()=>{})
  const chapters=[
  {title:'Почему город кажется маленьким',scene:'street',choices:['Сверху вниз','Поворот 90°','По глубине'],
   aim:'Посмотри на верхние этажи слева и маленькие машины у входа в улицу. Представь два отпечатка одного размера. Что изменится, если развернуть направление размытия?',
