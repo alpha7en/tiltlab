@@ -1,6 +1,6 @@
 from pathlib import Path as P
 import re,hashlib,json,subprocess,base64
-release='2.11.1'
+release='2.12'
 web=P(__file__).resolve().parent;ed=web/'src'
 read=lambda n:(ed/n).read_text()
 old=(web/'index.html').read_text()

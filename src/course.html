@@ -12,6 +12,17 @@
    <h1 id="studyTitle"></h1>
    <p id="studyAim"></p>
    <p id="studyDo"></p>
+   <div id="cameraLab" hidden>
+    <div class="methods" id="scalePair"><button id="lifeSize">Город 1∶1</button><button id="modelSize">Макет 1∶56</button></div>
+    <label id="angleLabel">Наклон объектива <strong id="angleValue"></strong>
+     <input type="range" id="lensAngle" min="-100" max="100" step="1" value="0" aria-label="Наклон объектива относительно матрицы">
+    </label>
+    <canvas id="cameraModel" width="800" height="340" aria-label="Расчётный вид сбоку на камеру и плоскость фокусировки"></canvas>
+    <div id="cameraRead" aria-live="polite"></div>
+   </div>
+   <p id="cameraReason" hidden></p>
+   <p id="cameraNote" hidden>Переключи «Город» и «Макет». Наклон линзы автоматически компенсируется, чтобы плоскость осталась под тем же углом к земле. Схема задаёт ровную улицу и камеру под 30°. Голова на высоте 8% от осевой дистанции до B. Бирюза отмечает резкость при радиусе меньше 0,6 px на 1000. На фото Праги тот же наклон применён к оценочной карте V2. Геометрия улицы на фото может отличаться. B соответствует центральному лучу. Размеры камеры увеличены. Наклон на схеме отсчитывается от матрицы.</p>
+   <p class="cameraRef" id="photoRef" hidden><a href="https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/the-pc-lens-advantage-what-you-see-is-what-youll-get" target="_blank" rel="noopener">Реальные снимки и движения объектива Nikon ↗</a> · <a href="https://bilderbank.de/tilt-shift-objektiv-fokussieren-2/?lang=en" target="_blank" rel="noopener">Опыт с Canon TS-E 24 мм ↗</a></p>
    <details id="studySlice" class="inspect">
     <summary>Разрез сцены и фокуса</summary>
     <p>Белая линия на фото задаёт разрез. Передвигай её ползунком. Коснись графика, чтобы проверить радиус в выбранной точке.</p>
@@ -29,7 +40,7 @@
    <a class="courseLink" id="studyOpen" target="_blank" rel="noopener">Открыть сцену в редакторе ↗</a>
    <div class="pair"><button id="studyPrev">Назад</button><button class="gold" id="studyNext">Дальше →</button></div>
    <details class="inspect"><summary>Исследования и фотографии</summary>
-    <p>Упражнения иллюстрируют принципы из работ ниже. Условия экспериментов здесь не воспроизведены. Карты V2 Q8 и масштабы приблизительные. Во всех главах используются оценки 12–180 м и сенсор 36 мм.</p>
+    <p>Упражнения иллюстрируют принципы из работ ниже. Условия экспериментов здесь не воспроизведены. Карты V2 Q8 и масштабы приблизительные. На фотографиях используются условные 12–180 м и сенсор с длинной стороной 36 мм. Для схем размеры указаны отдельно.</p>
     <p><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0285423" target="_blank" rel="noopener">Meese, Baker и Summers · 2023</a> · варианты размытия и реальные железнодорожные макеты, рис. 1–5.</p>
     <p><a href="https://graphics.berkeley.edu/papers/Held-UBA-2010-03/Held-UBA-2010-03.pdf#page=9" target="_blank" rel="noopener">Held и соавт. · 2010</a> · глубина и угловое распределение размытия, рис. 5 и 8.</p>
     <p><a href="https://link.springer.com/chapter/10.1007/978-1-4842-7185-8_31" target="_blank" rel="noopener">Kensler · 2021</a> · наклон тонкой линзы.</p>

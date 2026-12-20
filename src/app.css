@@ -226,3 +226,15 @@ body.big #stage{height:100dvh!important}
 #releaseNotice{position:fixed;z-index:20;bottom:max(14px,env(safe-area-inset-bottom));right:14px;width:min(340px,calc(100vw - 28px));background:#202126;border:1px solid #54565c;border-radius:16px;padding:16px;box-shadow:0 10px 34px #0008}
 #releaseNotice span{display:block;margin:5px 0 14px;color:#ccc;font-size:14px}
 #releaseNotice strong{color:#95e5d4}
+
+#cameraLab{margin:14px 0 10px;padding:12px;background:#111216;border:1px solid var(--line);border-radius:14px}
+#cameraModel{position:static;width:100%;height:auto}
+#angleLabel{color:#ddd;font-size:14px}
+#angleValue{float:right;color:var(--gold);font-variant-numeric:tabular-nums}
+#cameraRead{color:#96dfd5;font-size:13px;line-height:1.5}
+#cameraReason{border-left:3px solid #8edecb;padding:2px 0 2px 12px;line-height:1.5}
+#course .studyText .cameraRef{font-size:14px}
+#course .diagram #studyImage{max-height:min(54svh,570px)}
+@media(max-width:860px){#course .diagram #studyImage{max-height:31svh}#angleLabel{display:block}}
+#scalePair{margin-bottom:12px;background:#24272d}#scalePair button{font-size:14px}
+#scalePair button[aria-pressed=true]{background:#394340;color:#9af5da}
