@@ -25,13 +25,13 @@ function gpuPreview(pic,m,s){
     uniform sampler2D photo,depthTex;
     uniform vec3 A,B,col;
     uniform vec2 radius,ratio;
-    uniform float dual,edge,gain,power,protectZ,shape;
+    uniform float dual,gain,power,protectZ,shape;
     out vec4 frag;
     void main(){
      float z=texture(depthTex,uv).r;
      float d=z-dot(A,vec3(1.,uv)),e=z-dot(B,vec3(1.,uv));
      if(dual>.5&&abs(e)<abs(d))d=e;
-     float r=pow(clamp((abs(d)-edge)*gain,0.,1.),power)*(d>0.?ratio.x:ratio.y);
+     float r=pow(clamp(abs(d)*gain,0.,1.),power)*(d>0.?ratio.x:ratio.y);
      vec3 sum=vec3(0.);float total=0.;
      for(int i=0;i<36;i++){
       float t=float(i)*2.399963,dist=sqrt(float(i)/36.);
@@ -65,8 +65,8 @@ function gpuPreview(pic,m,s){
   }
   for(let k of ['A','B'])gl.uniform3f(loc(k),...plane(s[k],m));
   gl.uniform3f(loc('col'),1+s.sat*.01,1+s.contrast*.01,s.warm*.42/255);
-  let r=radiusFor(w,h,s);gl.uniform2f(loc('radius'),r/w,r/h);gl.uniform2f(loc('ratio'),s.near*.01,s.far*.01);
-  for(let [k,v] of Object.entries({dual:+s.dual,edge:s.width*.01,gain:280/s.aperture/s.fade,power:s.curve*.01,protectZ:s.occlusion*.01,shape:['disk','hex','square'].indexOf(s.iris)}))gl.uniform1f(loc(k),v);
+  let r=radiusScale(w,h,s);gl.uniform2f(loc('radius'),r/w,r/h);gl.uniform2f(loc('ratio'),s.near*.01,s.far*.01);
+  for(let [k,v] of Object.entries({dual:+s.dual,gain:280/s.aperture/s.fade,power:s.curve*.01,protectZ:s.occlusion*.01,shape:['disk','hex','square'].indexOf(s.iris)}))gl.uniform1f(loc(k),v);
   gl.drawArrays(gl.TRIANGLES,0,3);
   if(gl.getError()!==gl.NO_ERROR)throw Error('GPU preview');
   const out=$('screen');out.width=w;out.height=h;out.getContext('2d').drawImage(cn,0,0);return true

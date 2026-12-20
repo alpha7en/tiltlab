@@ -163,3 +163,11 @@ body.big #stage{height:100dvh!important}
 #mapBar .pair .gold{color:#1f1b11;background:var(--gold)}
 #measureBox button[aria-pressed=true]{color:#ffcb73;border-color:#f7bd5e}
 #measureBox .gold{background:#ffbf50;color:#151519}
+#trace{display:block;position:static;height:auto;width:100%;margin:10px 0;pointer-events:none}
+#lessonList{margin-top:12px;gap:5px}
+#lessonList button{padding:0 5px;min-height:36px;font-size:13px}
+.guideLinks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:9px 0 0}
+.guideLinks a{color:#8be8ce;font-size:13px;line-height:1.7;text-underline-offset:3px}
+#dof,#blurValue{color:#8be8ce;font-variant-numeric:tabular-nums}
+#focusCriterion{margin-bottom:10px}
+#stop .control{margin-top:16px}

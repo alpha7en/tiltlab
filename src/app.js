@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), $$=sel=>[...document.querySelectorAll(sel)];
 const gallery=@@GALLERY@@;
 const flatPlane=pos=>({sx:0,sy:0,shift:0,pos:[...pos]});
-const defaults=(pos=[.5,.5])=>({anchors:null,lights:0,mini:false,focal:40,scale:48,front:12,rear:180,A:flatPlane(pos),B:flatPlane([.3,.8]),dual:false,active:'A',guard:true,depth:true,aperture:2.8,width:1.5,fade:24,near:92,far:78,curve:110,blur:19,occlusion:96,iris:'disk',sat:5,contrast:2,warm:0,oppo:80,stereo:65,sgm:0,filled:0,reveal:0,strict:false,agreement:false,ai:55,ai3:55,aif:55,external:55,stack:60,manual:75,reverse:false,pinZ:80,pins:[]});
+const defaults=(pos=[.5,.5])=>({anchors:null,lights:0,mini:true,focal:40,scale:48,front:12,rear:180,A:flatPlane(pos),B:flatPlane([.3,.8]),dual:false,active:'A',guard:true,depth:true,aperture:2.8,fade:24,near:92,far:78,curve:110,blur:19,occlusion:96,iris:'disk',sat:5,contrast:2,warm:0,oppo:80,stereo:65,sgm:0,filled:0,reveal:0,strict:false,agreement:false,ai:55,ai3:55,aif:55,external:55,stack:60,manual:75,reverse:false,pinZ:80,pins:[]});
 const sessions=new Map();
 let sources={},initial=[.5,.5],sampleId=0,picking=[],pinning=false,neural=null;
 const active=()=>S[S.active];
@@ -40,7 +40,7 @@ function remember(){
  if(historyList.length>35)historyList.shift();$('undo').disabled=false;
 }
 function selectTab(id){
- if(tab!==id&&tab==='lens'){loadAnchors();$('measureBox').open=false}
+ if(tab!==id&&tab==='lens'){$('inspectBlur').open=false;scanPoint=null;loadAnchors();$('measureBox').open=false}
  tab=id;zoomed=false;expandedView();resetTools();marks=id==='focus'&&!!map;showMap=id==='depth'&&!!map;
  if(id==='depth'){chosen=right='final';left='photo';mode='wipe'}
  if(id!=='depth')pickPos=null;
@@ -55,7 +55,7 @@ const controls=[
  ['mini','scale','Уменьшить сцену в',1,250,' раз'],['mini','focal','Фокусное расстояние',14,105,' мм'],
  ['metric','front','Ближний план',1,60,' м'],['metric','rear','Дальний план',65,1500,' м',5],
  ['focus','sx','Наклон X',-300,300,'%',.5],['focus','sy','Наклон Y',-300,300,'%',.5],['focus','shift','Сдвиг по глубине',-100,100,'%',.1],
- ['focus','aperture','Диафрагма',.7,16,'',.1],['focus','width','Допуск резкости',0,35,'%',.1],
+ ['focus','aperture','Диафрагма',.7,16,'',.1],
  ['lens','blur','Радиус боке',0,42,' px'],['lens','near','Ближний план',0,100,'%'],['lens','far','Дальний план',0,100,'%'],['lens','fade','Длина перехода',1,100,'%'],['lens','curve','Степень кривой',25,300,'%'],['lens','occlusion','Перекрытие планов',0,100,'%'],
  ['lens','reveal','Фон за контуром',0,100,'%'],['lens','lights','Световые блики',0,4,' EV',.25],['color','sat','Насыщенность',-100,100,''],['color','contrast','Контраст',-50,60,''],['color','warm','Температура',-80,80,''],
  ['pin','pinZ','Близость опоры',0,100,'%'],
@@ -66,6 +66,7 @@ function updateMap(){
   const k=Object.keys(mixNames).find(k=>sources[k]);if(k)S[k]=100;
  }
  map=fuse(sources,S);S.depth=!!map
+ if(map&&S.mini&&!S.scaleSet){S.scale=tuneScale(S,map);S.scaleSet=true}
 }
 for(const [group,id,label,min,max,unit,step=1] of controls){
  const wrap=document.createElement('label');wrap.className='control';wrap.id='wrap'+id;
@@ -84,7 +85,7 @@ for(const [group,id,label,min,max,unit,step=1] of controls){
  input.onchange=()=>{editing=false;refresh()};
  $('val'+id).ondblclick=e=>{e.preventDefault();remember();set(id in active()?0:defaults()[id],false)};
 }
-for(const [txt,blur,near,far,fade,aperture,curve] of [['Мягко',10,78,65,32,4,125],['Макет',28,98,95,18,1.8,92],['Портрет',21,68,100,22,2.4,105]]){
+for(const [txt,blur,near,far,fade,aperture,curve] of [['Мягко',10,78,65,32,4,125],['Портрет',21,68,100,22,2.4,105]]){
  const b=document.createElement('button');b.textContent=txt;
  b.onclick=()=>{remember();Object.assign(S,{blur,near,far,fade,aperture,curve});refresh()};$('presets').append(b)
 }
@@ -97,7 +98,7 @@ function sync(){
  }
  $('iris').value=S.iris;
  $('focusSliders').style.opacity=map?'1':'.45';
- for(let k of ['sx','sy','shift','width','aperture','planeB','flat','blur','near','far','curve','fade','occlusion','reveal','iris'])$(k).disabled=!map;
+ for(let k of ['sx','sy','shift','aperture','planeB','flat','blur','near','far','curve','fade','occlusion','reveal','iris'])$(k).disabled=!map;
  $('needDepth').hidden=!!map;
  for(let [id,v] of Object.entries({planeA:S.active==='A',planeB:S.active==='B',grid:marks,showMap,compare:before,three,pin:pinning,invert:S.reverse}))press(id,v);
  $('dropB').hidden=!S.dual;$('planeB').textContent=(S.dual?'':'+ ')+'Плоскость B';
@@ -111,11 +112,13 @@ function sync(){
  $('probe').textContent=!map?'Добавь глубину во вкладке «Глубина».':three?'Коснись фото · точка '+(picking.length+1)+' из 3':S.active+'  ·  Близость '+(median(map,...active().pos,false)*100+active().shift).toFixed(1)+'%  ·  Тяни сетку для наклона';
  $('depthInfo').textContent=sources.stereo?'Стерео · '+sources.stereo.count+' совпадений. Покрытие '+sources.stereo.coverage+'% при уверенности > 10%. В пропусках используется базовая карта.':map?'Белый цвет обозначает ближайшие объекты.':'Загрузи карту, оцени глубину нейросетью или задай опоры ниже.';
  $('weights').textContent=map?'Веса нормируются для каждого пикселя с учётом уверенности. Ноль выключает источник.':'';
- $('radiusNote').textContent=img?'Предел радиуса на экспорте · '+radiusFor(...dimensions(6144),S)+' px':'';
+ $('radiusNote').textContent=img?'Предел радиуса на экспорте · '+radiusScale(...dimensions(6144),S).toFixed(1)+' px':'';
  press('guard',S.guard);$('guard').hidden=!sources.oppo;
  $('guard').textContent=S.guard?'Защита OPPO включена':'Обычное смешивание';
  $('weights').textContent=S.guard&&sources.oppo&&S.oppo?'Стерео корректирует OPPO локально. Сила зависит от отношения весов стерео и OPPO до 1. Вклад других карт снижается при расхождении.':'Веса нормируются с учётом опоры. При пропусках используется базовая карта.';
- panelState();miniUpdate();plot()
+ panelState();miniUpdate();plot();readBlur();guideUI()
+ $('focusCriterion').textContent=S.mini?'Миниатюра · ƒ/'+S.aperture+' · бирюза при радиусе < 0,6 px на 1000. Для большей глубины резкости увеличь число ƒ в «Оптике».':'Свободная кривая · бирюза при радиусе < 0,6 px на 1000. Порог влияет только на подсветку.'
+ $('wrapaperture').querySelector('span').textContent=S.mini?'Диафрагма':'Переход · условная диафрагма'
 }
 function plot(){
  const c=$('plot'),g=c.getContext('2d');g.clearRect(0,0,720,308);
@@ -125,10 +128,10 @@ function plot(){
  g.fillStyle='#c2c7d4';g.font='18px sans-serif';g.fillText('Ближе ↑',622,26);g.fillText('Дальше ↓',615,294);
  g.fillText('Верх фото',280,21);g.fillText('Низ фото',280,302);
  const ps=S.dual?['A','B']:['A'];
- const lens=S.mini?miniOptics(S,map):null;const coeff=ps.map(k=>plane(S[k],map));
+ const test=radiusAt(S,map);const coeff=ps.map(k=>plane(S[k],map));
  for(let y=0;y<1;y+=.024)for(let x=0;x<1;x+=.016){
-  let z=sample(map,x,y),[i,j]=at(x,y,z);
-  const focused=lens?Math.abs(lens.raw(x,y,z))<.6:coeff.some(([a,b,c])=>Math.abs(z-a-x*b-y*c)<S.width*.01+.005);
+  let z=bilinear(map,x,y),[i,j]=at(x,y,z);
+  const focused=isSharp(test(x,y,z));
   const k=4*(Math.floor(y*preview.height)*preview.width+Math.floor(x*preview.width)),px=preview.data;
   g.fillStyle=focused?'#8be8ce':'rgb('+px[k]+','+px[k+1]+','+px[k+2]+')';g.fillRect(i,j,7,5)
  }
@@ -161,6 +164,12 @@ function overlay(){
   g.strokeStyle=color;g.fillStyle=color;g.beginPath();g.arc(x*w,y*h,17,0,Math.PI*2);g.stroke();
   g.beginPath();g.arc(x*w,y*h,4,0,Math.PI*2);g.fill();g.font='bold 22px sans-serif';g.fillText(label,x*w+21,y*h-12)
  }
+ if(tab==='lens'&&$('inspectBlur').open&&map&&!showMap&&!marks){
+  const pt=scanPoint||active().pos,[x,y]=pt,vert=$('traceAxis').value==='y';
+  g.strokeStyle='white';g.lineWidth=2;g.setLineDash([9,8]);g.beginPath()
+  g.moveTo(vert?x*w:0,vert?0:y*h);g.lineTo(vert?x*w:w,vert?h:y*h);g.stroke();g.setLineDash([])
+  dot(pt,'','#fff');return
+ }
  if(tab==='lens'&&S.mini&&$('measureBox').open&&map&&!showMap&&!marks){
   draft.forEach((pt,i)=>{if(pt)dot(pt,String(i+1),i?'#8bdcff':'#ffbf50')})
   if(targetAnchor>=0)return
@@ -186,8 +195,8 @@ function display(){
  if(marks&&map&&!before){
   let w=can.width=preview.width,h=can.height=preview.height,im=ctx.createImageData(w,h),px=im.data,coc=optics(S,map);
   for(let i=0;i<w*h;i++){
-   const x=(i%w+.5)/w,y=((i/w|0)+.5)/h,j=i*4,k=coc(x,y,map.data[Math.floor(y*map.h)*map.w+Math.floor(x*map.w)]/255);
-   let sharp=Math.abs(k)*(S.mini?42:S.blur)<.6,alpha=sharp?.43:.14+.5*Math.abs(k),rgb=sharp?[66,240,190]:k>0?[255,145,53]:[68,133,255];
+   const x=(i%w+.5)/w,y=((i/w|0)+.5)/h,j=i*4,k=coc(x,y,bilinear(map,x,y));
+   let sharp=isSharp(k*(S.mini?42:S.blur)),alpha=sharp?.43:.14+.5*Math.abs(k),rgb=sharp?[66,240,190]:k>0?[255,145,53]:[68,133,255];
    for(let c=0;c<3;c++)px[j+c]=preview.data[j+c]*(1-alpha)+rgb[c]*alpha;
    px[j+3]=255
   }
@@ -255,6 +264,7 @@ async function decodeBlob(f){
 function big(){document.body.classList.toggle('big');fit()}
 $('expand').onclick=$('exitview').onclick=big;
 window.addEventListener('resize',fit);
+if('ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(fit)).observe($('stage'));
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&document.body.classList.contains('big'))big();
  if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!document.querySelector('dialog[open]'))$('undo').click()
@@ -368,7 +378,7 @@ async function openImage(file,index=0){
    }
   }
   scanFixture=benchmark=null;originalJPEG=source;$('sourceBox').hidden=!source;img=photo;preview=pixels;low=tiny;painted=null;sources=src;
-  sampleId=file?-1:index;
+  demoScene='';listenGuide();sampleId=file?-1:index;
   $$('#strip button').forEach((b,i)=>b.setAttribute('aria-pressed',i===sampleId));
   fileName=file?file.name:'X9s Pro · '+match.time.replace(/(..)(..)(..)/,'$1:$2:$3')+' · превью';
   $('name').textContent=fileName;$('size').textContent=photo.naturalWidth+' × '+photo.naturalHeight;
@@ -675,14 +685,14 @@ function focusView(mask){
 }
 function bindSuggest(box,pt){
  if(!map)return;
- choice=propose(map,box,pt);selection=box;
+ choice=propose(map,box,pt,S);selection=box;
  let report=o=>'внутри '+fmt(o.inside)+', снаружи '+fmt(o.outside);
- $('stats').textContent='Без наклона · '+report(choice.flat)+'\nС наклоном · '+report(choice.tilt)+'\nОценка по сетке при допуске ±1,5 п.п. '+(choice.ratio<.18?'Область неоднородна. Проверь границу.':'');
+ $('stats').textContent='Без наклона · '+report(choice.flat)+'\nС наклоном · '+report(choice.tilt)+'\nРезкость по текущей оптике, оценка по сетке. '+(choice.tilt.invalid?'Наклон выходит за пределы модели. ':'')+(choice.ratio<.18?'Область неоднородна. Проверь границу.':'');
  applyPlane(choice.best,true)
 }
 function applyPlane(v,auto=false){
  if(!choice)return;
- remember();S[S.active]={...v.p};S.width=1.5;styleTool='single';three=false;
+ remember();S[S.active]={...v.p};styleTool='single';three=false;
  press('tryFlat',v===choice.flat);press('tryTilt',v===choice.tilt);
  $('variants').hidden=false;
  if(auto)notify(v===choice.flat?'Без наклона · преимущество наклона мало':'Выбран наклон по области');
@@ -710,6 +720,7 @@ $('last').onclick=()=>$('save').click();
 $('frame').onpointerdown=e=>{
  if(!img||loading||!e.isPrimary)return;
  const pt=coords(e);
+ if(tab==='lens'&&$('inspectBlur').open&&map){scanPoint=pt;marks=before=showMap=false;sync();display();return}
  if(targetAnchor>=0&&tab==='lens'&&S.mini&&$('measureBox').open&&map){placeAnchor(pt);return}
  if(pinning){if(S.pins.length>=80){notify('До 80 опор на кадр');return}remember();S.pins.push([...pt,S.pinZ]);S.manual=75;manualMap();updateMap();showMap=true;chosen=right='final';mode='solo';marks=false;refresh();return}
  if(!map){selectTab('depth');notify('Сначала добавь карту или опоры глубины');return}
@@ -852,19 +863,26 @@ $('diagnose').onclick=()=>startAI(true)
 describeModel()
 function miniUpdate(){
  const enabled=S.mini;measureUI()
+ $('inspectBlur').hidden=!map
+ press('miniMask',marks)
  for(let k of ['classic','mini','quickMini','miniAuto','miniFlat'])$(k).disabled=!map
  press('classic',!enabled);press('mini',enabled)
  $('miniInfo').hidden=!enabled;$('quickMini').hidden=!map
- for(let k of ['autoLens','presets','wrapwidth','wrapblur','wrapnear','wrapfar','wrapfade','wrapcurve','legacyInfo'])$(k).hidden=enabled
+ for(let k of ['autoLens','presets','wrapblur','wrapnear','wrapfar','wrapfade','wrapcurve','legacyInfo'])$(k).hidden=enabled
  if(!enabled||!map)return
- const p=miniOptics(S,map),stats=miniStats(S,map),z=median(map,...S.A.pos)+S.A.shift/100
+ const p=miniOptics(S,map),stats=miniStats(S,map),lens=p[S.active],[x,y]=active().pos
+ const z=median(map,x,y)+active().shift/100
  const R=t=>Math.round(t*100)+'%'
- const tilt=S.A.sx||S.A.sy||S.dual
- $('lensRead').textContent='Масштаб 1∶'+stats.K+'  ·  Фокус A на макете ≈ '+(p.inv(z)>0?(1/p.inv(z)/10).toFixed(1)+' см':'∞')
- $('miniNote').textContent=(S.scale!==p.K?'Масштаб ограничен для этой оптики. ':'')+(tilt?'Наклон или две плоскости дают художественное приближение. ':'')+'В фокусе '+R(stats.sharp)+' · перед ним '+R(stats.near)+' · за ним '+R(stats.far)+'. '+(stats.clip>.005?'На '+R(stats.clip)+' кадра радиус ограничен 42 px. ':'')+(stats.p85<1?'Слабое разделение планов. Увеличь масштаб или открой диафрагму.':'')
+ const tilt=S.A.sx||S.A.sy||(S.dual&&(S.B.sx||S.B.sy))
+ const cm=v=>v>0?(1/v/10).toFixed(1).replace('.',',')+' см':v<0?'вне сцены':'∞'
+ $('lensRead').textContent='Масштаб 1∶'+stats.K+'  ·  Фокус '+S.active+' ≈ '+cm(lens.at)
+ $('dof').textContent=(lens.closest>0?'Резкость на макете у '+S.active+' ≈ '+cm(lens.closest)+' – '+cm(Math.max(0,lens.farthest)):'Область резкости за пределами сцены')+' · r < 0,6 px / 1000'+(lens.angle?' · наклон ≈ '+lens.angle.toFixed(2).replace('.',',')+'°':'')
+ const warning=p.A.approx||p.B?.approx?'Такой наклон или сдвиг недостижим для этой линзы. Применено приближение. ':tilt?'При наклоне форма пятна приближена. ':''
+ $('miniNote').textContent=(S.scale!==p.K?'Масштаб ограничен для этой оптики. ':'')+warning+(S.dual?'A + B имитируют склейку двух фокусировок. ':'')+'По сетке в резкости '+R(stats.sharp)+' · ближе '+R(stats.near)+' · дальше '+R(stats.far)+'. '+(stats.clip>.005?'На '+R(stats.clip)+' кадра достигнут предел 42 px / 1000. ':'')+(stats.p85<1?'Слабое разделение планов. Увеличь масштаб или открой диафрагму.':'')
+ const curve=t=>p.raw(x,y,t)
  const c=$('curvePlot'),ctx=c.getContext('2d')
  ctx.clearRect(0,0,600,134)
- const y=v=>103-91*Math.min(1,Math.abs(v)/42)
+ const plotY=v=>103-91*Math.min(1,Math.abs(v)/42)
  ctx.lineWidth=2;ctx.strokeStyle='#484950'
  ctx.beginPath();ctx.moveTo(0,103);ctx.lineTo(600,103);ctx.stroke()
  const bins=new Float32Array(80)
@@ -873,12 +891,12 @@ function miniUpdate(){
  ctx.fillStyle='#3a4649'
  for(let i=0;i<80;i++){const h=88*Math.sqrt(bins[i]/max);ctx.fillRect(i*7.5,103-h,6,h)}
  for(let i=0;i<300;i++){
-  let t=i/300,r=p.radius(t,z)
+  let t=i/300,r=curve(t)
   ctx.strokeStyle=r<0?'#8bb3ff':'#ffae64';ctx.lineWidth=3
-  ctx.beginPath();ctx.moveTo(i*2,y(r));ctx.lineTo(2*i+2,y(p.radius((i+1)/300,z)));ctx.stroke()
+  ctx.beginPath();ctx.moveTo(i*2,plotY(r));ctx.lineTo(2*i+2,plotY(curve((i+1)/300)));ctx.stroke()
  }
  ctx.font='18px sans-serif';ctx.fillStyle='#c7c7cc';ctx.fillText('Далеко',0,129);ctx.fillText('Близко',530,129)
- ctx.fillStyle='#88e4ce';ctx.fillRect(599*clamp01(z),4,2,101)
+ ctx.fillStyle='#88e4ce';if(z>=0&&z<=1)ctx.fillRect(599*clamp01(z),4,2,101)
 }
 function useMini(auto,flat){
  if(!map)return
@@ -1115,7 +1133,74 @@ function demoFile(src,name){
  for(let i=0;i<raw.length;i++)data[i]=raw.charCodeAt(i);
  return new File([data],name,{type:name.endsWith('.png')?'image/png':'image/jpeg'})
 }
-async function sceneDemo(id){
+// Each lesson is a real edit on one bundled map. Only show matching
+// examples in-place. Opening another scene uses a separate tab.
+const lessons={
+ street:['prague','Улица',[[.5,.5]],'Вход в улицу','Сравни машины у входа и памятник внизу. Плоскость параллельна сенсору. Резкие участки могут оказаться на разной высоте кадра.'],
+ statue:['prague','Памятник',[[.502,.704]],'Скульптура на площади','Проверь фигуры на постаменте. Мостовая рядом и часть ступеней попадают в резкость, а дальняя улица уходит в размытие.'],
+ facade:['prague','Фасад',[[.176,.49],[.357,.409],[.276,.337]],'Наклон по трём точкам','Проследи за окнами слева от края к улице. Наклон удерживает фасад в резкости. Сравни с домом справа на той же высоте. Нажми «Выровнять», чтобы убрать наклон.'],
+ crossing:['tokyo','Переход',[[.535,.615]],'Пешеходный переход','Ищи людей у перехода в центре. Ближний дом справа размыт почти по всей высоте. Полоса по горизонтали дала бы резкий фрагмент на стекле.'],
+ neon:['tokyo','Вывеска',[[.328,.463]],'Фокус на ближней вывеске','Сравни границы экрана слева и огни за перекрёстком. Обрати внимание, где карта глубины ошибается на светящихся буквах.'],
+ night:['moscow','Высотка',[[.472,.79]],'Силуэт на первом плане','Проверь башню внизу по центру. У дыма и вспышек нет надёжной глубины на карте. Это пример ограничения метода.']
+}
+let demoScene='',scanPoint=null
+function listenGuide(){
+ const root=$('lessonList')
+ root.replaceChildren()
+ for(const [k,[scene,label]] of Object.entries(lessons)){
+  if(scene!==demoScene)continue
+  const b=document.createElement('button');b.textContent=label;b.dataset.lesson=k
+  b.onclick=()=>loadLesson(k);root.append(b)
+ }
+ root.hidden=!root.childElementCount
+}
+function loadLesson(id){
+ const [scene,,points]=lessons[id]
+ if(!map||demoScene!==scene)return
+ const pins=points.map(pt=>pt.slice())
+ const p=pins.length===1?flatPlane(pins[0]):{...solve(pins,map),pins}
+ remember()
+ Object.assign(S,{A:p,dual:false,active:'A',mini:true,aperture:2.8,focal:40,front:12,rear:180,anchors:null,lesson:id})
+ loadAnchors()
+ S.scale=tuneScale(S,map)
+ selectTab('focus');$('guides').open=true;refresh()
+}
+function guideUI(){
+ const l=lessons[S.lesson],ok=l&&demoScene===l[0]
+ $('lessonText').textContent=ok?l[3]+' · '+l[4]:'Выбери предмет и наведи на него фокус. Бирюза показывает поверхности с малым размытием. Переключись на результат и сравни предметы на разной глубине.'
+ for(const b of $$('[data-lesson]'))b.setAttribute('aria-pressed',String(b.dataset.lesson===S.lesson))
+}
+function readBlur(){
+ const enabled=map&&tab==='lens'&&$('inspectBlur').open;
+ if(!enabled){scanPoint=null;return}
+ const [x,y]=scanPoint||active().pos
+ const z=bilinear(map,x,y),p=S.mini?miniOptics(S,map):null
+ const r=p?p.raw(x,y,z):radiusAt(S,map)(x,y,z)
+ const limit=S.mini?42:S.blur,v=Math.min(Math.abs(r),limit)
+ const n=Math.max(...dimensions(6144))
+ const d=p?(p.range.calibrated?'По опорам ':'Условно ')+metreText(1/inverseMetres(p.range,z))+' · ':''
+ $('blurValue').textContent=d+(isSharp(r)?'в резкости':r>0?'перед фокусом':'за фокусом')+' · радиус '+v.toFixed(2)+' px / 1000'+(Math.abs(r)>limit?' (предел)':'')+' · '+(v*n/1000).toFixed(2)+' px при '+n+' px'
+ const c=$('trace'),g=c.getContext('2d'),vertical=$('traceAxis').value==='y'
+ const test=radiusAt(S,map),samples=Array.from({length:300},(_,i)=>vertical?test(x,(i+.5)/300):test((i+.5)/300,y))
+ const top=Math.max(2,Math.ceil(Math.max(...samples.map(Math.abs),v)))
+ const Y=r=>105-88*Math.abs(r)/top
+ g.clearRect(0,0,600,142);g.fillStyle='#35534f';g.fillRect(0,Y(SHARP_RADIUS),600,105-Y(SHARP_RADIUS))
+ for(const [i,a] of samples.entries()){
+  g.fillStyle=isSharp(a)?'#87efd2':a>0?'#ffad6b':'#86baff'
+  g.fillRect(i*2,Y(a),2,Math.max(1,105-Y(a)))
+ }
+ g.font='19px sans-serif';g.fillStyle='#eee';g.fillText(top+' px',4,16)
+ g.fillText(vertical?'Верх':'Лево',2,134);g.fillText(vertical?'Низ':'Право',532,134)
+ g.fillRect(598*(vertical?y:x),13,2,95)
+}
+$('inspectBlur').ontoggle=()=>{
+ if($('inspectBlur').open){$('measureBox').open=false;marks=showMap=before=false}
+ scanPoint=null;sync();display()
+}
+$('traceAxis').onchange=()=>{readBlur();overlay()}
+$('endTrace').onclick=()=>{$('inspectBlur').open=false}
+
+async function sceneDemo(id,lesson=null){
  if(loading||exporting||completing)return;
  const kit=id.length===2,title=kit?'KITTI-'+id+'.png':id+'.jpg';
  try{
@@ -1127,14 +1212,15 @@ async function sceneDemo(id){
   if(now!==img)return;
   const key='ai';
   sources[key]={w:src.width,h:src.height,data:Uint8Array.from({length:src.width*src.height},(_,i)=>src.data[4*i])};
-  S[key]=100;S[key+'_seen']=true;updateMap();lab=null;
+  S[key]=100;S[key+'_seen']=true;updateMap();lab=null;demoScene=id;listenGuide()
   chosen=right=key;left='photo';mode='wipe';viewMap();refresh();
+  if(lesson)loadLesson(lesson)
   $('aiStatus').textContent='Встроенная карта · '+mixNames[key]+' · 770 px. Для нового расчёта нажми «Построить карту».';
  }catch(e){notify(e.message)}
 }
 for(const el of $$('[data-scene]'))el.onclick=()=>sceneDemo(el.dataset.scene);
 
-$('cityDemo').onclick=()=>sceneDemo('prague');
+$('cityDemo').onclick=()=>sceneDemo('prague','street');
 // Draft anchors never enter the render worker. Committed coordinates are
 // sampled again when the depth map changes, including during A/B previews.
 let targetAnchor=-1,draft=[null,null],dirtyAnchors=false;
@@ -1144,7 +1230,9 @@ function metreText(d){
 }
 function distanceText(range,z){
  if(!range.calibrated)return '';
- return '≈ '+metreText(1/inverseMetres(range,z))+(z<range.low||z>range.high?' · вне опор':'')
+ const inv=range.far+(range.near-range.far)*z;
+ if(inv<0)return 'за бесконечностью · проверь сдвиг'
+ return '≈ '+metreText(1/inv)+(z<range.low||z>range.high?' · вне опор':'')
 }
 function loadAnchors(){
  dirtyAnchors=false;targetAnchor=-1;
@@ -1192,6 +1280,7 @@ function placeAnchor(pt){
 anchorButtons.forEach((b,i)=>b.onclick=()=>pickAnchor(i));
 anchorInputs.forEach(input=>input.oninput=()=>{dirtyAnchors=true;measureUI()});
 $('measureBox').ontoggle=()=>{
+ if($('measureBox').open)$('inspectBlur').open=false
  if(!$('measureBox').open)loadAnchors();
  measureUI();if(map)display()
 };
@@ -1208,3 +1297,6 @@ function routeTab(id){
 }
 
 if(gallery.length)openImage(null);else if(standalone){$('intro').hidden=false;$('workbench').hidden=true;$('choose').onclick=()=>$('photo').click()}else startMobile();
+
+const exampleID=new URL(location.href).searchParams.get('example')
+if(Object.hasOwn(lessons,exampleID)&&!new URL(location.href).searchParams.has('incoming'))window.addEventListener('DOMContentLoaded',()=>sceneDemo(lessons[exampleID][0],exampleID))

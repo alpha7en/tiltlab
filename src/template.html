@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#131416">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: 'self'; worker-src blob: 'self'; img-src data: blob: 'self'; style-src 'unsafe-inline'; manifest-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
-<title>Tiltlab Studio · 2.9</title>
+<title>Tiltlab Studio · 2.10</title>
 <!--PWA-->
 <style>/*STYLE*/</style>
 </head>
@@ -23,14 +23,14 @@
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
 </svg>
 <header>
-<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.9</small></div>
+<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.10</small></div>
 <button id="about" aria-label="Справка" class="icon"><svg><use href="#i-info"/></svg></button>
 <div class="spacer"></div>
 <input id="photo" type="file" accept="image/*,.heic,.heif" hidden>
 <button id="open" class="soft"><svg><use href="#i-open"/></svg>Открыть</button>
 <button id="save" class="gold" disabled><svg><use href="#i-save"/></svg>Экспорт</button>
 </header>
-<section id="intro" hidden><div class="welcome"><svg><use href="#i-depth"/></svg><h1>Выбери кадр</h1><p>Открой оригинал портрета OPPO или обычное фото. Снимки обрабатываются на устройстве.</p><button id="choose" class="gold full">Выбрать фотографию</button><button id="cityDemo" class="soft full">Попробовать на Праге</button><small>Фото © Carlos Delgado · CC BY-SA 3.0</small><p id="installInfo" role="status"></p><button class="soft full" id="install" hidden>Установить Tiltlab</button></div></section>
+<section id="intro" hidden><div class="welcome"><svg><use href="#i-depth"/></svg><h1>Выбери кадр</h1><p>Открой оригинал портрета OPPO или обычное фото. Снимки обрабатываются на устройстве.</p><button id="choose" class="gold full">Выбрать фотографию</button><button id="cityDemo" class="soft full">Примеры фокуса на Праге</button><small>Фото © Carlos Delgado · CC BY-SA 3.0</small><p id="installInfo" role="status"></p><button class="soft full" id="install" hidden>Установить Tiltlab</button></div></section>
 <main id="workbench" hidden>
 <section class="studio">
 <div id="stage">
@@ -65,6 +65,14 @@
 <div class="pair"><button id="smartFocus">Подобрать фокус</button><button id="flat">Выровнять</button></div>
 <div id="variants" hidden><div class="pair"><button id="tryFlat">Без наклона</button><button id="tryTilt">С наклоном</button></div><p id="stats" class="hint"></p></div>
 <div class="pair"><button id="focusMask">Резкость</button><button id="focusResult">Результат</button></div>
+<p class="hint" id="focusCriterion"></p>
+<details class="inspect" id="guides"><summary>Как провести фокус · примеры</summary>
+<div id="lessonList" class="pair"></div>
+<p class="hint" id="lessonText"></p>
+<small>Примеры в новой вкладке</small>
+<div class="guideLinks"><a href="?example=street" target="_blank" rel="noopener">Прага · улица</a><a href="?example=crossing" target="_blank" rel="noopener">Токио · переход</a><a href="?example=night" target="_blank" rel="noopener">Москва · ночь</a></div>
+<p class="hint">Во встроенных примерах используются карты V2 Q8 и условные расстояния. Выбор примера кнопкой сбрасывает оптику и калибровку. Действие можно отменить.</p>
+</details>
 <div id="focusSliders"></div>
 <details class="inspect" id="volume"><summary>Облако точек и наклон</summary>
 <canvas id="plot" width="720" height="308" aria-label="Облако точек. Перетащи сетку для наклона"></canvas>
@@ -74,10 +82,17 @@
 </section>
 <section id="lens" class="panel" hidden>
 <div class="pair modes27"><button id="classic">Свободная</button><button id="mini">Миниатюра</button></div>
+<div id="stop"></div>
+<details class="inspect" id="inspectBlur"><summary>Проверить размытие по фото</summary>
+<p class="hint">Коснись любой точки для замера. Фокус останется на месте. График показывает радиус по линии через эту точку в пикселях на 1000 пикселей кадра.</p>
+<select id="traceAxis" aria-label="Направление замера"><option value="y">Сверху вниз</option><option value="x">Слева направо</option></select>
+<canvas id="trace" width="600" height="142" aria-label="Радиус рассеяния вдоль сечения"></canvas>
+<p class="hint" id="blurValue" role="status"></p><button class="soft full" id="endTrace">Вернуться к фокусировке</button></details>
 <div id="miniInfo" hidden>
 <div class="panel27">
 <strong id="lensRead"></strong>
-<canvas id="curvePlot" width="600" height="134" aria-label="Радиус размытия у фокуса A по глубине и распределение пикселей"></canvas>
+<p class="hint" id="dof"></p>
+<canvas id="curvePlot" width="600" height="134" aria-label="Радиус размытия в точке активного фокуса по глубине и распределение пикселей"></canvas>
 <p class="hint" id="miniNote"></p>
 <div class="pair"><button id="miniAuto">Автомасштаб</button><button id="miniMask">Маска резкости</button></div>
 </div>
@@ -93,14 +108,14 @@
 <details class="inspect"><summary>Геометрия макета</summary>
 <p>Для расчёта считаем, что близость на карте линейна по обратному расстоянию. Укажи предполагаемые расстояния до крайних планов исходной сцены. Они не измерены камерой.</p>
 <div id="metricSliders"></div>
-<p>Сенсор по длинной стороне 36 мм. График показывает модуль радиуса рассеяния для фокуса A в точке касания, до 42 px на 1000 px. Столбики показывают распределение глубины. Бирюзовая отметка — фокус. Наклон и вторая плоскость сохраняются при смене оптики.</p>
+<p>Сенсор по длинной стороне 36 мм. График показывает модуль радиуса рассеяния по глубине в точке активной плоскости, до 42 px на 1000 px. Столбики показывают распределение глубины. Бирюзовая отметка показывает активный фокус. Для двух плоскостей берётся меньший радиус. Наклон и вторая плоскость сохраняются при смене оптики.</p>
 <button class="soft full" id="miniFlat">Одна плоскость без наклона</button>
 </details></div>
 <button id="autoLens" class="soft full">Подобрать оптику по глубине</button><div id="presets"></div>
-<div id="stop"></div><div id="lensSliders"></div><p class="hint">«Фон за контуром» оценивает скрытый цвет по соседним участкам за размытым передним планом. Если появились цветные полосы, снизь значение до нуля.</p>
+<div id="lensSliders"></div><p class="hint">«Фон за контуром» оценивает скрытый цвет по соседним участкам за размытым передним планом. Если появились цветные полосы, снизь значение до нуля.</p>
 <p class="hint">«Световые блики» усиливают яркие источники до размытия. Ноль сохраняет энергию исходного сигнала. Это художественная компенсация пересвета JPEG.</p><label>Форма боке<select id="iris"><option value="disk">Круг</option><option value="hex">Шестиугольник</option><option value="square">Квадрат</option></select></label>
 <button class="gold full" data-next="color">К цвету →</button><p id="radiusNote"></p>
-<p class="hint" id="legacyInfo">«Маска» показывает резкость бирюзовым, ближнее размытие оранжевым, дальнее синим. Диафрагма виртуальная. Радиус указан на 1000 пикселей длинной стороны.</p>
+<p class="hint" id="legacyInfo">«Маска» показывает резкость бирюзовым, ближнее размытие оранжевым, дальнее синим. Свободный режим задаёт художественную кривую. Для расчёта через фокусное расстояние и диафрагму выбери «Миниатюра». Радиус указан на 1000 пикселей длинной стороны.</p>
 </section>
 <section id="color" class="panel" hidden>
 <h2>Цвет и свет</h2>
@@ -186,13 +201,13 @@
 <dialog id="help"><div class="title"><h2>Как пользоваться</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
 <p>Открой оригинал или демонстрационную фотографию. Все расчёты выполняются на устройстве. Файлы моделей кэшируются браузером. <a href="./LICENSES.txt" target="_blank" rel="noopener">Лицензии</a></p>
 <p>1. Выбери карту. «Сравнить» даёт подвижную границу, «Разница» показывает расхождения на общей шкале, «Опора» — где есть данные для локального уточнения. Тапни по фото, чтобы сравнить числа. Для выбора отдельной карты нажми «Взять карту». «Автосмесь» снижает вклад сильно расходящихся оценок.</p>
-<p>Для быстрого результата открой «Карта» → «Миниатюра · авто». При отсутствии глубины нажми «Построить карту». Автомасштаб подбирает размытие вокруг выбранного объекта. Коснись фото для перефокусировки.</p><p>2. Укажи объект одним касанием и нажми «Подобрать фокус» или обведи область. Две точки задают минимальный наклон через обе глубины, три определяют плоскость. «Резкость» показывает эффект в ориентации кадра. «Оптика» регулирует характер перехода.</p>
+<p>Для быстрого результата открой «Карта» → «Миниатюра · авто». При отсутствии глубины нажми «Построить карту». Автомасштаб подбирает размытие вокруг выбранного объекта. Коснись фото для перефокусировки.</p><p>2. Укажи объект одним касанием и нажми «Подобрать фокус» или обведи область. Две точки задают минимальный наклон через обе глубины, три определяют плоскость. «Резкость» показывает эффект в ориентации кадра. Зона бирюзового цвета соответствует радиусу меньше 0,6 пикселя на 1000 пикселей длинной стороны. Порог используется только для оценки. Чтобы расширить резкость в «Миниатюре», увеличь число f или уменьши масштаб.</p>
 <p>Щёлкни по объекту. Настрой наклон и сдвиг или укажи три точки на разных частях объекта. Наклон X и Y задаёт изменение близости на ширину и высоту кадра в процентных пунктах. Карту можно посмотреть кнопкой под фото.</p>
 <p>Для совместимого портрета задней камеры OPPO редактор извлечёт JPEG до боке и сопоставит два служебных изображения. Неизвестные форматы HEIC зависят от поддержки браузера. Для обычного фото добавь карту, серию, ручные опоры или запусти нейросеть.</p>
 <p>Глубина относительная. Плоскости заданы в координатах изображения и относительной близости. Рендер приближённый, скрытые фрагменты сцены не восстанавливаются. Фон за контуром оценивается по видимым соседям. Вторая плоскость имитирует совмещение фокусировок.</p>
 <p>Двойной щелчок по значению сбрасывает параметр. Перед сменой своего файла экспортируй результат. Экспорт сохраняет SDR-копию без исходного EXIF.</p>
 <button id="demo" class="soft full">Открыть фотографию</button>
-<p class="sub">Tiltlab Studio 2.9 · Zstd — fzstd, MIT</p></dialog>
+<p class="sub">Tiltlab Studio 2.10 · Zstd — fzstd, MIT</p></dialog>
 <dialog id="export"><div class="title"><h2>Экспорт</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
 <label>Размер<select id="resolution"></select></label><label>Формат<select id="format"><option value="jpeg">JPEG · 95%</option><option value="png">PNG</option></select></label>
 <p id="exportNote">Копия в sRGB без меток фокуса и координат съёмки.</p>

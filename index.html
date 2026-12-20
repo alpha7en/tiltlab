@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#131416">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: 'self'; worker-src blob: 'self'; img-src data: blob: 'self'; style-src 'unsafe-inline'; manifest-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
-<title>Tiltlab Studio · 2.9</title>
+<title>Tiltlab Studio · 2.10</title>
 <link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./mark.svg">
 <style>*{box-sizing:border-box} [hidden]{display:none!important}
 :root{color-scheme:dark;--bg:#101113;--panel:#191a1e;--line:#303136;--muted:#a5a6ad;--gold:#ffbf50;--text:#f5f4f1;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -170,6 +170,14 @@ body.big #stage{height:100dvh!important}
 #mapBar .pair .gold{color:#1f1b11;background:var(--gold)}
 #measureBox button[aria-pressed=true]{color:#ffcb73;border-color:#f7bd5e}
 #measureBox .gold{background:#ffbf50;color:#151519}
+#trace{display:block;position:static;height:auto;width:100%;margin:10px 0;pointer-events:none}
+#lessonList{margin-top:12px;gap:5px}
+#lessonList button{padding:0 5px;min-height:36px;font-size:13px}
+.guideLinks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:9px 0 0}
+.guideLinks a{color:#8be8ce;font-size:13px;line-height:1.7;text-underline-offset:3px}
+#dof,#blurValue{color:#8be8ce;font-variant-numeric:tabular-nums}
+#focusCriterion{margin-bottom:10px}
+#stop .control{margin-top:16px}
 </style>
 </head>
 <body>
@@ -188,14 +196,14 @@ body.big #stage{height:100dvh!important}
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
 </svg>
 <header>
-<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.9</small></div>
+<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.10</small></div>
 <button id="about" aria-label="Справка" class="icon"><svg><use href="#i-info"/></svg></button>
 <div class="spacer"></div>
 <input id="photo" type="file" accept="image/*,.heic,.heif" hidden>
 <button id="open" class="soft"><svg><use href="#i-open"/></svg>Открыть</button>
 <button id="save" class="gold" disabled><svg><use href="#i-save"/></svg>Экспорт</button>
 </header>
-<section id="intro" hidden><div class="welcome"><svg><use href="#i-depth"/></svg><h1>Выбери кадр</h1><p>Открой оригинал портрета OPPO или обычное фото. Снимки обрабатываются на устройстве.</p><button id="choose" class="gold full">Выбрать фотографию</button><button id="cityDemo" class="soft full">Попробовать на Праге</button><small>Фото © Carlos Delgado · CC BY-SA 3.0</small><p id="installInfo" role="status"></p><button class="soft full" id="install" hidden>Установить Tiltlab</button></div></section>
+<section id="intro" hidden><div class="welcome"><svg><use href="#i-depth"/></svg><h1>Выбери кадр</h1><p>Открой оригинал портрета OPPO или обычное фото. Снимки обрабатываются на устройстве.</p><button id="choose" class="gold full">Выбрать фотографию</button><button id="cityDemo" class="soft full">Примеры фокуса на Праге</button><small>Фото © Carlos Delgado · CC BY-SA 3.0</small><p id="installInfo" role="status"></p><button class="soft full" id="install" hidden>Установить Tiltlab</button></div></section>
 <main id="workbench" hidden>
 <section class="studio">
 <div id="stage">
@@ -230,6 +238,14 @@ body.big #stage{height:100dvh!important}
 <div class="pair"><button id="smartFocus">Подобрать фокус</button><button id="flat">Выровнять</button></div>
 <div id="variants" hidden><div class="pair"><button id="tryFlat">Без наклона</button><button id="tryTilt">С наклоном</button></div><p id="stats" class="hint"></p></div>
 <div class="pair"><button id="focusMask">Резкость</button><button id="focusResult">Результат</button></div>
+<p class="hint" id="focusCriterion"></p>
+<details class="inspect" id="guides"><summary>Как провести фокус · примеры</summary>
+<div id="lessonList" class="pair"></div>
+<p class="hint" id="lessonText"></p>
+<small>Примеры в новой вкладке</small>
+<div class="guideLinks"><a href="?example=street" target="_blank" rel="noopener">Прага · улица</a><a href="?example=crossing" target="_blank" rel="noopener">Токио · переход</a><a href="?example=night" target="_blank" rel="noopener">Москва · ночь</a></div>
+<p class="hint">Во встроенных примерах используются карты V2 Q8 и условные расстояния. Выбор примера кнопкой сбрасывает оптику и калибровку. Действие можно отменить.</p>
+</details>
 <div id="focusSliders"></div>
 <details class="inspect" id="volume"><summary>Облако точек и наклон</summary>
 <canvas id="plot" width="720" height="308" aria-label="Облако точек. Перетащи сетку для наклона"></canvas>
@@ -239,10 +255,17 @@ body.big #stage{height:100dvh!important}
 </section>
 <section id="lens" class="panel" hidden>
 <div class="pair modes27"><button id="classic">Свободная</button><button id="mini">Миниатюра</button></div>
+<div id="stop"></div>
+<details class="inspect" id="inspectBlur"><summary>Проверить размытие по фото</summary>
+<p class="hint">Коснись любой точки для замера. Фокус останется на месте. График показывает радиус по линии через эту точку в пикселях на 1000 пикселей кадра.</p>
+<select id="traceAxis" aria-label="Направление замера"><option value="y">Сверху вниз</option><option value="x">Слева направо</option></select>
+<canvas id="trace" width="600" height="142" aria-label="Радиус рассеяния вдоль сечения"></canvas>
+<p class="hint" id="blurValue" role="status"></p><button class="soft full" id="endTrace">Вернуться к фокусировке</button></details>
 <div id="miniInfo" hidden>
 <div class="panel27">
 <strong id="lensRead"></strong>
-<canvas id="curvePlot" width="600" height="134" aria-label="Радиус размытия у фокуса A по глубине и распределение пикселей"></canvas>
+<p class="hint" id="dof"></p>
+<canvas id="curvePlot" width="600" height="134" aria-label="Радиус размытия в точке активного фокуса по глубине и распределение пикселей"></canvas>
 <p class="hint" id="miniNote"></p>
 <div class="pair"><button id="miniAuto">Автомасштаб</button><button id="miniMask">Маска резкости</button></div>
 </div>
@@ -258,14 +281,14 @@ body.big #stage{height:100dvh!important}
 <details class="inspect"><summary>Геометрия макета</summary>
 <p>Для расчёта считаем, что близость на карте линейна по обратному расстоянию. Укажи предполагаемые расстояния до крайних планов исходной сцены. Они не измерены камерой.</p>
 <div id="metricSliders"></div>
-<p>Сенсор по длинной стороне 36 мм. График показывает модуль радиуса рассеяния для фокуса A в точке касания, до 42 px на 1000 px. Столбики показывают распределение глубины. Бирюзовая отметка — фокус. Наклон и вторая плоскость сохраняются при смене оптики.</p>
+<p>Сенсор по длинной стороне 36 мм. График показывает модуль радиуса рассеяния по глубине в точке активной плоскости, до 42 px на 1000 px. Столбики показывают распределение глубины. Бирюзовая отметка показывает активный фокус. Для двух плоскостей берётся меньший радиус. Наклон и вторая плоскость сохраняются при смене оптики.</p>
 <button class="soft full" id="miniFlat">Одна плоскость без наклона</button>
 </details></div>
 <button id="autoLens" class="soft full">Подобрать оптику по глубине</button><div id="presets"></div>
-<div id="stop"></div><div id="lensSliders"></div><p class="hint">«Фон за контуром» оценивает скрытый цвет по соседним участкам за размытым передним планом. Если появились цветные полосы, снизь значение до нуля.</p>
+<div id="lensSliders"></div><p class="hint">«Фон за контуром» оценивает скрытый цвет по соседним участкам за размытым передним планом. Если появились цветные полосы, снизь значение до нуля.</p>
 <p class="hint">«Световые блики» усиливают яркие источники до размытия. Ноль сохраняет энергию исходного сигнала. Это художественная компенсация пересвета JPEG.</p><label>Форма боке<select id="iris"><option value="disk">Круг</option><option value="hex">Шестиугольник</option><option value="square">Квадрат</option></select></label>
 <button class="gold full" data-next="color">К цвету →</button><p id="radiusNote"></p>
-<p class="hint" id="legacyInfo">«Маска» показывает резкость бирюзовым, ближнее размытие оранжевым, дальнее синим. Диафрагма виртуальная. Радиус указан на 1000 пикселей длинной стороны.</p>
+<p class="hint" id="legacyInfo">«Маска» показывает резкость бирюзовым, ближнее размытие оранжевым, дальнее синим. Свободный режим задаёт художественную кривую. Для расчёта через фокусное расстояние и диафрагму выбери «Миниатюра». Радиус указан на 1000 пикселей длинной стороны.</p>
 </section>
 <section id="color" class="panel" hidden>
 <h2>Цвет и свет</h2>
@@ -351,13 +374,13 @@ body.big #stage{height:100dvh!important}
 <dialog id="help"><div class="title"><h2>Как пользоваться</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
 <p>Открой оригинал или демонстрационную фотографию. Все расчёты выполняются на устройстве. Файлы моделей кэшируются браузером. <a href="./LICENSES.txt" target="_blank" rel="noopener">Лицензии</a></p>
 <p>1. Выбери карту. «Сравнить» даёт подвижную границу, «Разница» показывает расхождения на общей шкале, «Опора» — где есть данные для локального уточнения. Тапни по фото, чтобы сравнить числа. Для выбора отдельной карты нажми «Взять карту». «Автосмесь» снижает вклад сильно расходящихся оценок.</p>
-<p>Для быстрого результата открой «Карта» → «Миниатюра · авто». При отсутствии глубины нажми «Построить карту». Автомасштаб подбирает размытие вокруг выбранного объекта. Коснись фото для перефокусировки.</p><p>2. Укажи объект одним касанием и нажми «Подобрать фокус» или обведи область. Две точки задают минимальный наклон через обе глубины, три определяют плоскость. «Резкость» показывает эффект в ориентации кадра. «Оптика» регулирует характер перехода.</p>
+<p>Для быстрого результата открой «Карта» → «Миниатюра · авто». При отсутствии глубины нажми «Построить карту». Автомасштаб подбирает размытие вокруг выбранного объекта. Коснись фото для перефокусировки.</p><p>2. Укажи объект одним касанием и нажми «Подобрать фокус» или обведи область. Две точки задают минимальный наклон через обе глубины, три определяют плоскость. «Резкость» показывает эффект в ориентации кадра. Зона бирюзового цвета соответствует радиусу меньше 0,6 пикселя на 1000 пикселей длинной стороны. Порог используется только для оценки. Чтобы расширить резкость в «Миниатюре», увеличь число f или уменьши масштаб.</p>
 <p>Щёлкни по объекту. Настрой наклон и сдвиг или укажи три точки на разных частях объекта. Наклон X и Y задаёт изменение близости на ширину и высоту кадра в процентных пунктах. Карту можно посмотреть кнопкой под фото.</p>
 <p>Для совместимого портрета задней камеры OPPO редактор извлечёт JPEG до боке и сопоставит два служебных изображения. Неизвестные форматы HEIC зависят от поддержки браузера. Для обычного фото добавь карту, серию, ручные опоры или запусти нейросеть.</p>
 <p>Глубина относительная. Плоскости заданы в координатах изображения и относительной близости. Рендер приближённый, скрытые фрагменты сцены не восстанавливаются. Фон за контуром оценивается по видимым соседям. Вторая плоскость имитирует совмещение фокусировок.</p>
 <p>Двойной щелчок по значению сбрасывает параметр. Перед сменой своего файла экспортируй результат. Экспорт сохраняет SDR-копию без исходного EXIF.</p>
 <button id="demo" class="soft full">Открыть фотографию</button>
-<p class="sub">Tiltlab Studio 2.9 · Zstd — fzstd, MIT</p></dialog>
+<p class="sub">Tiltlab Studio 2.10 · Zstd — fzstd, MIT</p></dialog>
 <dialog id="export"><div class="title"><h2>Экспорт</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
 <label>Размер<select id="resolution"></select></label><label>Формат<select id="format"><option value="jpeg">JPEG · 95%</option><option value="png">PNG</option></select></label>
 <p id="exportNote">Копия в sRGB без меток фокуса и координат съёмки.</p>
@@ -1226,64 +1249,121 @@ function inverseMetres(range,z){
 function safeScale(s,range){
  return Math.max(1,Math.min(250,Math.floor(1000/(1.15*s.focal*range.near))))
 }
+// Display criterion, in radius pixels per 1000 long-edge pixels. Never
+// subtract it from defocus. It is shared by every focus diagnostic.
+const SHARP_RADIUS=.6;
+const isSharp=r=>Math.abs(r)<SHARP_RADIUS;
+function bilinear(m,x,y){
+ const u=Math.max(0,Math.min(m.w-1,x*m.w-.5)),v=Math.max(0,Math.min(m.h-1,y*m.h-.5));
+ const i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,k=i+j*m.w;
+ const r=i<m.w-1?1:0,b=j<m.h-1?m.w:0,z=m.data;
+ return ((1-g)*((1-f)*z[k]+f*z[k+r])+g*((1-f)*z[k+b]+f*z[k+b+r]))/255
+}
+// The sensor stays fixed across a tilted field. Let t be lens-to-sensor
+// distance in focal lengths and n the unit normal to the thin lens.
+// 1/Zfocus = (nz + nx*Xsensor/(ft) + ny*Ysensor/(ft))/f - 1/(ft).
+// Solve |n|=1 on the branch continuous with the untilted solution.
+function tiltGeometry(f,center,dx,dy,m){
+ const long=Math.max(m.w,m.h),u=f*center;
+ const bx=f*f*dx*long/(36*m.w),by=f*f*dy*long/(36*m.h),g=bx*bx+by*by;
+ const norm=t=>(u+1/t)**2+g*t*t;
+ const valid=t=>({t,angle:Math.atan2(Math.sqrt(g)*t,u+1/t)*180/Math.PI,approx:false});
+ const fallback=()=>({t:1/(1-Math.max(0,Math.min(.87,u))),approx:true,angle:null});
+ if(u>=1)return fallback();
+ const start=1/(1-u);
+ if(!g)return valid(start);
+ // Convex on the positive-nz branch. Find the minimum, then the first root.
+ let lo=start,hi=Math.min(u<0?-1/u:Infinity,1/Math.sqrt(g));
+ if(!(hi>lo))return fallback();
+ for(let i=0;i<54;i++){
+  const t=(lo+hi)/2;
+  if(g*t*t*t<u+1/t)lo=t;else hi=t
+ }
+ if(norm(hi)>1+1e-12)return fallback();
+ lo=start;
+ for(let i=0;i<48;i++){
+  const t=(lo+hi)/2;
+  if(norm(t)>1)lo=t;else hi=t
+ }
+ return valid(hi)
+}
 function miniOptics(s,m){
  const range=sceneRange(s,m),f=s.focal,K=Math.min(s.scale,safeScale(s,range))
  const inv=z=>K/1000*inverseMetres(range,z)
- const [a,b,c]=plane(s.A,m),[d,e,g]=plane(s.B,m)
+ const offset=K/1000*range.far,slope=K/1000*(range.near-range.far)
  const gain=1000*f*f/(72*s.aperture)
- const radius=(z,q)=>gain*(inv(z)-inv(q))/(1-f*inv(q))
- function raw(x,y,z){
-  const r=radius(z,a+b*x+c*y)
-  if(!s.dual)return r
-  let t=radius(z,d+e*x+g*y);return Math.abs(t)<Math.abs(r)?t:r
+ function make(p){
+  const [a,b,c]=plane(p,m)
+  // Never clamp a tilted focus plane to the extreme map values. That
+  // creates artificial in-focus plateaus across the sky and foreground.
+  const q=(x,y)=>offset+slope*(a+b*x+c*y)
+  const shape=tiltGeometry(f,q(.5,.5),slope*b,slope*c,m)
+  const mul=gain*shape.t
+  const raw=(x,y,z)=>mul*(inv(z)-q(x,y))
+  const at=q(...p.pos),epsilon=SHARP_RADIUS/mul
+  return {...shape,q,raw,at,closest:at+epsilon,farthest:at-epsilon}
  }
- return {K,range,inv,raw,radius,coc:(x,y,z)=>Math.max(-1,Math.min(1,raw(x,y,z)/42))}
+ const A=make(s.A),B=s.dual?make(s.B):null
+ function raw(x,y,z){
+  const r=A.raw(x,y,z)
+  if(!B)return r
+  const t=B.raw(x,y,z);return Math.abs(t)<Math.abs(r)?t:r
+ }
+ return {K,range,inv,raw,A,B,coc:(x,y,z)=>Math.max(-1,Math.min(1,raw(x,y,z)/42))}
+}
+function radiusAt(s,m){
+ const coc=optics(s,m),r=s.mini?42:s.blur;
+ return (x,y,z=bilinear(m,x,y))=>r*coc(x,y,z)
 }
 function miniStats(s,m){
  const p=miniOptics(s,m),vals=[]
  let near=0,far=0,sharp=0,clip=0
  for(let j=0;j<48;j++)for(let i=0;i<64;i++){
-  const x=(i+.5)/64,y=(j+.5)/48,v=p.raw(x,y,sample(m,x,y))
+  const x=(i+.5)/64,y=(j+.5)/48,v=p.raw(x,y,bilinear(m,x,y))
   vals.push(Math.abs(v))
-  if(Math.abs(v)<.6)sharp++;else if(v>0)near++;else far++
+  if(isSharp(v))sharp++;else if(v>0)near++;else far++
   if(Math.abs(v)>42)clip++
  }
  vals.sort((a,b)=>a-b)
  const n=vals.length
- return {K:p.K,near:near/n,far:far/n,sharp:sharp/n,clip:clip/n,p85:vals[Math.floor(.85*n)]}
+ return {K:p.K,approx:p.A.approx||!!p.B?.approx,near:near/n,far:far/n,sharp:sharp/n,clip:clip/n,p85:vals[Math.floor(.85*n)]}
 }
 function tuneScale(s,m){
  let l=1,h=safeScale(s,sceneRange(s,m))
  while(l<h){
   let scale=(l+h)>>1
   const q=miniStats({...s,scale},m)
-  if(q.p85<9&&q.clip<.03)l=scale+1;else h=scale
+  const ok=!q.approx&&q.clip<.03
+  if(ok&&q.p85<9)l=scale+1;else h=scale
  }
+ const end=miniStats({...s,scale:l},m)
+ if(l>1&&(end.approx||end.clip>=.03))return l-1
  return l
 }
 
 function optics(s,map){
  if(s.mini)return miniOptics(s,map).coc;
  const [a,b,c]=plane(s.A,map),[d,e,f]=plane(s.B,map);
- const gain=2.8/s.aperture/(s.fade*.01),power=s.curve/100,width=s.width*.01;
+ const gain=2.8/s.aperture/(s.fade*.01),power=s.curve/100;
  return (x,y,z)=>{
   let t=z-a-b*x-c*y;
   if(s.dual){
    let u=z-d-e*x-f*y;
    if(Math.abs(u)<Math.abs(t))t=u;
   }
-  let k=Math.min(1,Math.max(0,(Math.abs(t)-width)*gain));
+  let k=Math.min(1,Math.max(0,Math.abs(t)*gain));
   return (t>0?s.near:-s.far)*.01*(k**power)
  }
 }
-function radiusFor(w,h,s){return Math.min(260,Math.round(Math.max(w,h)*(s.mini?42:s.blur)/1000))}
+function radiusScale(w,h,s){return Math.min(260,Math.max(w,h)*(s.mini?42:s.blur)/1000)}
+function radiusFor(w,h,s){return Math.ceil(radiusScale(w,h,s))}
 const linear=new Float32Array(256),gamma=new Uint8ClampedArray(8193);
 for(let i=0;i<256;i++){const x=i/255;linear[i]=x<.04045?x/12.92:((x+.055)/1.055)**2.4}
 for(let i=0;i<=8192;i++){const x=i/8192;gamma[i]=255*(x<.0031308?12.92*x:1.055*x**(1/2.4)-.055)}
 function encode(value){return gamma[Math.min(8192,Math.max(0,Math.round(value*8192)))]}
 function render(src,w,h,map,s,progress=()=>{}){
  const N=w*h,res=new Uint8ClampedArray(N*4),long=Math.max(w,h),use=!!(s.depth&&map);
- const maxR=use?radiusFor(w,h,s):0,layers=use&&maxR?7:1;
+ const pixels=use?radiusScale(w,h,s):0,maxR=Math.ceil(pixels),layers=use&&maxR?7:1;
  const coc=use?optics(s,map):null;
  const extra=2**(s.lights||0)-1;
  const ct=1+s.contrast/100,sat=1+s.sat/100,temp=s.warm*.42;
@@ -1292,14 +1372,31 @@ function render(src,w,h,map,s,progress=()=>{}){
  // contributing sources, including a full blur radius beyond both sides.
  const full=w,tile=Math.min(w,Math.max(320,Math.floor(44*1024*1024/(ring*16*layers))-1)),stride=(tile+1)*4*layers;
  const accum=new Float32Array(stride*ring);
- const weight=new Float32Array(maxR+1),span=[];
- for(let r=0;r<=maxR;r++){
-  const line=new Int16Array(2*r+1);
-  let area=0;
+ // For a uniform disk E[x²+y²] = R²/2. Tabulate the actual second
+ // moments of rasterized disks instead of inflating each radius by .35.
+ // Small spots interpolate in variance. Larger spots use the closest
+ // quarter-pixel kernel so that large exports still need one splat.
+ const round=s.iris!=='hex'&&s.iris!=='square',steps=round?4:1;
+ const span=[],weight=[],moment=[];
+ for(let k=0;k<=maxR*steps;k++){
+  const radius=k/steps,r=Math.floor(radius),line=new Int16Array(2*r+1);
+  let area=0,total=0;
   for(let j=-r;j<=r;j++){
-   const d=Math.floor(s.iris==="hex"?Math.min((r+.3)*.866,(r+.3-Math.abs(j))*1.732):s.iris==="square"?r:Math.sqrt((r+.35)**2-j*j));line[j+r]=d;area+=1+d*2;
+   const d=Math.floor(s.iris==="hex"?Math.min((r+.3)*.866,(r+.3-Math.abs(j))*1.732):s.iris==="square"?r:Math.sqrt(radius*radius-j*j));
+   line[j+r]=d;area+=1+d*2;
+   total+=(1+2*d)*(j*j+d*(d+1)/3)
   }
-  span.push(line);weight[r]=1/area;
+  const value=round?2*total/area:radius;
+  if(!k||value>moment.at(-1)){span.push(line);weight.push(1/area);moment.push(value)}
+ }
+ const precision=128,count=precision*maxR+1;
+ const kernel=new Uint16Array(count),fraction=new Float32Array(count)
+ for(let i=0,k=0;i<count;i++){
+  const r=i/precision,v=round?r*r:r;
+  while(k+1<moment.length&&moment[k+1]<=v)k++
+  const f=k+1<moment.length?(v-moment[k])/(moment[k+1]-moment[k]):0
+  kernel[i]=r>=7&&f>=.5?k+1:k
+  if(r<7)fraction[i]=f
  }
  const sums=new Float64Array(4*layers);
  const dmap=use?Float32Array.from(map.data,k=>{
@@ -1320,7 +1417,7 @@ function render(src,w,h,map,s,progress=()=>{}){
       z=(1-t)*(dmap[Y+X]*(1-u)+dmap[Y+X2]*u)+t*(dmap[Y2+X]*(1-u)+dmap[Y2+X2]*u);
       delta=coc(nx,ny,z);
     }
-    const exact=maxR*Math.abs(delta)
+    const exact=pixels*Math.abs(delta)
     // Optional scene-referred highlight estimate. The kernel mass stays one.
     const a0=linear[src[index]],a1=linear[src[index+1]],a2=linear[src[index+2]]
     let light=1
@@ -1328,12 +1425,11 @@ function render(src,w,h,map,s,progress=()=>{}){
      const v=Math.max(0,Math.min(1,(.2126*a0+.7152*a1+.0722*a2-.68)/.31))
      light+=extra*v*v*(3-2*v)*Math.min(1,(exact-.5)/2)
     }
-    const lower=Math.floor(exact),blend=exact<7&&exact-lower>.005;
-    for(let step=0;step<=(blend?1:0);step++){
-    const r=blend?lower+step:Math.round(exact);
-    const alpha=weight[r]*(blend?(step?exact-lower:1+lower-exact):1),rr=a0*light*alpha,gg=a1*light*alpha,bb=a2*light*alpha;
+    const bin=Math.round(precision*exact),part=fraction[bin]
+    for(let step=0;step<=(part>0?1:0);step++){
+    const id=kernel[bin]+step,line=span[id],r=line.length>>1;
+    const alpha=weight[id]*(step?part:1-part),rr=a0*light*alpha,gg=a1*light*alpha,bb=a2*light*alpha;
     const level=Math.min(layers-1,Math.floor(z*layers))*(w+1)*4;
-    const line=span[r];
     let p=(Math.max(0,row-r)%ring)*stride;
     const jmax=Math.min(h-row-1,r);
     for(let j=Math.max(-row,-r);j<=jmax;j++){
@@ -1365,7 +1461,7 @@ function render(src,w,h,map,s,progress=()=>{}){
     if(s.reveal>0&&s.occlusion>0&&use&&W<.995&&W>0.0001){
      const X=origin+x,nx=(X+.5)/full,ny=(y+.5)/h;
      const z=dmap[Math.floor(ny*map.h)*map.w+Math.floor(nx*map.w)];
-     const radius=maxR*coc(nx,ny,z),limit=Math.ceil(radius);
+     const radius=pixels*coc(nx,ny,z),limit=Math.ceil(radius);
      if(radius>=1&&X>=limit&&X<full-limit&&y>=limit&&y<h-limit){
       let cr=0,cg=0,cb=0,norm=0,closest=0;
       for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
@@ -1990,64 +2086,121 @@ function inverseMetres(range,z){
 function safeScale(s,range){
  return Math.max(1,Math.min(250,Math.floor(1000/(1.15*s.focal*range.near))))
 }
+// Display criterion, in radius pixels per 1000 long-edge pixels. Never
+// subtract it from defocus. It is shared by every focus diagnostic.
+const SHARP_RADIUS=.6;
+const isSharp=r=>Math.abs(r)<SHARP_RADIUS;
+function bilinear(m,x,y){
+ const u=Math.max(0,Math.min(m.w-1,x*m.w-.5)),v=Math.max(0,Math.min(m.h-1,y*m.h-.5));
+ const i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,k=i+j*m.w;
+ const r=i<m.w-1?1:0,b=j<m.h-1?m.w:0,z=m.data;
+ return ((1-g)*((1-f)*z[k]+f*z[k+r])+g*((1-f)*z[k+b]+f*z[k+b+r]))/255
+}
+// The sensor stays fixed across a tilted field. Let t be lens-to-sensor
+// distance in focal lengths and n the unit normal to the thin lens.
+// 1/Zfocus = (nz + nx*Xsensor/(ft) + ny*Ysensor/(ft))/f - 1/(ft).
+// Solve |n|=1 on the branch continuous with the untilted solution.
+function tiltGeometry(f,center,dx,dy,m){
+ const long=Math.max(m.w,m.h),u=f*center;
+ const bx=f*f*dx*long/(36*m.w),by=f*f*dy*long/(36*m.h),g=bx*bx+by*by;
+ const norm=t=>(u+1/t)**2+g*t*t;
+ const valid=t=>({t,angle:Math.atan2(Math.sqrt(g)*t,u+1/t)*180/Math.PI,approx:false});
+ const fallback=()=>({t:1/(1-Math.max(0,Math.min(.87,u))),approx:true,angle:null});
+ if(u>=1)return fallback();
+ const start=1/(1-u);
+ if(!g)return valid(start);
+ // Convex on the positive-nz branch. Find the minimum, then the first root.
+ let lo=start,hi=Math.min(u<0?-1/u:Infinity,1/Math.sqrt(g));
+ if(!(hi>lo))return fallback();
+ for(let i=0;i<54;i++){
+  const t=(lo+hi)/2;
+  if(g*t*t*t<u+1/t)lo=t;else hi=t
+ }
+ if(norm(hi)>1+1e-12)return fallback();
+ lo=start;
+ for(let i=0;i<48;i++){
+  const t=(lo+hi)/2;
+  if(norm(t)>1)lo=t;else hi=t
+ }
+ return valid(hi)
+}
 function miniOptics(s,m){
  const range=sceneRange(s,m),f=s.focal,K=Math.min(s.scale,safeScale(s,range))
  const inv=z=>K/1000*inverseMetres(range,z)
- const [a,b,c]=plane(s.A,m),[d,e,g]=plane(s.B,m)
+ const offset=K/1000*range.far,slope=K/1000*(range.near-range.far)
  const gain=1000*f*f/(72*s.aperture)
- const radius=(z,q)=>gain*(inv(z)-inv(q))/(1-f*inv(q))
- function raw(x,y,z){
-  const r=radius(z,a+b*x+c*y)
-  if(!s.dual)return r
-  let t=radius(z,d+e*x+g*y);return Math.abs(t)<Math.abs(r)?t:r
+ function make(p){
+  const [a,b,c]=plane(p,m)
+  // Never clamp a tilted focus plane to the extreme map values. That
+  // creates artificial in-focus plateaus across the sky and foreground.
+  const q=(x,y)=>offset+slope*(a+b*x+c*y)
+  const shape=tiltGeometry(f,q(.5,.5),slope*b,slope*c,m)
+  const mul=gain*shape.t
+  const raw=(x,y,z)=>mul*(inv(z)-q(x,y))
+  const at=q(...p.pos),epsilon=SHARP_RADIUS/mul
+  return {...shape,q,raw,at,closest:at+epsilon,farthest:at-epsilon}
  }
- return {K,range,inv,raw,radius,coc:(x,y,z)=>Math.max(-1,Math.min(1,raw(x,y,z)/42))}
+ const A=make(s.A),B=s.dual?make(s.B):null
+ function raw(x,y,z){
+  const r=A.raw(x,y,z)
+  if(!B)return r
+  const t=B.raw(x,y,z);return Math.abs(t)<Math.abs(r)?t:r
+ }
+ return {K,range,inv,raw,A,B,coc:(x,y,z)=>Math.max(-1,Math.min(1,raw(x,y,z)/42))}
+}
+function radiusAt(s,m){
+ const coc=optics(s,m),r=s.mini?42:s.blur;
+ return (x,y,z=bilinear(m,x,y))=>r*coc(x,y,z)
 }
 function miniStats(s,m){
  const p=miniOptics(s,m),vals=[]
  let near=0,far=0,sharp=0,clip=0
  for(let j=0;j<48;j++)for(let i=0;i<64;i++){
-  const x=(i+.5)/64,y=(j+.5)/48,v=p.raw(x,y,sample(m,x,y))
+  const x=(i+.5)/64,y=(j+.5)/48,v=p.raw(x,y,bilinear(m,x,y))
   vals.push(Math.abs(v))
-  if(Math.abs(v)<.6)sharp++;else if(v>0)near++;else far++
+  if(isSharp(v))sharp++;else if(v>0)near++;else far++
   if(Math.abs(v)>42)clip++
  }
  vals.sort((a,b)=>a-b)
  const n=vals.length
- return {K:p.K,near:near/n,far:far/n,sharp:sharp/n,clip:clip/n,p85:vals[Math.floor(.85*n)]}
+ return {K:p.K,approx:p.A.approx||!!p.B?.approx,near:near/n,far:far/n,sharp:sharp/n,clip:clip/n,p85:vals[Math.floor(.85*n)]}
 }
 function tuneScale(s,m){
  let l=1,h=safeScale(s,sceneRange(s,m))
  while(l<h){
   let scale=(l+h)>>1
   const q=miniStats({...s,scale},m)
-  if(q.p85<9&&q.clip<.03)l=scale+1;else h=scale
+  const ok=!q.approx&&q.clip<.03
+  if(ok&&q.p85<9)l=scale+1;else h=scale
  }
+ const end=miniStats({...s,scale:l},m)
+ if(l>1&&(end.approx||end.clip>=.03))return l-1
  return l
 }
 
 function optics(s,map){
  if(s.mini)return miniOptics(s,map).coc;
  const [a,b,c]=plane(s.A,map),[d,e,f]=plane(s.B,map);
- const gain=2.8/s.aperture/(s.fade*.01),power=s.curve/100,width=s.width*.01;
+ const gain=2.8/s.aperture/(s.fade*.01),power=s.curve/100;
  return (x,y,z)=>{
   let t=z-a-b*x-c*y;
   if(s.dual){
    let u=z-d-e*x-f*y;
    if(Math.abs(u)<Math.abs(t))t=u;
   }
-  let k=Math.min(1,Math.max(0,(Math.abs(t)-width)*gain));
+  let k=Math.min(1,Math.max(0,Math.abs(t)*gain));
   return (t>0?s.near:-s.far)*.01*(k**power)
  }
 }
-function radiusFor(w,h,s){return Math.min(260,Math.round(Math.max(w,h)*(s.mini?42:s.blur)/1000))}
+function radiusScale(w,h,s){return Math.min(260,Math.max(w,h)*(s.mini?42:s.blur)/1000)}
+function radiusFor(w,h,s){return Math.ceil(radiusScale(w,h,s))}
 const linear=new Float32Array(256),gamma=new Uint8ClampedArray(8193);
 for(let i=0;i<256;i++){const x=i/255;linear[i]=x<.04045?x/12.92:((x+.055)/1.055)**2.4}
 for(let i=0;i<=8192;i++){const x=i/8192;gamma[i]=255*(x<.0031308?12.92*x:1.055*x**(1/2.4)-.055)}
 function encode(value){return gamma[Math.min(8192,Math.max(0,Math.round(value*8192)))]}
 function render(src,w,h,map,s,progress=()=>{}){
  const N=w*h,res=new Uint8ClampedArray(N*4),long=Math.max(w,h),use=!!(s.depth&&map);
- const maxR=use?radiusFor(w,h,s):0,layers=use&&maxR?7:1;
+ const pixels=use?radiusScale(w,h,s):0,maxR=Math.ceil(pixels),layers=use&&maxR?7:1;
  const coc=use?optics(s,map):null;
  const extra=2**(s.lights||0)-1;
  const ct=1+s.contrast/100,sat=1+s.sat/100,temp=s.warm*.42;
@@ -2056,14 +2209,31 @@ function render(src,w,h,map,s,progress=()=>{}){
  // contributing sources, including a full blur radius beyond both sides.
  const full=w,tile=Math.min(w,Math.max(320,Math.floor(44*1024*1024/(ring*16*layers))-1)),stride=(tile+1)*4*layers;
  const accum=new Float32Array(stride*ring);
- const weight=new Float32Array(maxR+1),span=[];
- for(let r=0;r<=maxR;r++){
-  const line=new Int16Array(2*r+1);
-  let area=0;
+ // For a uniform disk E[x²+y²] = R²/2. Tabulate the actual second
+ // moments of rasterized disks instead of inflating each radius by .35.
+ // Small spots interpolate in variance. Larger spots use the closest
+ // quarter-pixel kernel so that large exports still need one splat.
+ const round=s.iris!=='hex'&&s.iris!=='square',steps=round?4:1;
+ const span=[],weight=[],moment=[];
+ for(let k=0;k<=maxR*steps;k++){
+  const radius=k/steps,r=Math.floor(radius),line=new Int16Array(2*r+1);
+  let area=0,total=0;
   for(let j=-r;j<=r;j++){
-   const d=Math.floor(s.iris==="hex"?Math.min((r+.3)*.866,(r+.3-Math.abs(j))*1.732):s.iris==="square"?r:Math.sqrt((r+.35)**2-j*j));line[j+r]=d;area+=1+d*2;
+   const d=Math.floor(s.iris==="hex"?Math.min((r+.3)*.866,(r+.3-Math.abs(j))*1.732):s.iris==="square"?r:Math.sqrt(radius*radius-j*j));
+   line[j+r]=d;area+=1+d*2;
+   total+=(1+2*d)*(j*j+d*(d+1)/3)
   }
-  span.push(line);weight[r]=1/area;
+  const value=round?2*total/area:radius;
+  if(!k||value>moment.at(-1)){span.push(line);weight.push(1/area);moment.push(value)}
+ }
+ const precision=128,count=precision*maxR+1;
+ const kernel=new Uint16Array(count),fraction=new Float32Array(count)
+ for(let i=0,k=0;i<count;i++){
+  const r=i/precision,v=round?r*r:r;
+  while(k+1<moment.length&&moment[k+1]<=v)k++
+  const f=k+1<moment.length?(v-moment[k])/(moment[k+1]-moment[k]):0
+  kernel[i]=r>=7&&f>=.5?k+1:k
+  if(r<7)fraction[i]=f
  }
  const sums=new Float64Array(4*layers);
  const dmap=use?Float32Array.from(map.data,k=>{
@@ -2084,7 +2254,7 @@ function render(src,w,h,map,s,progress=()=>{}){
       z=(1-t)*(dmap[Y+X]*(1-u)+dmap[Y+X2]*u)+t*(dmap[Y2+X]*(1-u)+dmap[Y2+X2]*u);
       delta=coc(nx,ny,z);
     }
-    const exact=maxR*Math.abs(delta)
+    const exact=pixels*Math.abs(delta)
     // Optional scene-referred highlight estimate. The kernel mass stays one.
     const a0=linear[src[index]],a1=linear[src[index+1]],a2=linear[src[index+2]]
     let light=1
@@ -2092,12 +2262,11 @@ function render(src,w,h,map,s,progress=()=>{}){
      const v=Math.max(0,Math.min(1,(.2126*a0+.7152*a1+.0722*a2-.68)/.31))
      light+=extra*v*v*(3-2*v)*Math.min(1,(exact-.5)/2)
     }
-    const lower=Math.floor(exact),blend=exact<7&&exact-lower>.005;
-    for(let step=0;step<=(blend?1:0);step++){
-    const r=blend?lower+step:Math.round(exact);
-    const alpha=weight[r]*(blend?(step?exact-lower:1+lower-exact):1),rr=a0*light*alpha,gg=a1*light*alpha,bb=a2*light*alpha;
+    const bin=Math.round(precision*exact),part=fraction[bin]
+    for(let step=0;step<=(part>0?1:0);step++){
+    const id=kernel[bin]+step,line=span[id],r=line.length>>1;
+    const alpha=weight[id]*(step?part:1-part),rr=a0*light*alpha,gg=a1*light*alpha,bb=a2*light*alpha;
     const level=Math.min(layers-1,Math.floor(z*layers))*(w+1)*4;
-    const line=span[r];
     let p=(Math.max(0,row-r)%ring)*stride;
     const jmax=Math.min(h-row-1,r);
     for(let j=Math.max(-row,-r);j<=jmax;j++){
@@ -2129,7 +2298,7 @@ function render(src,w,h,map,s,progress=()=>{}){
     if(s.reveal>0&&s.occlusion>0&&use&&W<.995&&W>0.0001){
      const X=origin+x,nx=(X+.5)/full,ny=(y+.5)/h;
      const z=dmap[Math.floor(ny*map.h)*map.w+Math.floor(nx*map.w)];
-     const radius=maxR*coc(nx,ny,z),limit=Math.ceil(radius);
+     const radius=pixels*coc(nx,ny,z),limit=Math.ceil(radius);
      if(radius>=1&&X>=limit&&X<full-limit&&y>=limit&&y<h-limit){
       let cr=0,cg=0,cb=0,norm=0,closest=0;
       for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
@@ -2192,9 +2361,11 @@ function quantile(arr,q){
 function throughTwo(pts,m){
  const [[x,y],[u,v]]=pts,dx=u-x,dy=v-y,n=dx*dx+dy*dy;
  if(n<.001)throw Error('Разнеси точки дальше');
- const g=(median(m,u,v)-median(m,x,y))/n;
- if(Math.max(Math.abs(g*dx),Math.abs(g*dy))>3)throw Error('Слишком резкий наклон');
- return {pos:[x,y],shift:0,sx:g*dx*100,sy:g*dy*100}
+ // Minimum slope in sensor coordinates, including non-square frames.
+ const k=(median(m,u,v)-median(m,x,y))/(dx*dx*m.w*m.w+dy*dy*m.h*m.h);
+ const gx=k*dx*m.w*m.w,gy=k*dy*m.h*m.h;
+ if(Math.max(Math.abs(gx),Math.abs(gy))>3)throw Error('Слишком резкий наклон');
+ return {pos:[x,y],shift:0,sx:gx*100,sy:gy*100}
 }
 // Robust local fit in the space of image coordinates and relative proximity.
 // Only data near the chosen depth are allowed to vote. Regularization pulls
@@ -2228,41 +2399,41 @@ function suggest(m,box,anchor=null){
   hi=anchor?center:(Z-b*X-c*Y)/sum
  }
  const residual=points.filter(([u,v,z])=>Math.abs(z-seed)<sigma*2).map(([u,v,z])=>Math.abs(z-hi-b*u-c*v));
- const width=Math.max(.6,Math.min(5,Math.round(1000*quantile(residual,.83))/10));
- return {p:{pos:[x,y],sx:100*b,sy:100*c,shift:(hi-center)*100},width,ratio:residual.length/Math.max(1,points.length)}
+ return {p:{pos:[x,y],sx:100*b,sy:100*c,shift:(hi-center)*100},ratio:residual.length/Math.max(1,points.length)}
 }
 function chooseOptics(m,s){
  let all=[],front=[],back=[];
  const [a,b,c]=plane(s[s.active],m);
  for(let j=0;j<60;j++)for(let i=0;i<80;i++){
   let x=(i+.5)/80,y=(j+.5)/60,d=sample(m,x,y)-a-b*x-c*y;
-  if(Math.abs(d)>s.width*.01){all.push(Math.abs(d));(d>0?front:back).push(Math.abs(d))}
+  if(Math.abs(d)>0){all.push(Math.abs(d));(d>0?front:back).push(Math.abs(d))}
  }
  let fade=Math.max(4,Math.min(95,Math.round(quantile(all,.88)*100)));
  let near=front.length?Math.min(95,Math.max(50,Math.round(62+28*quantile(front,.7)/(.01*fade)))):82;
  return {near,far:76,blur:14,aperture:2.8,curve:125,fade,occlusion:96}
 }
-function propose(m,box,anchor=null){
+function propose(m,box,anchor,s){
  const fit=suggest(m,box,anchor),pos=fit.p.pos;
  const flat={pos,sx:0,sy:0,shift:0},[x,y]=pos;
  const [l,t,r,d]=box;
  function evaluate(p){
-  const [a,b,c]=plane(p,m);let hit=0,nt=0,bg=0,nf=0;
+  const [a,b,c]=plane(p,m),state={...s,[s.active]:p},test=radiusAt(state,m);let hit=0,nt=0,bg=0,nf=0;
   for(let j=0;j<31;j++)for(let i=0;i<31;i++){
    const u=l+(r-l)*(.15+.7*(i+.5)/31),v=t+(d-t)*(.15+.7*(j+.5)/31);
    if(u<0||u>1||v<0||v>1)continue;
-   nt++;if(Math.abs(sample(m,u,v)-a-b*u-c*v)<=.015)hit++
+   nt++;if(isSharp(test(u,v)))hit++
   }
   for(let i=0;i<96;i++)for(let j=0;j<64;j++){
    const u=(i+.5)/96,v=(j+.5)/64;if(u>=l&&u<=r&&v>=t&&v<=d)continue;
-   nf++;if(Math.abs(sample(m,u,v)-a-b*u-c*v)<=.015)bg++
+   nf++;if(isSharp(test(u,v)))bg++
   }
+  const invalid=s.mini&&miniOptics(state,m)[s.active].approx;
   const inside=hit/Math.max(1,nt),outside=bg/Math.max(1,nf);
-  return {p,inside,outside,score:inside-.65*outside-.025*Math.hypot(b,c)}
+  return {p,inside,outside,invalid,score:inside-.65*outside-.025*Math.hypot(b,c)}
  }
  let f=evaluate(flat),g=evaluate(fit.p);
- const use=g.score>f.score+.01&&fit.ratio>.18;
- return {flat:f,tilt:g,best:use?g:f,box,width:fit.width,ratio:fit.ratio}
+ const use=!g.invalid&&g.score>f.score+.01&&fit.ratio>.18;
+ return {flat:f,tilt:g,best:use?g:f,box,ratio:fit.ratio}
 }
 
 const clamp01=x=>Math.max(0,Math.min(1,x));
@@ -2479,13 +2650,13 @@ function gpuPreview(pic,m,s){
     uniform sampler2D photo,depthTex;
     uniform vec3 A,B,col;
     uniform vec2 radius,ratio;
-    uniform float dual,edge,gain,power,protectZ,shape;
+    uniform float dual,gain,power,protectZ,shape;
     out vec4 frag;
     void main(){
      float z=texture(depthTex,uv).r;
      float d=z-dot(A,vec3(1.,uv)),e=z-dot(B,vec3(1.,uv));
      if(dual>.5&&abs(e)<abs(d))d=e;
-     float r=pow(clamp((abs(d)-edge)*gain,0.,1.),power)*(d>0.?ratio.x:ratio.y);
+     float r=pow(clamp(abs(d)*gain,0.,1.),power)*(d>0.?ratio.x:ratio.y);
      vec3 sum=vec3(0.);float total=0.;
      for(int i=0;i<36;i++){
       float t=float(i)*2.399963,dist=sqrt(float(i)/36.);
@@ -2519,8 +2690,8 @@ function gpuPreview(pic,m,s){
   }
   for(let k of ['A','B'])gl.uniform3f(loc(k),...plane(s[k],m));
   gl.uniform3f(loc('col'),1+s.sat*.01,1+s.contrast*.01,s.warm*.42/255);
-  let r=radiusFor(w,h,s);gl.uniform2f(loc('radius'),r/w,r/h);gl.uniform2f(loc('ratio'),s.near*.01,s.far*.01);
-  for(let [k,v] of Object.entries({dual:+s.dual,edge:s.width*.01,gain:280/s.aperture/s.fade,power:s.curve*.01,protectZ:s.occlusion*.01,shape:['disk','hex','square'].indexOf(s.iris)}))gl.uniform1f(loc(k),v);
+  let r=radiusScale(w,h,s);gl.uniform2f(loc('radius'),r/w,r/h);gl.uniform2f(loc('ratio'),s.near*.01,s.far*.01);
+  for(let [k,v] of Object.entries({dual:+s.dual,gain:280/s.aperture/s.fade,power:s.curve*.01,protectZ:s.occlusion*.01,shape:['disk','hex','square'].indexOf(s.iris)}))gl.uniform1f(loc(k),v);
   gl.drawArrays(gl.TRIANGLES,0,3);
   if(gl.getError()!==gl.NO_ERROR)throw Error('GPU preview');
   const out=$('screen');out.width=w;out.height=h;out.getContext('2d').drawImage(cn,0,0);return true
@@ -2565,7 +2736,7 @@ async function startMobile(){
 const $=id=>document.getElementById(id), $$=sel=>[...document.querySelectorAll(sel)];
 const gallery=[];
 const flatPlane=pos=>({sx:0,sy:0,shift:0,pos:[...pos]});
-const defaults=(pos=[.5,.5])=>({anchors:null,lights:0,mini:false,focal:40,scale:48,front:12,rear:180,A:flatPlane(pos),B:flatPlane([.3,.8]),dual:false,active:'A',guard:true,depth:true,aperture:2.8,width:1.5,fade:24,near:92,far:78,curve:110,blur:19,occlusion:96,iris:'disk',sat:5,contrast:2,warm:0,oppo:80,stereo:65,sgm:0,filled:0,reveal:0,strict:false,agreement:false,ai:55,ai3:55,aif:55,external:55,stack:60,manual:75,reverse:false,pinZ:80,pins:[]});
+const defaults=(pos=[.5,.5])=>({anchors:null,lights:0,mini:true,focal:40,scale:48,front:12,rear:180,A:flatPlane(pos),B:flatPlane([.3,.8]),dual:false,active:'A',guard:true,depth:true,aperture:2.8,fade:24,near:92,far:78,curve:110,blur:19,occlusion:96,iris:'disk',sat:5,contrast:2,warm:0,oppo:80,stereo:65,sgm:0,filled:0,reveal:0,strict:false,agreement:false,ai:55,ai3:55,aif:55,external:55,stack:60,manual:75,reverse:false,pinZ:80,pins:[]});
 const sessions=new Map();
 let sources={},initial=[.5,.5],sampleId=0,picking=[],pinning=false,neural=null;
 const active=()=>S[S.active];
@@ -2603,7 +2774,7 @@ function remember(){
  if(historyList.length>35)historyList.shift();$('undo').disabled=false;
 }
 function selectTab(id){
- if(tab!==id&&tab==='lens'){loadAnchors();$('measureBox').open=false}
+ if(tab!==id&&tab==='lens'){$('inspectBlur').open=false;scanPoint=null;loadAnchors();$('measureBox').open=false}
  tab=id;zoomed=false;expandedView();resetTools();marks=id==='focus'&&!!map;showMap=id==='depth'&&!!map;
  if(id==='depth'){chosen=right='final';left='photo';mode='wipe'}
  if(id!=='depth')pickPos=null;
@@ -2618,7 +2789,7 @@ const controls=[
  ['mini','scale','Уменьшить сцену в',1,250,' раз'],['mini','focal','Фокусное расстояние',14,105,' мм'],
  ['metric','front','Ближний план',1,60,' м'],['metric','rear','Дальний план',65,1500,' м',5],
  ['focus','sx','Наклон X',-300,300,'%',.5],['focus','sy','Наклон Y',-300,300,'%',.5],['focus','shift','Сдвиг по глубине',-100,100,'%',.1],
- ['focus','aperture','Диафрагма',.7,16,'',.1],['focus','width','Допуск резкости',0,35,'%',.1],
+ ['focus','aperture','Диафрагма',.7,16,'',.1],
  ['lens','blur','Радиус боке',0,42,' px'],['lens','near','Ближний план',0,100,'%'],['lens','far','Дальний план',0,100,'%'],['lens','fade','Длина перехода',1,100,'%'],['lens','curve','Степень кривой',25,300,'%'],['lens','occlusion','Перекрытие планов',0,100,'%'],
  ['lens','reveal','Фон за контуром',0,100,'%'],['lens','lights','Световые блики',0,4,' EV',.25],['color','sat','Насыщенность',-100,100,''],['color','contrast','Контраст',-50,60,''],['color','warm','Температура',-80,80,''],
  ['pin','pinZ','Близость опоры',0,100,'%'],
@@ -2629,6 +2800,7 @@ function updateMap(){
   const k=Object.keys(mixNames).find(k=>sources[k]);if(k)S[k]=100;
  }
  map=fuse(sources,S);S.depth=!!map
+ if(map&&S.mini&&!S.scaleSet){S.scale=tuneScale(S,map);S.scaleSet=true}
 }
 for(const [group,id,label,min,max,unit,step=1] of controls){
  const wrap=document.createElement('label');wrap.className='control';wrap.id='wrap'+id;
@@ -2647,7 +2819,7 @@ for(const [group,id,label,min,max,unit,step=1] of controls){
  input.onchange=()=>{editing=false;refresh()};
  $('val'+id).ondblclick=e=>{e.preventDefault();remember();set(id in active()?0:defaults()[id],false)};
 }
-for(const [txt,blur,near,far,fade,aperture,curve] of [['Мягко',10,78,65,32,4,125],['Макет',28,98,95,18,1.8,92],['Портрет',21,68,100,22,2.4,105]]){
+for(const [txt,blur,near,far,fade,aperture,curve] of [['Мягко',10,78,65,32,4,125],['Портрет',21,68,100,22,2.4,105]]){
  const b=document.createElement('button');b.textContent=txt;
  b.onclick=()=>{remember();Object.assign(S,{blur,near,far,fade,aperture,curve});refresh()};$('presets').append(b)
 }
@@ -2660,7 +2832,7 @@ function sync(){
  }
  $('iris').value=S.iris;
  $('focusSliders').style.opacity=map?'1':'.45';
- for(let k of ['sx','sy','shift','width','aperture','planeB','flat','blur','near','far','curve','fade','occlusion','reveal','iris'])$(k).disabled=!map;
+ for(let k of ['sx','sy','shift','aperture','planeB','flat','blur','near','far','curve','fade','occlusion','reveal','iris'])$(k).disabled=!map;
  $('needDepth').hidden=!!map;
  for(let [id,v] of Object.entries({planeA:S.active==='A',planeB:S.active==='B',grid:marks,showMap,compare:before,three,pin:pinning,invert:S.reverse}))press(id,v);
  $('dropB').hidden=!S.dual;$('planeB').textContent=(S.dual?'':'+ ')+'Плоскость B';
@@ -2674,11 +2846,13 @@ function sync(){
  $('probe').textContent=!map?'Добавь глубину во вкладке «Глубина».':three?'Коснись фото · точка '+(picking.length+1)+' из 3':S.active+'  ·  Близость '+(median(map,...active().pos,false)*100+active().shift).toFixed(1)+'%  ·  Тяни сетку для наклона';
  $('depthInfo').textContent=sources.stereo?'Стерео · '+sources.stereo.count+' совпадений. Покрытие '+sources.stereo.coverage+'% при уверенности > 10%. В пропусках используется базовая карта.':map?'Белый цвет обозначает ближайшие объекты.':'Загрузи карту, оцени глубину нейросетью или задай опоры ниже.';
  $('weights').textContent=map?'Веса нормируются для каждого пикселя с учётом уверенности. Ноль выключает источник.':'';
- $('radiusNote').textContent=img?'Предел радиуса на экспорте · '+radiusFor(...dimensions(6144),S)+' px':'';
+ $('radiusNote').textContent=img?'Предел радиуса на экспорте · '+radiusScale(...dimensions(6144),S).toFixed(1)+' px':'';
  press('guard',S.guard);$('guard').hidden=!sources.oppo;
  $('guard').textContent=S.guard?'Защита OPPO включена':'Обычное смешивание';
  $('weights').textContent=S.guard&&sources.oppo&&S.oppo?'Стерео корректирует OPPO локально. Сила зависит от отношения весов стерео и OPPO до 1. Вклад других карт снижается при расхождении.':'Веса нормируются с учётом опоры. При пропусках используется базовая карта.';
- panelState();miniUpdate();plot()
+ panelState();miniUpdate();plot();readBlur();guideUI()
+ $('focusCriterion').textContent=S.mini?'Миниатюра · ƒ/'+S.aperture+' · бирюза при радиусе < 0,6 px на 1000. Для большей глубины резкости увеличь число ƒ в «Оптике».':'Свободная кривая · бирюза при радиусе < 0,6 px на 1000. Порог влияет только на подсветку.'
+ $('wrapaperture').querySelector('span').textContent=S.mini?'Диафрагма':'Переход · условная диафрагма'
 }
 function plot(){
  const c=$('plot'),g=c.getContext('2d');g.clearRect(0,0,720,308);
@@ -2688,10 +2862,10 @@ function plot(){
  g.fillStyle='#c2c7d4';g.font='18px sans-serif';g.fillText('Ближе ↑',622,26);g.fillText('Дальше ↓',615,294);
  g.fillText('Верх фото',280,21);g.fillText('Низ фото',280,302);
  const ps=S.dual?['A','B']:['A'];
- const lens=S.mini?miniOptics(S,map):null;const coeff=ps.map(k=>plane(S[k],map));
+ const test=radiusAt(S,map);const coeff=ps.map(k=>plane(S[k],map));
  for(let y=0;y<1;y+=.024)for(let x=0;x<1;x+=.016){
-  let z=sample(map,x,y),[i,j]=at(x,y,z);
-  const focused=lens?Math.abs(lens.raw(x,y,z))<.6:coeff.some(([a,b,c])=>Math.abs(z-a-x*b-y*c)<S.width*.01+.005);
+  let z=bilinear(map,x,y),[i,j]=at(x,y,z);
+  const focused=isSharp(test(x,y,z));
   const k=4*(Math.floor(y*preview.height)*preview.width+Math.floor(x*preview.width)),px=preview.data;
   g.fillStyle=focused?'#8be8ce':'rgb('+px[k]+','+px[k+1]+','+px[k+2]+')';g.fillRect(i,j,7,5)
  }
@@ -2724,6 +2898,12 @@ function overlay(){
   g.strokeStyle=color;g.fillStyle=color;g.beginPath();g.arc(x*w,y*h,17,0,Math.PI*2);g.stroke();
   g.beginPath();g.arc(x*w,y*h,4,0,Math.PI*2);g.fill();g.font='bold 22px sans-serif';g.fillText(label,x*w+21,y*h-12)
  }
+ if(tab==='lens'&&$('inspectBlur').open&&map&&!showMap&&!marks){
+  const pt=scanPoint||active().pos,[x,y]=pt,vert=$('traceAxis').value==='y';
+  g.strokeStyle='white';g.lineWidth=2;g.setLineDash([9,8]);g.beginPath()
+  g.moveTo(vert?x*w:0,vert?0:y*h);g.lineTo(vert?x*w:w,vert?h:y*h);g.stroke();g.setLineDash([])
+  dot(pt,'','#fff');return
+ }
  if(tab==='lens'&&S.mini&&$('measureBox').open&&map&&!showMap&&!marks){
   draft.forEach((pt,i)=>{if(pt)dot(pt,String(i+1),i?'#8bdcff':'#ffbf50')})
   if(targetAnchor>=0)return
@@ -2749,8 +2929,8 @@ function display(){
  if(marks&&map&&!before){
   let w=can.width=preview.width,h=can.height=preview.height,im=ctx.createImageData(w,h),px=im.data,coc=optics(S,map);
   for(let i=0;i<w*h;i++){
-   const x=(i%w+.5)/w,y=((i/w|0)+.5)/h,j=i*4,k=coc(x,y,map.data[Math.floor(y*map.h)*map.w+Math.floor(x*map.w)]/255);
-   let sharp=Math.abs(k)*(S.mini?42:S.blur)<.6,alpha=sharp?.43:.14+.5*Math.abs(k),rgb=sharp?[66,240,190]:k>0?[255,145,53]:[68,133,255];
+   const x=(i%w+.5)/w,y=((i/w|0)+.5)/h,j=i*4,k=coc(x,y,bilinear(map,x,y));
+   let sharp=isSharp(k*(S.mini?42:S.blur)),alpha=sharp?.43:.14+.5*Math.abs(k),rgb=sharp?[66,240,190]:k>0?[255,145,53]:[68,133,255];
    for(let c=0;c<3;c++)px[j+c]=preview.data[j+c]*(1-alpha)+rgb[c]*alpha;
    px[j+3]=255
   }
@@ -2818,6 +2998,7 @@ async function decodeBlob(f){
 function big(){document.body.classList.toggle('big');fit()}
 $('expand').onclick=$('exitview').onclick=big;
 window.addEventListener('resize',fit);
+if('ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(fit)).observe($('stage'));
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&document.body.classList.contains('big'))big();
  if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!document.querySelector('dialog[open]'))$('undo').click()
@@ -2931,7 +3112,7 @@ async function openImage(file,index=0){
    }
   }
   scanFixture=benchmark=null;originalJPEG=source;$('sourceBox').hidden=!source;img=photo;preview=pixels;low=tiny;painted=null;sources=src;
-  sampleId=file?-1:index;
+  demoScene='';listenGuide();sampleId=file?-1:index;
   $$('#strip button').forEach((b,i)=>b.setAttribute('aria-pressed',i===sampleId));
   fileName=file?file.name:'X9s Pro · '+match.time.replace(/(..)(..)(..)/,'$1:$2:$3')+' · превью';
   $('name').textContent=fileName;$('size').textContent=photo.naturalWidth+' × '+photo.naturalHeight;
@@ -3238,14 +3419,14 @@ function focusView(mask){
 }
 function bindSuggest(box,pt){
  if(!map)return;
- choice=propose(map,box,pt);selection=box;
+ choice=propose(map,box,pt,S);selection=box;
  let report=o=>'внутри '+fmt(o.inside)+', снаружи '+fmt(o.outside);
- $('stats').textContent='Без наклона · '+report(choice.flat)+'\nС наклоном · '+report(choice.tilt)+'\nОценка по сетке при допуске ±1,5 п.п. '+(choice.ratio<.18?'Область неоднородна. Проверь границу.':'');
+ $('stats').textContent='Без наклона · '+report(choice.flat)+'\nС наклоном · '+report(choice.tilt)+'\nРезкость по текущей оптике, оценка по сетке. '+(choice.tilt.invalid?'Наклон выходит за пределы модели. ':'')+(choice.ratio<.18?'Область неоднородна. Проверь границу.':'');
  applyPlane(choice.best,true)
 }
 function applyPlane(v,auto=false){
  if(!choice)return;
- remember();S[S.active]={...v.p};S.width=1.5;styleTool='single';three=false;
+ remember();S[S.active]={...v.p};styleTool='single';three=false;
  press('tryFlat',v===choice.flat);press('tryTilt',v===choice.tilt);
  $('variants').hidden=false;
  if(auto)notify(v===choice.flat?'Без наклона · преимущество наклона мало':'Выбран наклон по области');
@@ -3273,6 +3454,7 @@ $('last').onclick=()=>$('save').click();
 $('frame').onpointerdown=e=>{
  if(!img||loading||!e.isPrimary)return;
  const pt=coords(e);
+ if(tab==='lens'&&$('inspectBlur').open&&map){scanPoint=pt;marks=before=showMap=false;sync();display();return}
  if(targetAnchor>=0&&tab==='lens'&&S.mini&&$('measureBox').open&&map){placeAnchor(pt);return}
  if(pinning){if(S.pins.length>=80){notify('До 80 опор на кадр');return}remember();S.pins.push([...pt,S.pinZ]);S.manual=75;manualMap();updateMap();showMap=true;chosen=right='final';mode='solo';marks=false;refresh();return}
  if(!map){selectTab('depth');notify('Сначала добавь карту или опоры глубины');return}
@@ -3415,19 +3597,26 @@ $('diagnose').onclick=()=>startAI(true)
 describeModel()
 function miniUpdate(){
  const enabled=S.mini;measureUI()
+ $('inspectBlur').hidden=!map
+ press('miniMask',marks)
  for(let k of ['classic','mini','quickMini','miniAuto','miniFlat'])$(k).disabled=!map
  press('classic',!enabled);press('mini',enabled)
  $('miniInfo').hidden=!enabled;$('quickMini').hidden=!map
- for(let k of ['autoLens','presets','wrapwidth','wrapblur','wrapnear','wrapfar','wrapfade','wrapcurve','legacyInfo'])$(k).hidden=enabled
+ for(let k of ['autoLens','presets','wrapblur','wrapnear','wrapfar','wrapfade','wrapcurve','legacyInfo'])$(k).hidden=enabled
  if(!enabled||!map)return
- const p=miniOptics(S,map),stats=miniStats(S,map),z=median(map,...S.A.pos)+S.A.shift/100
+ const p=miniOptics(S,map),stats=miniStats(S,map),lens=p[S.active],[x,y]=active().pos
+ const z=median(map,x,y)+active().shift/100
  const R=t=>Math.round(t*100)+'%'
- const tilt=S.A.sx||S.A.sy||S.dual
- $('lensRead').textContent='Масштаб 1∶'+stats.K+'  ·  Фокус A на макете ≈ '+(p.inv(z)>0?(1/p.inv(z)/10).toFixed(1)+' см':'∞')
- $('miniNote').textContent=(S.scale!==p.K?'Масштаб ограничен для этой оптики. ':'')+(tilt?'Наклон или две плоскости дают художественное приближение. ':'')+'В фокусе '+R(stats.sharp)+' · перед ним '+R(stats.near)+' · за ним '+R(stats.far)+'. '+(stats.clip>.005?'На '+R(stats.clip)+' кадра радиус ограничен 42 px. ':'')+(stats.p85<1?'Слабое разделение планов. Увеличь масштаб или открой диафрагму.':'')
+ const tilt=S.A.sx||S.A.sy||(S.dual&&(S.B.sx||S.B.sy))
+ const cm=v=>v>0?(1/v/10).toFixed(1).replace('.',',')+' см':v<0?'вне сцены':'∞'
+ $('lensRead').textContent='Масштаб 1∶'+stats.K+'  ·  Фокус '+S.active+' ≈ '+cm(lens.at)
+ $('dof').textContent=(lens.closest>0?'Резкость на макете у '+S.active+' ≈ '+cm(lens.closest)+' – '+cm(Math.max(0,lens.farthest)):'Область резкости за пределами сцены')+' · r < 0,6 px / 1000'+(lens.angle?' · наклон ≈ '+lens.angle.toFixed(2).replace('.',',')+'°':'')
+ const warning=p.A.approx||p.B?.approx?'Такой наклон или сдвиг недостижим для этой линзы. Применено приближение. ':tilt?'При наклоне форма пятна приближена. ':''
+ $('miniNote').textContent=(S.scale!==p.K?'Масштаб ограничен для этой оптики. ':'')+warning+(S.dual?'A + B имитируют склейку двух фокусировок. ':'')+'По сетке в резкости '+R(stats.sharp)+' · ближе '+R(stats.near)+' · дальше '+R(stats.far)+'. '+(stats.clip>.005?'На '+R(stats.clip)+' кадра достигнут предел 42 px / 1000. ':'')+(stats.p85<1?'Слабое разделение планов. Увеличь масштаб или открой диафрагму.':'')
+ const curve=t=>p.raw(x,y,t)
  const c=$('curvePlot'),ctx=c.getContext('2d')
  ctx.clearRect(0,0,600,134)
- const y=v=>103-91*Math.min(1,Math.abs(v)/42)
+ const plotY=v=>103-91*Math.min(1,Math.abs(v)/42)
  ctx.lineWidth=2;ctx.strokeStyle='#484950'
  ctx.beginPath();ctx.moveTo(0,103);ctx.lineTo(600,103);ctx.stroke()
  const bins=new Float32Array(80)
@@ -3436,12 +3625,12 @@ function miniUpdate(){
  ctx.fillStyle='#3a4649'
  for(let i=0;i<80;i++){const h=88*Math.sqrt(bins[i]/max);ctx.fillRect(i*7.5,103-h,6,h)}
  for(let i=0;i<300;i++){
-  let t=i/300,r=p.radius(t,z)
+  let t=i/300,r=curve(t)
   ctx.strokeStyle=r<0?'#8bb3ff':'#ffae64';ctx.lineWidth=3
-  ctx.beginPath();ctx.moveTo(i*2,y(r));ctx.lineTo(2*i+2,y(p.radius((i+1)/300,z)));ctx.stroke()
+  ctx.beginPath();ctx.moveTo(i*2,plotY(r));ctx.lineTo(2*i+2,plotY(curve((i+1)/300)));ctx.stroke()
  }
  ctx.font='18px sans-serif';ctx.fillStyle='#c7c7cc';ctx.fillText('Далеко',0,129);ctx.fillText('Близко',530,129)
- ctx.fillStyle='#88e4ce';ctx.fillRect(599*clamp01(z),4,2,101)
+ ctx.fillStyle='#88e4ce';if(z>=0&&z<=1)ctx.fillRect(599*clamp01(z),4,2,101)
 }
 function useMini(auto,flat){
  if(!map)return
@@ -3678,7 +3867,74 @@ function demoFile(src,name){
  for(let i=0;i<raw.length;i++)data[i]=raw.charCodeAt(i);
  return new File([data],name,{type:name.endsWith('.png')?'image/png':'image/jpeg'})
 }
-async function sceneDemo(id){
+// Each lesson is a real edit on one bundled map. Only show matching
+// examples in-place. Opening another scene uses a separate tab.
+const lessons={
+ street:['prague','Улица',[[.5,.5]],'Вход в улицу','Сравни машины у входа и памятник внизу. Плоскость параллельна сенсору. Резкие участки могут оказаться на разной высоте кадра.'],
+ statue:['prague','Памятник',[[.502,.704]],'Скульптура на площади','Проверь фигуры на постаменте. Мостовая рядом и часть ступеней попадают в резкость, а дальняя улица уходит в размытие.'],
+ facade:['prague','Фасад',[[.176,.49],[.357,.409],[.276,.337]],'Наклон по трём точкам','Проследи за окнами слева от края к улице. Наклон удерживает фасад в резкости. Сравни с домом справа на той же высоте. Нажми «Выровнять», чтобы убрать наклон.'],
+ crossing:['tokyo','Переход',[[.535,.615]],'Пешеходный переход','Ищи людей у перехода в центре. Ближний дом справа размыт почти по всей высоте. Полоса по горизонтали дала бы резкий фрагмент на стекле.'],
+ neon:['tokyo','Вывеска',[[.328,.463]],'Фокус на ближней вывеске','Сравни границы экрана слева и огни за перекрёстком. Обрати внимание, где карта глубины ошибается на светящихся буквах.'],
+ night:['moscow','Высотка',[[.472,.79]],'Силуэт на первом плане','Проверь башню внизу по центру. У дыма и вспышек нет надёжной глубины на карте. Это пример ограничения метода.']
+}
+let demoScene='',scanPoint=null
+function listenGuide(){
+ const root=$('lessonList')
+ root.replaceChildren()
+ for(const [k,[scene,label]] of Object.entries(lessons)){
+  if(scene!==demoScene)continue
+  const b=document.createElement('button');b.textContent=label;b.dataset.lesson=k
+  b.onclick=()=>loadLesson(k);root.append(b)
+ }
+ root.hidden=!root.childElementCount
+}
+function loadLesson(id){
+ const [scene,,points]=lessons[id]
+ if(!map||demoScene!==scene)return
+ const pins=points.map(pt=>pt.slice())
+ const p=pins.length===1?flatPlane(pins[0]):{...solve(pins,map),pins}
+ remember()
+ Object.assign(S,{A:p,dual:false,active:'A',mini:true,aperture:2.8,focal:40,front:12,rear:180,anchors:null,lesson:id})
+ loadAnchors()
+ S.scale=tuneScale(S,map)
+ selectTab('focus');$('guides').open=true;refresh()
+}
+function guideUI(){
+ const l=lessons[S.lesson],ok=l&&demoScene===l[0]
+ $('lessonText').textContent=ok?l[3]+' · '+l[4]:'Выбери предмет и наведи на него фокус. Бирюза показывает поверхности с малым размытием. Переключись на результат и сравни предметы на разной глубине.'
+ for(const b of $$('[data-lesson]'))b.setAttribute('aria-pressed',String(b.dataset.lesson===S.lesson))
+}
+function readBlur(){
+ const enabled=map&&tab==='lens'&&$('inspectBlur').open;
+ if(!enabled){scanPoint=null;return}
+ const [x,y]=scanPoint||active().pos
+ const z=bilinear(map,x,y),p=S.mini?miniOptics(S,map):null
+ const r=p?p.raw(x,y,z):radiusAt(S,map)(x,y,z)
+ const limit=S.mini?42:S.blur,v=Math.min(Math.abs(r),limit)
+ const n=Math.max(...dimensions(6144))
+ const d=p?(p.range.calibrated?'По опорам ':'Условно ')+metreText(1/inverseMetres(p.range,z))+' · ':''
+ $('blurValue').textContent=d+(isSharp(r)?'в резкости':r>0?'перед фокусом':'за фокусом')+' · радиус '+v.toFixed(2)+' px / 1000'+(Math.abs(r)>limit?' (предел)':'')+' · '+(v*n/1000).toFixed(2)+' px при '+n+' px'
+ const c=$('trace'),g=c.getContext('2d'),vertical=$('traceAxis').value==='y'
+ const test=radiusAt(S,map),samples=Array.from({length:300},(_,i)=>vertical?test(x,(i+.5)/300):test((i+.5)/300,y))
+ const top=Math.max(2,Math.ceil(Math.max(...samples.map(Math.abs),v)))
+ const Y=r=>105-88*Math.abs(r)/top
+ g.clearRect(0,0,600,142);g.fillStyle='#35534f';g.fillRect(0,Y(SHARP_RADIUS),600,105-Y(SHARP_RADIUS))
+ for(const [i,a] of samples.entries()){
+  g.fillStyle=isSharp(a)?'#87efd2':a>0?'#ffad6b':'#86baff'
+  g.fillRect(i*2,Y(a),2,Math.max(1,105-Y(a)))
+ }
+ g.font='19px sans-serif';g.fillStyle='#eee';g.fillText(top+' px',4,16)
+ g.fillText(vertical?'Верх':'Лево',2,134);g.fillText(vertical?'Низ':'Право',532,134)
+ g.fillRect(598*(vertical?y:x),13,2,95)
+}
+$('inspectBlur').ontoggle=()=>{
+ if($('inspectBlur').open){$('measureBox').open=false;marks=showMap=before=false}
+ scanPoint=null;sync();display()
+}
+$('traceAxis').onchange=()=>{readBlur();overlay()}
+$('endTrace').onclick=()=>{$('inspectBlur').open=false}
+
+async function sceneDemo(id,lesson=null){
  if(loading||exporting||completing)return;
  const kit=id.length===2,title=kit?'KITTI-'+id+'.png':id+'.jpg';
  try{
@@ -3690,14 +3946,15 @@ async function sceneDemo(id){
   if(now!==img)return;
   const key='ai';
   sources[key]={w:src.width,h:src.height,data:Uint8Array.from({length:src.width*src.height},(_,i)=>src.data[4*i])};
-  S[key]=100;S[key+'_seen']=true;updateMap();lab=null;
+  S[key]=100;S[key+'_seen']=true;updateMap();lab=null;demoScene=id;listenGuide()
   chosen=right=key;left='photo';mode='wipe';viewMap();refresh();
+  if(lesson)loadLesson(lesson)
   $('aiStatus').textContent='Встроенная карта · '+mixNames[key]+' · 770 px. Для нового расчёта нажми «Построить карту».';
  }catch(e){notify(e.message)}
 }
 for(const el of $$('[data-scene]'))el.onclick=()=>sceneDemo(el.dataset.scene);
 
-$('cityDemo').onclick=()=>sceneDemo('prague');
+$('cityDemo').onclick=()=>sceneDemo('prague','street');
 // Draft anchors never enter the render worker. Committed coordinates are
 // sampled again when the depth map changes, including during A/B previews.
 let targetAnchor=-1,draft=[null,null],dirtyAnchors=false;
@@ -3707,7 +3964,9 @@ function metreText(d){
 }
 function distanceText(range,z){
  if(!range.calibrated)return '';
- return '≈ '+metreText(1/inverseMetres(range,z))+(z<range.low||z>range.high?' · вне опор':'')
+ const inv=range.far+(range.near-range.far)*z;
+ if(inv<0)return 'за бесконечностью · проверь сдвиг'
+ return '≈ '+metreText(1/inv)+(z<range.low||z>range.high?' · вне опор':'')
 }
 function loadAnchors(){
  dirtyAnchors=false;targetAnchor=-1;
@@ -3755,6 +4014,7 @@ function placeAnchor(pt){
 anchorButtons.forEach((b,i)=>b.onclick=()=>pickAnchor(i));
 anchorInputs.forEach(input=>input.oninput=()=>{dirtyAnchors=true;measureUI()});
 $('measureBox').ontoggle=()=>{
+ if($('measureBox').open)$('inspectBlur').open=false
  if(!$('measureBox').open)loadAnchors();
  measureUI();if(map)display()
 };
@@ -3771,6 +4031,9 @@ function routeTab(id){
 }
 
 if(gallery.length)openImage(null);else if(standalone){$('intro').hidden=false;$('workbench').hidden=true;$('choose').onclick=()=>$('photo').click()}else startMobile();
+
+const exampleID=new URL(location.href).searchParams.get('example')
+if(Object.hasOwn(lessons,exampleID)&&!new URL(location.href).searchParams.has('incoming'))window.addEventListener('DOMContentLoaded',()=>sceneDemo(lessons[exampleID][0],exampleID))
 </script>
 <script id="brainCode" type="text/plain">// Same input, resampling and inference for the in-editor worker and the bench.
 function netShape(w,h,limit){
