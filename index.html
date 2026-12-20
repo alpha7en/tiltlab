@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#131416">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: 'self'; worker-src blob: 'self'; img-src data: blob: 'self'; style-src 'unsafe-inline'; manifest-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
-<title>Tiltlab Studio · 2.8</title>
+<title>Tiltlab Studio · 2.9</title>
 <link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./mark.svg">
 <style>*{box-sizing:border-box} [hidden]{display:none!important}
 :root{color-scheme:dark;--bg:#101113;--panel:#191a1e;--line:#303136;--muted:#a5a6ad;--gold:#ffbf50;--text:#f5f4f1;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -160,6 +160,16 @@ body.big #stage{height:100dvh!important}
 #laser{border-top:1px solid var(--line);padding-top:10px;margin-top:14px}#laserBad{display:block;color:#eee;font-variant-numeric:tabular-nums;font-size:1.45rem}#laser small{display:block;line-height:1.45;margin-top:8px}
 .key28{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.82rem;margin-bottom:12px}#laserWin{color:#36ffce}#laserLoss{color:#ff7395}#laserBoth{color:#f8b74e}
 #depth .inspect .methods{grid-template-columns:repeat(3,1fr)}
+.anchorRow{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:10px;margin:8px 0;align-items:center}
+.anchorRow label{display:flex;gap:6px;align-items:center}
+.anchorRow input{width:80px;min-width:0;border-radius:9px;border:1px solid #555861;background:#131519;color:inherit;font:inherit;font-size:16px;padding:9px}
+.anchorRow button{font-size:13px;padding:6px;border:1px solid #41434a;min-height:42px}
+#distanceStatus{color:#91e8ce}#anchorHelp{min-height:2.6em}
+#mapBar{margin-bottom:12px}#mapBar select{width:100%;font-size:14px;padding:10px;margin:5px 0;border:1px solid #474950}
+#mapBar .pair{margin:5px 0}#mapBar small{color:var(--muted);font-size:12px}
+#mapBar .pair .gold{color:#1f1b11;background:var(--gold)}
+#measureBox button[aria-pressed=true]{color:#ffcb73;border-color:#f7bd5e}
+#measureBox .gold{background:#ffbf50;color:#151519}
 </style>
 </head>
 <body>
@@ -178,7 +188,7 @@ body.big #stage{height:100dvh!important}
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
 </svg>
 <header>
-<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.8</small></div>
+<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.9</small></div>
 <button id="about" aria-label="Справка" class="icon"><svg><use href="#i-info"/></svg></button>
 <div class="spacer"></div>
 <input id="photo" type="file" accept="image/*,.heic,.heif" hidden>
@@ -236,6 +246,14 @@ body.big #stage{height:100dvh!important}
 <p class="hint" id="miniNote"></p>
 <div class="pair"><button id="miniAuto">Автомасштаб</button><button id="miniMask">Маска резкости</button></div>
 </div>
+<details class="inspect" id="measureBox"><summary>Калибровка по двум расстояниям</summary>
+<p class="hint">Отметь на фото два объекта и введи их расстояния вдоль оси камеры в метрах. Лучше выбирать ровные поверхности на разных планах.</p>
+<div class="anchorRow"><button id="pickNear">① Ближний</button><label><input type="text" inputmode="decimal" id="nearM" aria-label="До ближнего объекта в метрах" placeholder="метры" autocomplete="off"> м</label></div>
+<div class="anchorRow"><button id="pickFar">② Дальний</button><label><input type="text" inputmode="decimal" id="farM" aria-label="До дальнего объекта в метрах" placeholder="метры" autocomplete="off"> м</label></div>
+<p class="hint" id="anchorHelp" role="status"></p>
+<div class="pair"><button id="cancelMeasure">Отменить</button><button id="clearMeasure">Сбросить</button><button id="applyMeasure" class="gold">Применить</button></div>
+</details>
+<p id="distanceStatus" class="hint" role="status"></p>
 <div id="miniSliders"></div>
 <details class="inspect"><summary>Геометрия макета</summary>
 <p>Для расчёта считаем, что близость на карте линейна по обратному расстоянию. Укажи предполагаемые расстояния до крайних планов исходной сцены. Они не измерены камерой.</p>
@@ -255,16 +273,21 @@ body.big #stage{height:100dvh!important}
 <p>Двойное касание значения возвращает исходную настройку.</p>
 </section>
 <section id="depth" class="panel" hidden>
+<div id="mapBar" hidden><small>Карта для следующего шага</small>
+<select id="pickDepth" aria-label="Карта для следующего шага"></select>
+<div class="pair"><button id="quickFocus">К фокусу →</button><button class="gold" id="quickMini">Миниатюра · авто</button></div>
+<small id="mapTip"></small></div>
 <details class="inspect"><summary>Сцены с готовой глубиной</summary>
 <div class="methods"><button data-scene="prague">Прага</button><button data-scene="tokyo">Токио</button><button data-scene="moscow">Москва</button></div>
-<!--PAIRDEMO--><p class="hint">Открытие примера заменит текущий кадр. Для города выбери «Создать миниатюру».</p></details>
-<button class="gold full" id="quickMini">Создать миниатюру · авто</button>
+<!--PAIRDEMO--><p class="hint">Открытие примера заменит текущий кадр. Для города выбери «Миниатюра · авто».</p></details>
+
 <div class="panel27" id="models">
 <div class="title"><h2>Локальный ИИ</h2><small>ONNX · CPU</small></div>
 <label>Модель<select id="modelChoice"><option value="v2">Depth Anything V2 · Q8</option><option value="v4">Depth Anything V2 · FP32</option><option value="v3">Depth Anything V3 · FP32</option></select></label>
 <label>Длинная сторона<select id="netSize"><option value="364">364 px · экономно</option><option value="518" selected>518 px · стандарт</option><option value="770">770 px · детально</option></select></label>
 <button class="gold full" id="aiRun">Построить карту</button>
 <button class="soft full" id="aiCancel" hidden>Отменить расчёт</button>
+<div id="modelShelf"><p class="hint" id="modelLocal"></p><button class="soft full" id="saveModel">Сохранить модель без сети</button></div>
 <p id="aiStatus" role="status" class="hint"></p>
 <details class="inspect"><summary>Файлы и проверка ИИ</summary>
 <p class="hint" id="env"></p><p id="fileNote"></p>
@@ -328,13 +351,13 @@ body.big #stage{height:100dvh!important}
 <dialog id="help"><div class="title"><h2>Как пользоваться</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
 <p>Открой оригинал или демонстрационную фотографию. Все расчёты выполняются на устройстве. Файлы моделей кэшируются браузером. <a href="./LICENSES.txt" target="_blank" rel="noopener">Лицензии</a></p>
 <p>1. Выбери карту. «Сравнить» даёт подвижную границу, «Разница» показывает расхождения на общей шкале, «Опора» — где есть данные для локального уточнения. Тапни по фото, чтобы сравнить числа. Для выбора отдельной карты нажми «Взять карту». «Автосмесь» снижает вклад сильно расходящихся оценок.</p>
-<p>Для быстрого результата открой «Карта» → «Создать миниатюру». При отсутствии глубины нажми «Построить карту». Автомасштаб подбирает размытие вокруг выбранного объекта. Коснись фото для перефокусировки.</p><p>2. Укажи объект одним касанием и нажми «Подобрать фокус» или обведи область. Две точки задают минимальный наклон через обе глубины, три определяют плоскость. «Резкость» показывает эффект в ориентации кадра. «Оптика» регулирует характер перехода.</p>
+<p>Для быстрого результата открой «Карта» → «Миниатюра · авто». При отсутствии глубины нажми «Построить карту». Автомасштаб подбирает размытие вокруг выбранного объекта. Коснись фото для перефокусировки.</p><p>2. Укажи объект одним касанием и нажми «Подобрать фокус» или обведи область. Две точки задают минимальный наклон через обе глубины, три определяют плоскость. «Резкость» показывает эффект в ориентации кадра. «Оптика» регулирует характер перехода.</p>
 <p>Щёлкни по объекту. Настрой наклон и сдвиг или укажи три точки на разных частях объекта. Наклон X и Y задаёт изменение близости на ширину и высоту кадра в процентных пунктах. Карту можно посмотреть кнопкой под фото.</p>
 <p>Для совместимого портрета задней камеры OPPO редактор извлечёт JPEG до боке и сопоставит два служебных изображения. Неизвестные форматы HEIC зависят от поддержки браузера. Для обычного фото добавь карту, серию, ручные опоры или запусти нейросеть.</p>
 <p>Глубина относительная. Плоскости заданы в координатах изображения и относительной близости. Рендер приближённый, скрытые фрагменты сцены не восстанавливаются. Фон за контуром оценивается по видимым соседям. Вторая плоскость имитирует совмещение фокусировок.</p>
 <p>Двойной щелчок по значению сбрасывает параметр. Перед сменой своего файла экспортируй результат. Экспорт сохраняет SDR-копию без исходного EXIF.</p>
 <button id="demo" class="soft full">Открыть фотографию</button>
-<p class="sub">Tiltlab Studio 2.8 · Zstd — fzstd, MIT</p></dialog>
+<p class="sub">Tiltlab Studio 2.9 · Zstd — fzstd, MIT</p></dialog>
 <dialog id="export"><div class="title"><h2>Экспорт</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
 <label>Размер<select id="resolution"></select></label><label>Формат<select id="format"><option value="jpeg">JPEG · 95%</option><option value="png">PNG</option></select></label>
 <p id="exportNote">Копия в sRGB без меток фокуса и координат съёмки.</p>
@@ -1174,9 +1197,38 @@ function solve(points,map){
 }
 // z is an assumed affine inverse object distance. Model scale 1/K,
 // equivalent 36 mm long edge. Radius in px per 1000px, positive near.
+// Inverse axial distance (1/m) is affine in relative proximity, assuming
+// rectified stereo or inverse-depth network output. Estimates extrapolate.
+function measurePatch(m,pt){
+ const z=median(m,...pt),a=[];
+ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)
+  a.push(Math.abs(sample(m,pt[0]+dx/m.w,pt[1]+dy/m.h)-z));
+ a.sort((a,b)=>a-b);
+ return {z,spread:a[19]}
+}
+function sceneRange(s,m){
+ const fallback=error=>({error,calibrated:false,near:1/s.front,far:1/s.rear});
+ if(!s.anchors)return fallback('');
+ const [a,b]=s.anchors;
+ if(![a,b].every(t=>Number.isFinite(t.m)&&t.m>=.25&&t.m<=1e5))return fallback('Введи расстояния от 0,25 до 100 000 м.');
+ if(!(a.m<b.m))return fallback('Вторая точка должна быть дальше первой.');
+ const u=measurePatch(m,a.pos),v=measurePatch(m,b.pos),dz=u.z-v.z;
+ if(dz<0)return fallback('Карта показывает обратный порядок. Проверь точки и инверсию глубины.');
+ if(dz<.04)return fallback('По карте точки почти на одной глубине. Выбери более далёкий ориентир.');
+ if(Math.max(u.spread,v.spread)>Math.min(.08,dz*.45))return fallback('В точке скачок глубины. Отметь середину объекта, дальше от края.');
+ const slope=(1/a.m-1/b.m)/dz,far=1/b.m-slope*v.z,near=far+slope;
+ if(near>1000/(1.15*s.focal))return fallback('Ближняя граница попала внутрь фокусного расстояния. Проверь дистанции или уменьши фокусное.');
+ return {near,far,calibrated:true,error:'',low:v.z,high:u.z}
+}
+function inverseMetres(range,z){
+ return Math.max(0,range.far+(range.near-range.far)*Math.min(1,Math.max(0,z)))
+}
+function safeScale(s,range){
+ return Math.max(1,Math.min(250,Math.floor(1000/(1.15*s.focal*range.near))))
+}
 function miniOptics(s,m){
- const f=s.focal,K=Math.min(s.scale,Math.floor(s.front*1000/(1.15*f)))
- const inv=z=>K/1000*(1/s.rear+(1/s.front-1/s.rear)*Math.min(1,Math.max(0,z)))
+ const range=sceneRange(s,m),f=s.focal,K=Math.min(s.scale,safeScale(s,range))
+ const inv=z=>K/1000*inverseMetres(range,z)
  const [a,b,c]=plane(s.A,m),[d,e,g]=plane(s.B,m)
  const gain=1000*f*f/(72*s.aperture)
  const radius=(z,q)=>gain*(inv(z)-inv(q))/(1-f*inv(q))
@@ -1185,7 +1237,7 @@ function miniOptics(s,m){
   if(!s.dual)return r
   let t=radius(z,d+e*x+g*y);return Math.abs(t)<Math.abs(r)?t:r
  }
- return {K,inv,raw,radius,coc:(x,y,z)=>Math.max(-1,Math.min(1,raw(x,y,z)/42))}
+ return {K,range,inv,raw,radius,coc:(x,y,z)=>Math.max(-1,Math.min(1,raw(x,y,z)/42))}
 }
 function miniStats(s,m){
  const p=miniOptics(s,m),vals=[]
@@ -1201,7 +1253,7 @@ function miniStats(s,m){
  return {K:p.K,near:near/n,far:far/n,sharp:sharp/n,clip:clip/n,p85:vals[Math.floor(.85*n)]}
 }
 function tuneScale(s,m){
- let l=1,h=Math.min(250,Math.floor(s.front*1000/(1.15*s.focal)))
+ let l=1,h=safeScale(s,sceneRange(s,m))
  while(l<h){
   let scale=(l+h)>>1
   const q=miniStats({...s,scale},m)
@@ -1909,9 +1961,38 @@ function solve(points,map){
 }
 // z is an assumed affine inverse object distance. Model scale 1/K,
 // equivalent 36 mm long edge. Radius in px per 1000px, positive near.
+// Inverse axial distance (1/m) is affine in relative proximity, assuming
+// rectified stereo or inverse-depth network output. Estimates extrapolate.
+function measurePatch(m,pt){
+ const z=median(m,...pt),a=[];
+ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)
+  a.push(Math.abs(sample(m,pt[0]+dx/m.w,pt[1]+dy/m.h)-z));
+ a.sort((a,b)=>a-b);
+ return {z,spread:a[19]}
+}
+function sceneRange(s,m){
+ const fallback=error=>({error,calibrated:false,near:1/s.front,far:1/s.rear});
+ if(!s.anchors)return fallback('');
+ const [a,b]=s.anchors;
+ if(![a,b].every(t=>Number.isFinite(t.m)&&t.m>=.25&&t.m<=1e5))return fallback('Введи расстояния от 0,25 до 100 000 м.');
+ if(!(a.m<b.m))return fallback('Вторая точка должна быть дальше первой.');
+ const u=measurePatch(m,a.pos),v=measurePatch(m,b.pos),dz=u.z-v.z;
+ if(dz<0)return fallback('Карта показывает обратный порядок. Проверь точки и инверсию глубины.');
+ if(dz<.04)return fallback('По карте точки почти на одной глубине. Выбери более далёкий ориентир.');
+ if(Math.max(u.spread,v.spread)>Math.min(.08,dz*.45))return fallback('В точке скачок глубины. Отметь середину объекта, дальше от края.');
+ const slope=(1/a.m-1/b.m)/dz,far=1/b.m-slope*v.z,near=far+slope;
+ if(near>1000/(1.15*s.focal))return fallback('Ближняя граница попала внутрь фокусного расстояния. Проверь дистанции или уменьши фокусное.');
+ return {near,far,calibrated:true,error:'',low:v.z,high:u.z}
+}
+function inverseMetres(range,z){
+ return Math.max(0,range.far+(range.near-range.far)*Math.min(1,Math.max(0,z)))
+}
+function safeScale(s,range){
+ return Math.max(1,Math.min(250,Math.floor(1000/(1.15*s.focal*range.near))))
+}
 function miniOptics(s,m){
- const f=s.focal,K=Math.min(s.scale,Math.floor(s.front*1000/(1.15*f)))
- const inv=z=>K/1000*(1/s.rear+(1/s.front-1/s.rear)*Math.min(1,Math.max(0,z)))
+ const range=sceneRange(s,m),f=s.focal,K=Math.min(s.scale,safeScale(s,range))
+ const inv=z=>K/1000*inverseMetres(range,z)
  const [a,b,c]=plane(s.A,m),[d,e,g]=plane(s.B,m)
  const gain=1000*f*f/(72*s.aperture)
  const radius=(z,q)=>gain*(inv(z)-inv(q))/(1-f*inv(q))
@@ -1920,7 +2001,7 @@ function miniOptics(s,m){
   if(!s.dual)return r
   let t=radius(z,d+e*x+g*y);return Math.abs(t)<Math.abs(r)?t:r
  }
- return {K,inv,raw,radius,coc:(x,y,z)=>Math.max(-1,Math.min(1,raw(x,y,z)/42))}
+ return {K,range,inv,raw,radius,coc:(x,y,z)=>Math.max(-1,Math.min(1,raw(x,y,z)/42))}
 }
 function miniStats(s,m){
  const p=miniOptics(s,m),vals=[]
@@ -1936,7 +2017,7 @@ function miniStats(s,m){
  return {K:p.K,near:near/n,far:far/n,sharp:sharp/n,clip:clip/n,p85:vals[Math.floor(.85*n)]}
 }
 function tuneScale(s,m){
- let l=1,h=Math.min(250,Math.floor(s.front*1000/(1.15*s.focal)))
+ let l=1,h=safeScale(s,sceneRange(s,m))
  while(l<h){
   let scale=(l+h)>>1
   const q=miniStats({...s,scale},m)
@@ -2455,8 +2536,8 @@ async function startMobile(){
  const out=$('installInfo');
  if('serviceWorker' in navigator&&isSecureContext){
   try{
-   await navigator.serviceWorker.register('./sw.js');await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,9000))]);
-   out.textContent='Редактор готов к автономной работе. Для установки открой меню браузера.';
+   await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;
+   if(img)checkModels();out.textContent='Редактор сохранён. Для работы ИИ без сети открой кадр и сохрани нужную модель.';
   }catch{out.textContent='Автономное хранение недоступно. Проверь HTTPS и разрешения браузера.'}
  }else out.textContent='Для установки нужен HTTPS. Можно открыть снимок в браузере.';
  const params=new URL(location.href).searchParams,id=params.get('incoming');
@@ -2484,7 +2565,7 @@ async function startMobile(){
 const $=id=>document.getElementById(id), $$=sel=>[...document.querySelectorAll(sel)];
 const gallery=[];
 const flatPlane=pos=>({sx:0,sy:0,shift:0,pos:[...pos]});
-const defaults=(pos=[.5,.5])=>({lights:0,mini:false,focal:40,scale:48,front:12,rear:180,A:flatPlane(pos),B:flatPlane([.3,.8]),dual:false,active:'A',guard:true,depth:true,aperture:2.8,width:1.5,fade:24,near:92,far:78,curve:110,blur:19,occlusion:96,iris:'disk',sat:5,contrast:2,warm:0,oppo:80,stereo:65,sgm:0,filled:0,reveal:0,strict:false,agreement:false,ai:55,ai3:55,aif:55,external:55,stack:60,manual:75,reverse:false,pinZ:80,pins:[]});
+const defaults=(pos=[.5,.5])=>({anchors:null,lights:0,mini:false,focal:40,scale:48,front:12,rear:180,A:flatPlane(pos),B:flatPlane([.3,.8]),dual:false,active:'A',guard:true,depth:true,aperture:2.8,width:1.5,fade:24,near:92,far:78,curve:110,blur:19,occlusion:96,iris:'disk',sat:5,contrast:2,warm:0,oppo:80,stereo:65,sgm:0,filled:0,reveal:0,strict:false,agreement:false,ai:55,ai3:55,aif:55,external:55,stack:60,manual:75,reverse:false,pinZ:80,pins:[]});
 const sessions=new Map();
 let sources={},initial=[.5,.5],sampleId=0,picking=[],pinning=false,neural=null;
 const active=()=>S[S.active];
@@ -2522,6 +2603,7 @@ function remember(){
  if(historyList.length>35)historyList.shift();$('undo').disabled=false;
 }
 function selectTab(id){
+ if(tab!==id&&tab==='lens'){loadAnchors();$('measureBox').open=false}
  tab=id;zoomed=false;expandedView();resetTools();marks=id==='focus'&&!!map;showMap=id==='depth'&&!!map;
  if(id==='depth'){chosen=right='final';left='photo';mode='wipe'}
  if(id!=='depth')pickPos=null;
@@ -2531,7 +2613,7 @@ function selectTab(id){
  three=pinning=false;picking=[];before=false;sync();display();
  if(innerWidth>760)document.querySelector('aside').scrollTop=0
 }
-$$('[data-tab]').forEach(n=>n.onclick=()=>selectTab(n.dataset.tab));
+$$('[data-tab]').forEach(n=>n.onclick=()=>routeTab(n.dataset.tab));
 const controls=[
  ['mini','scale','Уменьшить сцену в',1,250,' раз'],['mini','focal','Фокусное расстояние',14,105,' мм'],
  ['metric','front','Ближний план',1,60,' м'],['metric','rear','Дальний план',65,1500,' м',5],
@@ -2642,6 +2724,10 @@ function overlay(){
   g.strokeStyle=color;g.fillStyle=color;g.beginPath();g.arc(x*w,y*h,17,0,Math.PI*2);g.stroke();
   g.beginPath();g.arc(x*w,y*h,4,0,Math.PI*2);g.fill();g.font='bold 22px sans-serif';g.fillText(label,x*w+21,y*h-12)
  }
+ if(tab==='lens'&&S.mini&&$('measureBox').open&&map&&!showMap&&!marks){
+  draft.forEach((pt,i)=>{if(pt)dot(pt,String(i+1),i?'#8bdcff':'#ffbf50')})
+  if(targetAnchor>=0)return
+ }
  if(showMap&&map){
   if(mode==='wipe'||mode==='bokeh'){g.strokeStyle='white';g.beginPath();g.moveTo(divider*w,0);g.lineTo(divider*w,h);g.stroke();g.fillStyle='white';g.beginPath();g.arc(divider*w,h/2,19,0,7);g.fill();g.fillStyle='#17181b';g.font='bold 24px sans-serif';g.fillText('↔',divider*w-12,h/2+8)}
   if(pickPos&&!pinning)dot(pickPos,'','#fff');
@@ -2670,7 +2756,7 @@ function display(){
   }
   ctx.putImageData(im,0,0)
  }else{
-  const f=before||!painted?preview:painted;
+  const f=before||targetAnchor>=0||!painted?preview:painted;
   can.width=f.width;can.height=f.height;ctx.putImageData(f,0,0)
  }
  $('badge').hidden=!before&&!showMap&&!marks;$('badge').textContent=before?'До':showMap?'Глубина':'Бирюзовый · в резкости';overlay()
@@ -2948,6 +3034,7 @@ $('effects').onclick=()=>pairPreview();
 $('zoom').onclick=()=>{zoomed=!zoomed;expandedView()};
 
 function initLab(){
+ loadAnchors();$('measureBox').open=false;
  effectJob++;pairOutput=null;zoomed=false;expandedView();$('pairStatus').textContent='';
  mode='wipe';left='photo';right=chosen='final';pickPos=null;divider=.45;lab=null;moving=false;
  resetTools();$('split').value=45;
@@ -2996,10 +3083,10 @@ function refreshLab(){
    lab.buttons[id]=b;lab.thumbs[id]={thumb,sub};
    b.onclick=()=>{chosen=right=id;mode='solo';viewMap()}
   }
-  for(let id of ['lhs','rhs']){
+  for(let id of ['lhs','rhs','pickDepth']){
    $(id).replaceChildren();
    for(let k of (id==='lhs'?['photo',...ids]:ids)){
-    const el=document.createElement('option');el.value=k;el.textContent=titles[k];$(id).append(el)
+    const el=document.createElement('option');el.value=k;el.textContent=id==='pickDepth'&&k==='final'?'Итог · текущая карта':titles[k];$(id).append(el)
    }
   }
   labMap=null
@@ -3034,7 +3121,7 @@ function panelState(){
  $('agree').hidden=!sources.sgm?.cor;press('strict',S.strict);
  $('stereoImport').hidden=!!sources.oppo;
  if(S.agreement&&S.guard&&S.oppo&&S.stereo&&sources.sgm?.cor)$('depthLabel').textContent='Согласие · OPPO + два стереометода';
- $('lab').hidden=!map;$('expertMix').hidden=!map;
+ $('mapBar').hidden=!map; $('lab').hidden=!map;$('expertMix').hidden=!map;
  $('variants').hidden=!choice;
  for(let id of ['single','two','three','region'])press(id,styleTool===id);
  for(let id of ['single','two','three','region','smartFocus','focusMask','autoLens'])$(id).disabled=!map;
@@ -3045,11 +3132,17 @@ function panelState(){
  if(tab==='focus'){
   $('probe').textContent=three?'Отметь точку '+(picking.length+1)+' из '+(styleTool==='two'?2:3)+' на фото.':styleTool==='region'?'Протяни рамку вокруг объекта. Сравним варианты плоскости.':'Тап по фото задаёт фокус. Близость '+fmt(median(map,...active().pos)+active().shift/100)+' · '+S.active;
  }
+ if(tab==='focus'&&S.mini&&S.anchors&&!three&&styleTool==='single'){
+  const r=sceneRange(S,map);
+  $('probe').textContent=r.error?'Проверь калибровку в оптике':S.active+' · сцена '+distanceText(r,median(map,...active().pos)+active().shift/100)
+ }
  if(tab!=='depth'&&!showMap)return;
  refreshLab();
  for(let k of lab.ids)lab.buttons[k].setAttribute('aria-pressed',k===chosen);
  for(let k of ['solo','wipe','delta','conf'])press(k,mode===k&&showMap);
  $('cross').hidden=mode!=='wipe'&&mode!=='delta'&&mode!=='bokeh';$('split').hidden=mode!=='wipe'&&mode!=='bokeh';
+ $('pickDepth').value=chosen;
+ $('mapTip').textContent=chosen==='final'?'Коснись объекта в режиме фокуса, чтобы оставить его резким.':'При переходе будет применена карта «'+titles[chosen]+'».';
  $('lhs').value=left;$('rhs').value=right;
  $('conf').disabled=!sources.stereo&&!sources.sgm&&!sources.stack;
  $('delta').disabled=lab.ids.length<=2;
@@ -3135,6 +3228,8 @@ function applyMap(key){
  else S[key]=100;
  updateMap();right=chosen='final';mode='solo';showMap=true;marks=false;refresh();notify('Карта для фокуса обновлена')
 }
+$('quickFocus').onclick=()=>routeTab('focus');
+$('pickDepth').onchange=e=>{left='photo';chosen=right=e.target.value;mode='wipe';divider=.5;$('split').value=50;viewMap()};
 $('adopt').onclick=()=>applyMap(chosen);
 $('autoMix').onclick=()=>applyMap('auto');
 $('guard').onclick=()=>{remember();S.guard=!S.guard;updateMap();chosen=right='final';mode='solo';showMap=true;marks=false;refresh()};
@@ -3178,6 +3273,7 @@ $('last').onclick=()=>$('save').click();
 $('frame').onpointerdown=e=>{
  if(!img||loading||!e.isPrimary)return;
  const pt=coords(e);
+ if(targetAnchor>=0&&tab==='lens'&&S.mini&&$('measureBox').open&&map){placeAnchor(pt);return}
  if(pinning){if(S.pins.length>=80){notify('До 80 опор на кадр');return}remember();S.pins.push([...pt,S.pinZ]);S.manual=75;manualMap();updateMap();showMap=true;chosen=right='final';mode='solo';marks=false;refresh();return}
  if(!map){selectTab('depth');notify('Сначала добавь карту или опоры глубины');return}
  if(showMap&&!before){
@@ -3232,15 +3328,35 @@ $('stackFiles').onchange=async e=>{
   if(img===current){addSource('stack',m);$('stackNote').textContent='Совмещено кадров · '+files.length}
  }catch(e){$('stackNote').textContent=e.message}finally{$('stackOpen').disabled=false}
 };
-const modelFiles={"runtime.bin": [11210254, "71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4"], "v2-q.bin": [27258801, "fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d"], "v2-fp.bin": [99060839, "afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c"], "v3.bin": [640691, "396008798244a074297fd88e450433b1357fc687f534939375c804ded86e7b2a"], "v3-weights.bin": [104702464, "802bb24741e67f5bb2b369fc64d40afe11439cc895d676d658d65cfb75c9860f"]},localWeights={},standalone=false,embedded=false
-let currentAI=null
+const modelFiles={"runtime.bin": [11210254, "71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4"], "v2-fp.bin": [99060839, "afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c"], "v2-q.bin": [27258801, "fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d"], "v3-weights.bin": [104702464, "802bb24741e67f5bb2b369fc64d40afe11439cc895d676d658d65cfb75c9860f"], "v3.bin": [640691, "396008798244a074297fd88e450433b1357fc687f534939375c804ded86e7b2a"]},localWeights={},standalone=false,embedded=!!$('weights64')
+const modelCache='tiltlab-models-95a238f349b749f7'
+let currentAI=null,shelfGeneration=0
+async function checkModels(){
+ const serial=++shelfGeneration,id=$('modelChoice').value||'v2'
+ $('modelShelf').hidden=standalone
+ if(standalone)return
+ try{
+  const cache=await caches.open(modelCache)
+  const urls=new Set((await cache.keys()).map(req=>req.url))
+  if(serial!==shelfGeneration)return
+  const missing=['runtime.bin',...required(id)].filter(file=>!urls.has(new URL('ai/'+file,location.href).href))
+  const mb=missing.reduce((s,file)=>s+modelFiles[file][0],0)/1e6
+  $('modelLocal').textContent=missing.length?'Для работы без сети осталось '+mb.toFixed(1)+' МБ.':'Файлы модели в кэше браузера · можно считать без сети.'
+  $('saveModel').hidden=!missing.length
+ }catch{
+  if(serial!==shelfGeneration)return
+  $('modelLocal').textContent='Кэш браузера недоступен. Нужна сеть или файлы модели.'
+  $('saveModel').hidden=true
+ }
+}
 const required=id=>id==='v3'?['v3.bin','v3-weights.bin']:[id==='v4'?'v2-fp.bin':'v2-q.bin']
 function describeModel(){
+ checkModels();
  const id=$('modelChoice').value||'v2',parts=required(id),ready=parts.every(n=>localWeights[n])&&(embedded||localWeights['runtime.bin']||!standalone)||embedded&&id==='v2'
  if(standalone&&!embedded&&!localWeights['runtime.bin'])parts.unshift('runtime.bin');
  const mb=(parts.reduce((s,n)=>s+modelFiles[n][0],0)/1e6).toFixed(1)
  $('fileNote').textContent='Для ручной загрузки выбери из папки ai одновременно '+parts.join(' и ')+'.'
- $('aiStatus').textContent=ready?'Файлы на устройстве · '+mb+' МБ':standalone?'Выбери '+parts.join(' и ')+' из папки ai в архиве сборки.':'При первом запуске · '+mb+' МБ весов с этого сайта. Затем из кэша, пока браузер его хранит.'
+ $('aiStatus').textContent=ready?'Файлы на устройстве · '+mb+' МБ':standalone?'Выбери '+parts.join(' и ')+' из папки ai в архиве сборки.':'Веса · '+mb+' МБ. Обработка на устройстве.'
  $('chooseV3').textContent='Выбрать файлы модели'
 }
 $('modelChoice').onchange=describeModel
@@ -3252,12 +3368,13 @@ $('bundleV3').onchange=e=>{
 function stopAI(t){
  const job=currentAI;if(!job)return
  clearTimeout(job.timer);job.worker.terminate();URL.revokeObjectURL(job.url);currentAI=null
- for(let k of ['modelChoice','aiRun','netSize','diagnose','chooseV3'])$(k).disabled=false
- $('aiCancel').hidden=true;$('aiStatus').textContent=t
+ for(let k of ['modelChoice','aiRun','netSize','diagnose','chooseV3','saveModel'])$(k).disabled=false
+ $('aiCancel').hidden=true;$('aiStatus').textContent=t;checkModels()
 }
-function startAI(test=false){
+$('saveModel').onclick=()=>startAI(false,true)
+function startAI(test=false,saveOnly=false){
  if(!img||currentAI)return
- const id=$('modelChoice').value||'v2',limit=+($('netSize').value||518),pic=readPixels(1120),photo=img
+ const id=$('modelChoice').value||'v2',limit=+($('netSize').value||518),pic=saveOnly?null:readPixels(1120),photo=img
  const key=id==='v2'?'ai':id==='v3'?'ai3':'aif'
  const txt=$('aiStatus'),start=performance.now()
  if(standalone&&!(embedded&&id==='v2')&&(!embedded&&!localWeights['runtime.bin']||required(id).some(n=>!localWeights[n]))){
@@ -3267,12 +3384,13 @@ function startAI(test=false){
  try{
   const worker=new Worker(url,{type:'module'})
   const job=currentAI={worker,url,timer:setTimeout(()=>stopAI('Превышены 3 минуты. Попробуй 518 px и V2 Q8.'),180000)}
-  for(let k of ['modelChoice','aiRun','netSize','diagnose','chooseV3'])$(k).disabled=true
+  for(let k of ['modelChoice','aiRun','netSize','diagnose','chooseV3','saveModel'])$(k).disabled=true
   $('aiCancel').hidden=false;txt.textContent='Подготовка модели…'
   worker.onerror=e=>{if(currentAI===job)stopAI('Не запустился обработчик · '+(e.message||'открой в Chrome вместо встроенного просмотра'))}
   worker.onmessage=({data:d})=>{
    if(currentAI!==job)return
-   if(d.phase){txt.textContent=d.phase;return}
+   if(d.phase){txt.textContent=d.phase;clearTimeout(job.timer);job.timer=setTimeout(()=>stopAI('Нет ответа 3 минуты. Проверь сеть или выбери меньший размер.'),180000);return}
+   if(d.saved){stopAI('Модель проверена и сохранена в этом браузере.');return}
    if(d.error){stopAI(d.error+' · карты сохранены');return}
    const v=d.out
    if(img!==photo){stopAI('Снимок изменился');return}
@@ -3284,11 +3402,11 @@ function startAI(test=false){
    if(!prior)S[key]=100
    S[key+'_seen']=true;historyList=[];lab=null;updateMap();resetTools()
    left=prior?oldKey:'photo';chosen=right=key;mode='wipe';marks=false;showMap=true;refresh()
-   notify(prior?'Сравни карты. Выбери карту кнопкой «Взять».':'Глубина готова. Можно включить миниатюру.')
+   notify(prior?'Карта готова. Можно выбрать фокус или создать миниатюру.':'Глубина готова. Можно включить миниатюру.')
   }
   const packed={}
   if(embedded){packed['runtime.bin']=$('wasm64').textContent;if(id==='v2')packed['v2-q.bin']=$('weights64').textContent}
-  worker.postMessage({pic,id,limit,local:localWeights,packed,base:standalone?'':new URL('./',location.href).href,files:modelFiles,runtime:$('ort64').textContent,module:$('module64').textContent},[pic.data.buffer])
+  worker.postMessage({pic,id,saveOnly,cache:modelCache,limit,local:saveOnly?{}:localWeights,packed,base:standalone?'':new URL('./',location.href).href,files:modelFiles,runtime:$('ort64').textContent,module:$('module64').textContent},pic?[pic.data.buffer]:[])
  }catch(e){if(currentAI)stopAI(e.message);else{URL.revokeObjectURL(url);txt.textContent=e.message}}
 }
 $('aiCancel').onclick=()=>stopAI('Расчёт остановлен')
@@ -3296,7 +3414,7 @@ $('aiRun').onclick=()=>startAI()
 $('diagnose').onclick=()=>startAI(true)
 describeModel()
 function miniUpdate(){
- const enabled=S.mini
+ const enabled=S.mini;measureUI()
  for(let k of ['classic','mini','quickMini','miniAuto','miniFlat'])$(k).disabled=!map
  press('classic',!enabled);press('mini',enabled)
  $('miniInfo').hidden=!enabled;$('quickMini').hidden=!map
@@ -3305,7 +3423,7 @@ function miniUpdate(){
  const p=miniOptics(S,map),stats=miniStats(S,map),z=median(map,...S.A.pos)+S.A.shift/100
  const R=t=>Math.round(t*100)+'%'
  const tilt=S.A.sx||S.A.sy||S.dual
- $('lensRead').textContent='Масштаб 1∶'+stats.K+'  ·  Фокус A ≈ '+(1/p.inv(z)/10).toFixed(1)+' см'
+ $('lensRead').textContent='Масштаб 1∶'+stats.K+'  ·  Фокус A на макете ≈ '+(p.inv(z)>0?(1/p.inv(z)/10).toFixed(1)+' см':'∞')
  $('miniNote').textContent=(S.scale!==p.K?'Масштаб ограничен для этой оптики. ':'')+(tilt?'Наклон или две плоскости дают художественное приближение. ':'')+'В фокусе '+R(stats.sharp)+' · перед ним '+R(stats.near)+' · за ним '+R(stats.far)+'. '+(stats.clip>.005?'На '+R(stats.clip)+' кадра радиус ограничен 42 px. ':'')+(stats.p85<1?'Слабое разделение планов. Увеличь масштаб или открой диафрагму.':'')
  const c=$('curvePlot'),ctx=c.getContext('2d')
  ctx.clearRect(0,0,600,134)
@@ -3328,7 +3446,7 @@ function miniUpdate(){
 function useMini(auto,flat){
  if(!map)return
  remember()
- if(auto&&flat&&showMap&&chosen!=='final'&&chosen!=='photo')applyMap(chosen);
+ if(auto&&flat&&tab==='depth'&&chosen!=='final'&&chosen!=='photo')applyMap(chosen);
  if(flat){S.A=flatPlane(active().pos);S.active='A';S.dual=false;resetTools()}
  S.mini=true
  if(auto)S.scale=tuneScale(S,map)
@@ -3338,7 +3456,7 @@ $('quickMini').onclick=()=>useMini(true,true)
 $('mini').onclick=()=>useMini(false,false)
 $('miniFlat').onclick=()=>useMini(false,true)
 $('miniAuto').onclick=()=>useMini(true,false)
-$('classic').onclick=()=>{remember();S.mini=false;marks=showMap=false;refresh()}
+$('classic').onclick=()=>{remember();S.mini=false;loadAnchors();$('measureBox').open=false;marks=showMap=false;refresh()}
 $('miniMask').onclick=()=>focusView(!marks)
 $('mapOpen').onclick=()=>{if(img)$('custom').click()};
 $('custom').onchange=async e=>{
@@ -3580,6 +3698,78 @@ async function sceneDemo(id){
 for(const el of $$('[data-scene]'))el.onclick=()=>sceneDemo(el.dataset.scene);
 
 $('cityDemo').onclick=()=>sceneDemo('prague');
+// Draft anchors never enter the render worker. Committed coordinates are
+// sampled again when the depth map changes, including during A/B previews.
+let targetAnchor=-1,draft=[null,null],dirtyAnchors=false;
+const anchorInputs=[$('nearM'),$('farM')],anchorButtons=[$('pickNear'),$('pickFar')];
+function metreText(d){
+ return !Number.isFinite(d)||d>100000?'∞':d.toLocaleString('ru-RU',{maximumFractionDigits:d<10?2:1})+' м'
+}
+function distanceText(range,z){
+ if(!range.calibrated)return '';
+ return '≈ '+metreText(1/inverseMetres(range,z))+(z<range.low||z>range.high?' · вне опор':'')
+}
+function loadAnchors(){
+ dirtyAnchors=false;targetAnchor=-1;
+ draft=[0,1].map(i=>S.anchors?.[i].pos||null);
+ anchorInputs.forEach((input,i)=>input.value=S.anchors?String(S.anchors[i].m):'')
+}
+function draftAnchors(){
+ return draft.map((pos,i)=>{
+  const value=anchorInputs[i].value.trim().replace(',','.');
+  return {pos,m:/^\d+(?:\.\d+)?$/.test(value)?Number(value):NaN}
+ })
+}
+function measureUI(){
+ const box=$('measureBox'),r=map&&S.anchors?sceneRange(S,map):null;
+ $('metricSliders').hidden=!!r?.calibrated;
+ $('distanceStatus').hidden=!r;
+ if(r){
+  const z=median(map,...active().pos)+active().shift/100;
+  $('distanceStatus').textContent=r.error?'Калибровка не действует. '+r.error+' Применена шкала из геометрии макета.':'Сцена · фокус '+S.active+' '+distanceText(r,z)+' · по двум точкам'+(r.far<0?'. Отрицательная обратная глубина ограничена бесконечностью.':'');
+ }
+ if(!box.open||!map)return;
+ const pts=draftAnchors();
+ const error=draft.every(Boolean)?sceneRange({...S,anchors:pts},map).error:'Укажи обе точки на фотографии.';
+ const selecting=targetAnchor>=0;
+ anchorButtons.forEach((b,i)=>{
+  press(b.id,i===targetAnchor);
+  b.textContent=(i?'② Дальний':'① Ближний')+(draft[i]?' · '+Math.round(median(map,...draft[i])*100)+'%':'')
+ });
+ $('applyMeasure').disabled=selecting||!!error||!dirtyAnchors;
+ $('clearMeasure').hidden=!S.anchors;
+ $('cancelMeasure').hidden=!selecting&&!dirtyAnchors;
+ $('anchorHelp').textContent=selecting?'Коснись '+(targetAnchor?'дальнего':'ближнего')+' объекта на фото.':error||'Проценты показывают близость по карте. За пределами этих точек точность ниже.';
+}
+function pickAnchor(i){
+ targetAnchor=targetAnchor===i?-1:i;
+ zoomed=showMap=before=marks=pinning=false;expandedView();display();measureUI();
+ if(targetAnchor>=0)notify($('anchorHelp').textContent)
+}
+function placeAnchor(pt){
+ const i=targetAnchor;
+ draft[i]=pt;dirtyAnchors=true;targetAnchor=draft[1-i]?-1:1-i;
+ measureUI();display();
+ notify(targetAnchor<0?'Точки выбраны. Введи расстояния и нажми «Применить».':$('anchorHelp').textContent)
+}
+anchorButtons.forEach((b,i)=>b.onclick=()=>pickAnchor(i));
+anchorInputs.forEach(input=>input.oninput=()=>{dirtyAnchors=true;measureUI()});
+$('measureBox').ontoggle=()=>{
+ if(!$('measureBox').open)loadAnchors();
+ measureUI();if(map)display()
+};
+$('applyMeasure').onclick=()=>{
+ const anchors=draftAnchors();
+ if(!map||!draft.every(Boolean)||sceneRange({...S,anchors},map).error)return;
+ remember();S.anchors=anchors;loadAnchors();marks=before=showMap=false;refresh();notify('Калибровка применена. Коснись фото для проверки расстояния.')
+};
+$('cancelMeasure').onclick=()=>{loadAnchors();measureUI();display()};
+$('clearMeasure').onclick=()=>{remember();S.anchors=null;loadAnchors();refresh()};
+function routeTab(id){
+ if(tab==='depth'&&id!=='depth'&&chosen!=='final'&&map)applyMap(chosen);
+ selectTab(id)
+}
+
 if(gallery.length)openImage(null);else if(standalone){$('intro').hidden=false;$('workbench').hidden=true;$('choose').onclick=()=>$('photo').click()}else startMobile();
 </script>
 <script id="brainCode" type="text/plain">// Same input, resampling and inference for the in-editor worker and the bench.
@@ -3631,12 +3821,34 @@ self.onmessage=async({data:m})=>{
    if(m.local[id])data=new Uint8Array(await m.local[id].arrayBuffer())
    else if(m.packed[id])data=bytes(m.packed[id])
    else{
-    if(!m.base)throw Error('Выбери нужные файлы из папки ai в разделе проверки. V2 Q8 встроена.')
-    const response=await fetch(new URL('ai/'+id,m.base),{credentials:'omit'})
-    if(!response.ok)throw Error('HTTP '+response.status+' · проверь папку ai')
-    data=new Uint8Array(await response.arrayBuffer())
+    const url=new URL('ai/'+id,m.base).href;
+    let store=null,hit=null;
+    try{store=await caches.open(m.cache);hit=await store.match(url)}catch{}
+    const response=hit||await fetch(url,{credentials:'omit',cache:'no-store'});
+    if(!response.ok)throw Error('HTTP '+response.status+' · '+id)
+    data=new Uint8Array(size);
+    let offset=0,last=-1;
+    if(response.body){
+     const reader=response.body.getReader()
+     while(true){
+      const {done,value}=await reader.read();if(done)break;
+      if(offset+value.length>size){await reader.cancel();if(hit)await store.delete(url);throw Error('Неверный размер файла')}
+      data.set(value,offset);offset+=value.length;
+      const percent=Math.floor(100*offset/size)
+      if(percent!==last){last=percent; say((hit?'Из кэша':'Загрузка')+' · '+id+' · '+percent+'% из '+(size/1e6).toFixed(1)+' МБ')}
+     }
+    }else{data=new Uint8Array(await response.arrayBuffer());offset=data.length}
+    if(offset!==size){if(hit)await store.delete(url);throw Error('Неполный файл. Повтори загрузку.')}
+    if(!self.crypto?.subtle)throw Error('Для проверки модели нужен HTTPS')
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('')
+    if(hash!==digest){if(hit)await store.delete(url);throw Error('Контрольная сумма отличается. Повтори загрузку.')}
+    if(!hit){
+     try{await store.put(url,new Response(data,{headers:{'Content-Type':'application/octet-stream'}}))}
+     catch{if(m.saveOnly)throw Error('Не удалось сохранить модель. Проверь место и разрешения сайта.')}
+    }
+    return data
    }
-   if(data.length!==size)throw Error('Неполный файл · '+data.length+' из '+size+' байт')
+   if(data.length!==size)throw Error('Неверный размер файла')
    if(self.crypto?.subtle){
     const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('')
     if(hash!==digest)throw Error('Контрольная сумма отличается')
@@ -3644,6 +3856,10 @@ self.onmessage=async({data:m})=>{
    return data
   }
   if(typeof WebAssembly!=='object')throw Error('WebAssembly недоступен')
+  if(m.saveOnly){
+   for(const file of ['runtime.bin',...(m.id==='v3'?['v3.bin','v3-weights.bin']:[m.id==='v4'?'v2-fp.bin':'v2-q.bin'])])await bin(file)
+   self.postMessage({saved:true});return
+  }
   const wasm=await bin('runtime.bin')
   const model=await bin(m.id==='v3'?'v3.bin':m.id==='v4'?'v2-fp.bin':'v2-q.bin')
   const options={executionProviders:['wasm']}

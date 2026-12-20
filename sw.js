@@ -1,4 +1,24 @@
-const CACHE='tiltlab-59d791b056a6', FILES=['./','./index.html','./app.webmanifest','./mark.svg','./mark192.png','./mark512.png','./ai/runtime.bin','./ai/v2-q.bin'];
+const CACHE='tiltlab-23615035022e', FILES=['./','./index.html','./app.webmanifest','./mark.svg','./mark192.png','./mark512.png'];
+const MODEL_CACHE='tiltlab-models-95a238f349b749f7'
+async function migrateModels(){
+ const next=await caches.open(MODEL_CACHE)
+ const candidates=(await caches.keys()).filter(k=>/^tiltlab-[a-f0-9]{12}$/.test(k)&&k!==CACHE).reverse()
+ const files={"runtime.bin": 11210254, "v2-fp.bin": 99060839, "v2-q.bin": 27258801, "v3-weights.bin": 104702464, "v3.bin": 640691}
+ for(const k of candidates){
+  const old=await caches.open(k)
+  // A different repository on the same github.io origin may have its own installation.
+  if(!await old.match(new URL('index.html',root).href))continue
+  for(const [name,size] of Object.entries(files)){
+   const url=new URL('ai/'+name,root).href
+   if(await next.match(url))continue
+   const r=await old.match(url)
+   if(!r?.ok)continue
+   const bytes=await r.blob()
+   if(bytes.size===size)await next.put(url,new Response(bytes))
+  }
+  await caches.delete(k)
+ }
+}
 const root=self.registration.scope, INBOX='tiltlab-incoming-v1';
 self.oninstall=e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));
 async function prune(){
@@ -7,7 +27,11 @@ async function prune(){
   const f=await c.match(k);if(!f||Date.now()-Number(f.headers.get('X-Time'))>180000)await c.delete(k)
  }
 }
-self.onactivate=e=>e.waitUntil(Promise.all([prune(),self.clients.claim(),caches.keys().then(keys=>Promise.all(keys.filter(k=>/^tiltlab-[a-f0-9]{12}$/.test(k)&&k!==CACHE).map(k=>caches.delete(k))))]));
+self.onactivate=e=>e.waitUntil((async()=>{
+ await migrateModels().catch(()=>{})
+ await prune().catch(()=>{})
+ await self.clients.claim()
+})())
 async function accept(request){
  try{
   const form=await request.formData(),f=form.get('photo');
@@ -25,16 +49,6 @@ self.onfetch=e=>{
  }
  if(e.request.method!=='GET')return;
  if(url.pathname===new URL(root).pathname&&url.origin===new URL(root).origin)url.search='';
- const archive=['./ai/v2-fp.bin','./ai/v3.bin','./ai/v3-weights.bin'].find(k=>new URL(k,root).href===url.href)
- if(archive){
-  e.respondWith((async()=>{
-    const c=await caches.open(CACHE),r=await c.match(archive)
-    if(r)return r
-    const t=await fetch(e.request)
-    if(t.ok){try{await c.put(archive,t.clone())}catch{}}
-    return t
-  })());return
- }
  const file=FILES.find(p=>new URL(p,root).href===url.href);
  if(file)e.respondWith(caches.open(CACHE).then(c=>c.match(file)).then(r=>r||fetch(e.request)))
 };
