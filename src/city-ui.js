@@ -1,7 +1,7 @@
 let cityPlan=null,cityJob=null,geometryVisible=false
 const cityNames={road:'Улица',wall:'Фасад',subject:'Сюжет'}
 function cityKey(){
- return JSON.stringify([S.A,S.scale,S.active,S.mini,S.dual,S.aperture,S.focal,S.front,S.rear,S.anchors,S.sat,S.paint,S.warm,S.contrast,S.lights,S.reveal,S.occlusion,S.iris])
+ return JSON.stringify([S.A,S.scale,S.active,S.mini,S.dual,S.aperture,S.focal,S.front,S.rear,S.anchors,S.sat,S.paint,S.warm,S.contrast,S.lights,S.reveal,S.occlusion,S.iris,S.catEye,S.blades,S.rotation,S.haze,S.glow,S.shadow,S.detail,S.inputBlur])
 }
 function cityControls(){
  const valid=cityPlan&&cityPlan.map===map&&cityPlan.key===cityKey()

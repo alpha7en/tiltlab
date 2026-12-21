@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), $$=sel=>[...document.querySelectorAll(sel)];
 const gallery=@@GALLERY@@;
 const flatPlane=pos=>({sx:0,sy:0,shift:0,pos:[...pos]});
-const defaults=(pos=[.5,.5])=>({zones:[],anchors:null,paint:0,lights:0,mini:true,focal:40,scale:48,front:12,rear:180,A:flatPlane(pos),B:flatPlane([.3,.8]),dual:false,active:'A',guard:true,depth:true,aperture:2.8,fade:24,near:92,far:78,curve:110,blur:19,occlusion:96,iris:'disk',sat:5,contrast:2,warm:0,oppo:80,stereo:65,sgm:0,filled:0,reveal:0,strict:false,agreement:false,ai:55,ai3:55,aif:55,external:55,stack:60,manual:75,reverse:false,pinZ:80,pins:[]});
+const defaults=(pos=[.5,.5])=>({zones:[],anchors:null,paint:0,lights:0,mini:true,focal:40,scale:48,front:12,rear:180,A:flatPlane(pos),B:flatPlane([.3,.8]),dual:false,active:'A',guard:true,depth:true,aperture:2.8,fade:24,near:92,far:78,curve:110,blur:19,occlusion:96,iris:'disk',blades:7,rotation:0,catEye:0,inputBlur:0,haze:0,detail:0,shadow:0,glow:0,sat:5,contrast:2,warm:0,oppo:80,stereo:65,sgm:0,filled:0,reveal:0,strict:false,agreement:false,ai:55,ai3:55,aif:55,external:55,stack:60,manual:75,reverse:false,pinZ:80,pins:[]});
 const sessions=new Map();
 let sources={},initial=[.5,.5],sampleId=0,picking=[],pinning=false,neural=null;
 const active=()=>S[S.active];
@@ -62,6 +62,8 @@ const controls=[
  ['focus','aperture','Диафрагма',.7,16,'',.1],
  ['lens','blur','Радиус боке',0,42,' px'],['lens','near','Ближний план',0,100,'%'],['lens','far','Дальний план',0,100,'%'],['lens','fade','Длина перехода',1,100,'%'],['lens','curve','Степень кривой',25,300,'%'],['lens','occlusion','Перекрытие планов',0,100,'%'],
  ['lens','reveal','Фон за контуром',0,100,'%'],['lens','lights','Световые блики',0,4,' EV',.25],['color','paint','Окраска макета',0,100,'%'],['color','sat','Насыщенность',-100,100,''],['color','contrast','Контраст',-50,60,''],['color','warm','Температура',-80,80,''],
+ ['pupil','blades','Число лепестков',5,11,''],['pupil','rotation','Поворот диафрагмы',0,90,'°'],['pupil','catEye','Кошачий глаз',0,100,'%'],['pupil','inputBlur','Радиус исходника',0,6,' px',.1],
+ ['air','haze','Дымка по глубине',-30,100,'%'],['air','detail','Контраст деталей',-100,100,'%'],['air','shadow','Яркость теней',-100,100,'%'],['air','glow','Рассеяние света',0,100,'%'],
  ['pin','pinZ','Близость опоры',0,100,'%'],
  ...Object.entries(mixNames).map(([id,title])=>['mix',id,title,0,100,''])
 ];
@@ -101,6 +103,9 @@ function sync(){
   if(group==='mix')$('wrap'+id).hidden=!sources[id];
  }
  $('iris').value=S.iris;
+ $('wrapblades').hidden=$('wraprotation').hidden=S.iris!=='blades'
+ $('haze').disabled=!map
+ $('airNote').textContent=map?'Дымка сильнее вдали. Отрицательные значения усиливают контраст дальнего плана. Рассеяние смягчает яркие огни.':'Для дымки нужна карта глубины. Остальные эффекты доступны сразу.'
  $('focusSliders').style.opacity=map?'1':'.45';
  for(let k of ['sx','sy','shift','aperture','planeB','flat','blur','near','far','curve','fade','occlusion','reveal','iris'])$(k).disabled=!map;
  $('needDepth').hidden=!!map;
@@ -187,6 +192,15 @@ function overlay(){
  if(!showMap)drawCity(g,w,h)
  if(tab==='focus'&&active().pins&&marks&&!three&&$('pivotPanel').open&&!showMap){
   const [a,b]=active().pins
+  if($('patchPanel').open){
+   g.save();g.strokeStyle='#fff';g.lineWidth=2
+   for(const pt of active().pins){
+    const {box:[x,y,u,v],jump}=focusPatch({...S,A:active(),dual:false},map,pt,+$('patchSize').value)
+    g.strokeStyle=jump>.09?'#ffb07a':'#91fae2'
+    g.strokeRect(x*w,y*h,(u-x)*w,(v-y)*h)
+   }
+   g.restore()
+  }
   g.save();g.strokeStyle='#fff9';g.setLineDash([9,9]);g.beginPath()
   g.moveTo(a[0]*w,a[1]*h);g.lineTo(b[0]*w,b[1]*h);g.stroke();g.restore()
  }
@@ -256,7 +270,7 @@ function refresh(quick=false){
  clearTimeout(refresh.fine);if(quick)refresh.fine=setTimeout(()=>{if(!dragging&&!tiltDrag)refresh()},300);
  if(quick&&tab==='focus'){clearTimeout(showTimer);showTimer=setTimeout(()=>{showTimer=null;overlay()},800)}
  if(showMap||marks)display();else overlay();
- if(quick&&!S.paint&&!S.reveal&&!S.mini&&!S.lights&&!marks&&!showMap&&map&&gpuPreview(low,map,S)) {drawn=rev;reportStatus('');return}
+ if(quick&&!S.catEye&&S.iris!=='blades'&&!S.inputBlur&&!S.haze&&!S.shadow&&!S.glow&&!S.detail&&!S.paint&&!S.reveal&&!S.mini&&!S.lights&&!marks&&!showMap&&map&&gpuPreview(low,map,S)) {drawn=rev;reportStatus('');return}
  pump()
 }
 async function pump(){
@@ -1151,7 +1165,7 @@ function loadLesson(id){
  const [scene,,points]=lessons[id]
  if(!map||demoScene!==scene)return
  const pins=points.map(pt=>pt.slice())
- const p=pins.length===1?flatPlane(pins[0]):{...solve(pins,map),pins}
+ const p=pins.length===1?flatPlane(pins[0]):{...solve(pins,map),pins,rule:'three'}
  remember()
  Object.assign(S,{A:p,dual:false,active:'A',mini:true,aperture:2.8,focal:40,front:12,rear:180,anchors:null,lesson:id})
  loadAnchors()
@@ -1172,7 +1186,7 @@ function readBlur(){
  const limit=S.mini?42:S.blur,v=Math.min(Math.abs(r),limit)
  const n=Math.max(...dimensions(6144))
  const d=p?(p.range.calibrated?'По опорам ':'Условно ')+metreText(1/inverseMetres(p.range,z))+' · ':''
- $('blurValue').textContent=d+(isSharp(r)?'в резкости':r>0?'перед фокусом':'за фокусом')+' · радиус '+v.toFixed(2)+' px / 1000'+(Math.abs(r)>limit?' (предел)':'')+' · '+(v*n/1000).toFixed(2)+' px при '+n+' px'
+ $('blurValue').textContent=d+(isSharp(r)?'в резкости':r>0?'перед фокусом':'за фокусом')+' · радиус '+v.toFixed(2)+' px / 1000'+(Math.abs(r)>limit?' (предел)':'')+' · '+(v*n/1000).toFixed(2)+' px при '+n+' px'+(S.inputBlur?' · добавить '+(addedRadius(v,S.inputBlur)*n/1000).toFixed(2)+' px':'')
  const c=$('trace'),g=c.getContext('2d'),vertical=$('traceAxis').value==='y'
  const test=radiusAt(S,map),samples=Array.from({length:300},(_,i)=>vertical?test(x,(i+.5)/300):test((i+.5)/300,y))
  const top=Math.max(2,Math.ceil(Math.max(...samples.map(Math.abs),v)))
@@ -1214,6 +1228,11 @@ async function sceneDemo(id,lesson=null){
     workspace='auto';paintMode();focusView(false);scanCity()
    }else if(lesson==='street'&&query.get('zones')==='1')demoZones()
    else if(query.get('example')===lesson&&query.has('case'))pivotDemo(query.get('case'),Number(query.get('variant')??1))
+  }
+  if(lesson&&startQuery.get('example')===lesson&&startQuery.has('experiment')){
+   gotoWorkspace('lab','color')
+   openExperiments(startQuery.get('experiment'))
+   if(trial?.spec.grid&&startQuery.get('grid')==='1')$('expGrid').click()
   }
   if(!lesson&&workspace==='lab'){rooms.depth='cards';workflowUI()}
   $('aiStatus').textContent='Встроенная карта · '+mixNames[key]+' · 770 px. Для нового расчёта нажми «Построить карту».';

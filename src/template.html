@@ -85,7 +85,7 @@
   <button data-work="auto">Авто</button><button data-work="manual">Вручную</button><button data-work="lab">Лаборатория</button>
  </div>
  <div class="tabs">
-  <button data-tab="depth">Глубина</button><button data-tab="focus">Фокус</button><button data-tab="lens">Оптика</button><button data-tab="color">Цвет</button>
+  <button data-tab="depth">Глубина</button><button data-tab="focus">Фокус</button><button data-tab="lens">Оптика</button><button data-tab="color">Эффекты</button><button id="expStart" hidden>Опыты</button>
  </div>
 </div>
 <div id="workInfo"><strong id="workTitle"></strong><span id="workSettings"></span></div>
@@ -143,6 +143,12 @@
   <p id="pivotSummary"></p>
   <div class="methods" id="pinReadout"><button id="pivotPin0"></button><button id="pivotPin1"></button><button id="pivotPin2"></button></div>
   <p id="pivotHint" role="status"></p>
+  <details id="patchPanel"><summary>Проверить резкость вокруг точек</summary>
+   <div class="sliderHead"><label for="patchSize">Сторона рамки</label><output id="patchRead">5%</output></div>
+   <input type="range" id="patchSize" min="1" max="15" value="5">
+   <div id="patchList"></div>
+   <p>Нажми строку для увеличения. Доля резких замеров рассчитана на сетке 17 × 17. R90 — радиус, в который укладываются 90% замеров, в px на 1000. «Скачок» означает перепад близости свыше 9% между соседями. В рамку может попасть фон.</p>
+  </details>
   <div class="methods"><button id="pivotZero">Параллельно</button><button id="pivotX">Боковой</button><button id="pivotY">Вертикальный</button></div>
   <div class="sliderHead"><span id="pivotTurnLabel"></span><output id="pivotRead"></output></div>
   <input type="range" id="pivotTurn" min="-300" max="300" step="0.1" value="0" aria-label="Поворот вокруг прямой через точки 1 и 2">
@@ -213,15 +219,23 @@
 </details></div>
 <button id="autoLens" class="soft full">Подобрать оптику по глубине</button><div id="presets"></div>
 <div id="lensSliders"></div><p class="hint">«Фон за контуром» оценивает скрытый цвет по соседним участкам за размытым передним планом. Если появились цветные полосы, снизь значение до нуля.</p>
-<p class="hint">«Световые блики» усиливают яркие источники до размытия. Ноль сохраняет энергию исходного сигнала. Это художественная компенсация пересвета JPEG.</p><label>Форма боке<select id="iris"><option value="disk">Круг</option><option value="hex">Шестиугольник</option><option value="square">Квадрат</option></select></label>
-<button class="gold full" data-next="color">К цвету →</button><p id="radiusNote"></p>
+<p class="hint">«Световые блики» усиливают яркие источники до размытия. Ноль сохраняет энергию исходного сигнала. Это художественная компенсация пересвета JPEG.</p><label>Форма боке<select id="iris"><option value="disk">Круг</option><option value="hex">Шестиугольник</option><option value="square">Квадрат</option><option value="blades">Лепестки</option></select></label>
+<div id="pupilControls"><div id="pupilSliders"></div>
+<button class="soft full" id="pupilTest">Проверить боке на огнях</button>
+<p class="hint">«Кошачий глаз» сужает блики к краям кадра. Радиус исходника учитывает уже имеющееся размытие в px на 1000 пикселей. Если радиус неизвестен, оставь ноль. Маска резкости показывает расчётную оптику.</p></div>
+<button class="gold full" data-next="color">К эффектам →</button><p id="radiusNote"></p>
 <p class="hint" id="legacyInfo">«Резкость» показывает зону фокуса бирюзовым, ближнее размытие оранжевым, дальнее синим. Свободный режим задаёт художественную кривую. Для расчёта через фокусное расстояние и диафрагму выбери «Физическая оптика». Радиус указан на 1000 пикселей длинной стороны.</p>
 </section>
 <section id="color" class="panel" hidden>
-<h2>Цвет и свет</h2>
+<div id="effectNav"><button id="effectTone" aria-pressed="true">Цвет</button><button id="effectAir" aria-pressed="false">Свет и среда</button></div>
+<div id="effectColor">
 <div class="pair"><button id="paintOff">Без окраски</button><button id="paintOn">С окраской</button></div>
 <p class="hint">«Окраска макета» усиливает приглушённые цвета и чуть затемняет полутона. Оптика остаётся прежней.</p>
-<div id="colorSliders"></div><button class="gold full" id="last">Экспортировать</button>
+<div id="colorSliders"></div></div>
+<div id="effectLight" hidden><div id="airSliders"></div><p class="hint" id="airNote"></p>
+<button class="soft full" id="airReset">Сбросить свет и среду</button></div>
+<button class="soft full" id="openExperiment">Сравнить эффекты A/B</button>
+<button class="gold full" id="last">Экспортировать</button>
 <p>Двойное касание значения возвращает исходную настройку.</p>
 </section>
 <section id="depth" class="panel" hidden>
@@ -301,6 +315,7 @@
 <div class="foot"><svg><use href="#i-lock"/></svg>Фото остаются на устройстве</div>
 </aside>
 </main>
+<!--EXPERIMENTS-->
 <!--COURSE-->
 <div id="releaseNotice" role="status" hidden>
  <strong id="releaseTitle"></strong>
@@ -318,6 +333,7 @@
 <p><b>Авто.</b> Нажми «Подобрать миниатюру». Если карта уже есть, коснись детали на фото для привязки к ней. Сравни варианты. Подбор меняет плоскость и масштаб, его можно отменить.</p>
 <p><b>Вручную.</b> Пройди от глубины к фокусу, оптике и цвету. В «Фокусе» выбери способ работы. «Группа» позволяет указать несколько целей и фон. «Наклон» открывает точные регулировки. Ползунки X и Y меняют близость в процентных пунктах на ширину и высоту кадра.</p>
 <p><b>Лаборатория.</b> Здесь доступны источники глубины, сравнение и смешивание карт, вторая плоскость, облако точек, калибровка и замеры. Просмотр другой карты сам по себе не меняет выбранную глубину. Для замены нажми «Применить карту».</p>
+<p><b>Опыты.</b> Выбери в лаборатории «Опыты». Сравни два варианта с одним изменением. Для слепого сравнения выбери случайную пару, оцени миниатюрность и естественность, затем раскрой настройки. Оценки хранятся в памяти этой вкладки до перезагрузки.</p>
 <p>Переключение режима сохраняет применённые правки. Кнопки под кадром меняют просмотр. «До» показывает исходник, «Фото» возвращает результат. Подсказка под ними объясняет действие на снимке.</p>
 <p>Для совместимого портрета задней камеры OPPO редактор извлечёт JPEG до боке и сопоставит два служебных изображения. Неизвестные форматы HEIC зависят от поддержки браузера. Для обычного фото добавь карту, серию, ручные опоры или запусти нейросеть.</p>
 <p>Глубина относительная. Плоскости заданы в координатах изображения и относительной близости. Рендер приближённый, скрытые фрагменты сцены не восстанавливаются. Фон за контуром оценивается по видимым соседям. Вторая плоскость имитирует совмещение фокусировок.</p>

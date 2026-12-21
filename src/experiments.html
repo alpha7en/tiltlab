@@ -1,0 +1,52 @@
+<dialog id="experiments" aria-labelledby="expTitle">
+ <div class="expHeader">
+  <h2 id="expTitle">Лаборатория миниатюры</h2>
+  <button class="icon close" aria-label="Закрыть опыты"><svg><use href="#i-close"/></svg></button>
+ </div>
+ <div class="expView">
+  <div id="expStage">
+   <div id="expFrame">
+    <canvas id="expImage" role="img" aria-label="Два варианта обработки"></canvas>
+    <div id="expLine" aria-hidden="true"><i>↔</i></div>
+    <span id="expA">A</span><span id="expB">B</span>
+   </div>
+   <div id="expBusy" role="status">Готовлю сравнение…</div>
+  </div>
+  <div class="expBar" role="group" aria-label="Режим сравнения">
+   <button data-side="a">A</button><button data-side="split">Разделитель</button><button data-side="b">B</button>
+   <button data-side="diff" title="Модуль разности RGB с усилением в четыре раза">Разница</button>
+   <button id="expZoom" aria-label="Масштаб сравнения">1×</button>
+  </div>
+ </div>
+ <section class="expPanel">
+  <div id="expConfig">
+   <label for="expMode">Что сравнить</label>
+   <select id="expMode"></select>
+   <div id="expAdjust">
+    <div class="sliderHead"><label for="expValue" id="expLabel"></label><output id="expRead"></output></div>
+    <input type="range" id="expValue">
+   </div>
+   <div id="expPair"><div><b>A</b><span id="expLeft"></span></div><div><b>B</b><span id="expRight"></span></div></div>
+   <button id="expGrid" class="soft full" hidden>Проверить на огнях</button>
+   <p id="expHint"></p>
+   <p id="expDelta" hidden></p><p id="expStats"></p><p id="expLocal" hidden></p>
+  </div>
+  <div id="expBallot" hidden>
+   <strong>Сравнение вслепую</strong>
+   <p>Параметры скрыты. Порядок вариантов случайный. Сравни один и тот же участок кадра.</p>
+   <div class="question">Где город больше похож на макет?</div>
+   <div class="vote" role="group" aria-label="Масштаб" data-vote="scale"><button>A</button><button>Одинаково</button><button>B</button></div>
+   <div class="question">Где обработка естественнее?</div>
+   <div class="vote" role="group" aria-label="Естественность" data-vote="real"><button>A</button><button>Одинаково</button><button>B</button></div>
+   <button class="gold full" id="expReveal" disabled>Раскрыть настройки</button>
+   <button class="full" id="expCancel">Вернуться без оценки</button>
+  </div>
+  <p id="expResult" hidden role="status"></p>
+  <div id="expActions">
+   <div class="pair"><button class="soft" data-apply="0">Применить A</button><button class="gold" data-apply="1">Применить B</button></div>
+   <button id="expBlind" class="full">Случайная пара вслепую</button>
+  </div>
+  <button id="expCSV" hidden class="full"></button>
+  <small id="expFoot">Изменения попадут в редактор после нажатия «Применить». Коснись фото для увеличения. Тяни разделитель для сравнения.</small>
+ </section>
+</dialog>

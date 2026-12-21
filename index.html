@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru" data-build="79ccb0a9ad13"><head>
+<html lang="ru" data-build="43e355244a7b"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#131416">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: 'self'; worker-src blob: 'self'; img-src data: blob: 'self'; style-src 'unsafe-inline'; manifest-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
-<title>Tiltlab Studio · 2.15</title>
+<title>Tiltlab Studio · 2.16</title>
 <link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./mark.svg">
 <style>*{box-sizing:border-box} [hidden]{display:none!important}
 :root{color-scheme:dark;--bg:#101113;--panel:#191a1e;--line:#303136;--muted:#a5a6ad;--gold:#ffbf50;--text:#f5f4f1;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -426,6 +426,65 @@ body.big .studio:has(#precision:not([hidden])) #zoomBar{opacity:0;pointer-events
  #timeline{padding:8px 14px}
  #timeline .sub{font-size:12px;margin:0 0 5px}
 }
+
+#workHead{container-type:inline-size}
+#workHead #expStart{color:#a0e7dc;font-weight:650}
+#workHead .tabs:has(#expStart:not([hidden])) button{font-size:clamp(11px,4.1cqw,13px);padding-inline:0}
+#effectNav,.expBar,.vote{display:flex;gap:4px;border-radius:12px;background:#101114;padding:4px}
+#effectNav button,.expBar button,.vote button{flex:1;min-width:0;padding:0 4px;font-size:13px;min-height:39px;line-height:1.15}
+#effectNav button[aria-pressed=true],.expBar button[aria-pressed=true],.vote button[aria-pressed=true]{color:#a0f1de;background:#1d3833}
+#effectNav,#openExperiment,#pupilTest{margin:10px 0 14px}
+#openExperiment,#pupilTest{color:#a0e7dc;border:1px solid #39504e}
+#pupilControls .control,#effectLight .control{display:block}
+#experiments{width:min(1240px,97vw);max-width:100vw;height:min(890px,95dvh);max-height:100dvh;padding:0;overflow:hidden;background:#16171a;color:var(--text)}
+#experiments[open]{display:grid;grid-template-columns:minmax(0,1fr) clamp(309px,32vw,380px);grid-template-rows:auto minmax(0,1fr)}
+.expHeader{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;border-bottom:1px solid #33353b;padding:6px 12px 6px 20px}
+.expHeader h2{font-size:18px;letter-spacing:-.4px;margin:0}
+.expView{background:#0a0b0d;display:flex;flex-direction:column;min-height:0;min-width:0;padding:12px;gap:10px}
+#expStage{display:grid;position:relative;min-height:0;flex:1;place-items:center;overflow:hidden}
+#expFrame{position:relative;touch-action:none;overflow:hidden;cursor:zoom-in;border-radius:5px}
+#expA,#expB,#expBusy{position:absolute;pointer-events:none;padding:5px 11px;background:#101115ce;color:white;font-size:13px;border-radius:8px;top:9px;font-weight:650}
+#expA{left:9px;color:#a4efdd}#expB{right:9px;color:#ffd074}
+#expBusy{top:auto;bottom:8px;max-width:95%;text-align:center}
+#expLine{position:absolute;height:100%;top:0;left:50%;width:2px;margin-left:-1px;background:#fffe;box-shadow:0 0 4px #0006;pointer-events:none}
+#expLine i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:32px;height:32px;display:grid;place-items:center;font-size:19px;font-style:normal;color:#17181a;border-radius:50%;background:#fff}
+.expBar{width:min(100%,420px);align-self:center;background:#1a1c20}
+.expBar [data-side=split],.vote button:nth-child(2){flex:2.3}
+.expBar [data-side=diff]{flex:1.75}
+.expBar #expZoom{border-left:1px solid #3a3d44;border-radius:4px;color:#eee}
+.expPanel{background:#1b1d21;min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px;min-width:0}
+#experiments label{margin:0;line-height:1.4}
+#expMode{font-size:15px;color:white;background:#292c31;min-height:43px;margin:7px 0 14px;padding:8px 10px;border-color:#424549}
+#expPair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 12px}
+#expPair>div{display:flex;align-items:center;gap:8px;background:#26292f;padding:10px;border-radius:9px;color:#dcdde1;font-size:13px;line-height:1.25}
+#expPair b{color:#98ebd8}#expPair>div+div b{color:#ffce77}
+#experiments p{color:#c1c6ce;font-size:14px;line-height:1.45;margin:12px 0}
+#experiments #expStats,#experiments #expResult{color:#a7e9de;font-size:13px}
+#expActions{margin:14px 0 2px}#expActions button{font-size:14px;padding-inline:6px}
+#expActions #expBlind,#expCSV{color:#a7e9de}
+#expBallot .question{margin:15px 0 7px;font-size:14px}#expReveal{margin-top:15px}
+#expFoot{font-size:12px;color:#9da6b1;display:block}
+@media(max-width:820px),(max-height:520px){
+ #experiments{width:100vw;height:100dvh;border:none;border-radius:0}
+ .expView{padding:4px;gap:3px}
+ .expPanel{padding:12px 14px max(env(safe-area-inset-bottom),20px)}
+ .expHeader{padding:1px 7px 1px 14px}.expHeader h2{font-size:16px}
+ #expMode{min-height:40px;margin:4px 0 9px}
+ #expPair{margin:4px 0 8px}
+ #experiments p{font-size:13px;margin:8px 0}
+ #expActions{margin-top:10px}
+}
+@media(max-width:620px),(orientation:portrait) and (max-width:940px){
+ #experiments[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(155px,42dvh) minmax(0,1fr)}
+}
+@container (max-width:310px){#workHead .tabs:has(#expStart:not([hidden])){gap:2px}#workHead .tabs:has(#expStart:not([hidden])) button{font-size:11px}}
+@media(max-width:360px){#workHead .tabs:has(#expStart:not([hidden])){gap:2px}#workHead .tabs:has(#expStart:not([hidden])) button{font-size:11px}}
+#patchList{display:grid;gap:5px}
+#patchList button{font-variant-numeric:tabular-nums;min-height:40px;font-size:13px}
+#patchPanel summary{min-height:34px;padding:7px 0}
+#experiments #expDelta{color:#ffcf7a}
+#experiments #expLocal{color:#a7e9de}
+#experiments .close:focus-visible{outline-offset:-3px}
 </style>
 </head>
 <body>
@@ -444,7 +503,7 @@ body.big .studio:has(#precision:not([hidden])) #zoomBar{opacity:0;pointer-events
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
 </svg>
 <header>
-<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.15</small></div>
+<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.16</small></div>
 <button id="about" aria-label="Справка" class="icon"><svg><use href="#i-info"/></svg></button>
 <div class="spacer"></div>
 <input id="photo" type="file" accept="image/*,.heic,.heif" hidden>
@@ -506,7 +565,7 @@ body.big .studio:has(#precision:not([hidden])) #zoomBar{opacity:0;pointer-events
   <button data-work="auto">Авто</button><button data-work="manual">Вручную</button><button data-work="lab">Лаборатория</button>
  </div>
  <div class="tabs">
-  <button data-tab="depth">Глубина</button><button data-tab="focus">Фокус</button><button data-tab="lens">Оптика</button><button data-tab="color">Цвет</button>
+  <button data-tab="depth">Глубина</button><button data-tab="focus">Фокус</button><button data-tab="lens">Оптика</button><button data-tab="color">Эффекты</button><button id="expStart" hidden>Опыты</button>
  </div>
 </div>
 <div id="workInfo"><strong id="workTitle"></strong><span id="workSettings"></span></div>
@@ -564,6 +623,12 @@ body.big .studio:has(#precision:not([hidden])) #zoomBar{opacity:0;pointer-events
   <p id="pivotSummary"></p>
   <div class="methods" id="pinReadout"><button id="pivotPin0"></button><button id="pivotPin1"></button><button id="pivotPin2"></button></div>
   <p id="pivotHint" role="status"></p>
+  <details id="patchPanel"><summary>Проверить резкость вокруг точек</summary>
+   <div class="sliderHead"><label for="patchSize">Сторона рамки</label><output id="patchRead">5%</output></div>
+   <input type="range" id="patchSize" min="1" max="15" value="5">
+   <div id="patchList"></div>
+   <p>Нажми строку для увеличения. Доля резких замеров рассчитана на сетке 17 × 17. R90 — радиус, в который укладываются 90% замеров, в px на 1000. «Скачок» означает перепад близости свыше 9% между соседями. В рамку может попасть фон.</p>
+  </details>
   <div class="methods"><button id="pivotZero">Параллельно</button><button id="pivotX">Боковой</button><button id="pivotY">Вертикальный</button></div>
   <div class="sliderHead"><span id="pivotTurnLabel"></span><output id="pivotRead"></output></div>
   <input type="range" id="pivotTurn" min="-300" max="300" step="0.1" value="0" aria-label="Поворот вокруг прямой через точки 1 и 2">
@@ -634,15 +699,23 @@ body.big .studio:has(#precision:not([hidden])) #zoomBar{opacity:0;pointer-events
 </details></div>
 <button id="autoLens" class="soft full">Подобрать оптику по глубине</button><div id="presets"></div>
 <div id="lensSliders"></div><p class="hint">«Фон за контуром» оценивает скрытый цвет по соседним участкам за размытым передним планом. Если появились цветные полосы, снизь значение до нуля.</p>
-<p class="hint">«Световые блики» усиливают яркие источники до размытия. Ноль сохраняет энергию исходного сигнала. Это художественная компенсация пересвета JPEG.</p><label>Форма боке<select id="iris"><option value="disk">Круг</option><option value="hex">Шестиугольник</option><option value="square">Квадрат</option></select></label>
-<button class="gold full" data-next="color">К цвету →</button><p id="radiusNote"></p>
+<p class="hint">«Световые блики» усиливают яркие источники до размытия. Ноль сохраняет энергию исходного сигнала. Это художественная компенсация пересвета JPEG.</p><label>Форма боке<select id="iris"><option value="disk">Круг</option><option value="hex">Шестиугольник</option><option value="square">Квадрат</option><option value="blades">Лепестки</option></select></label>
+<div id="pupilControls"><div id="pupilSliders"></div>
+<button class="soft full" id="pupilTest">Проверить боке на огнях</button>
+<p class="hint">«Кошачий глаз» сужает блики к краям кадра. Радиус исходника учитывает уже имеющееся размытие в px на 1000 пикселей. Если радиус неизвестен, оставь ноль. Маска резкости показывает расчётную оптику.</p></div>
+<button class="gold full" data-next="color">К эффектам →</button><p id="radiusNote"></p>
 <p class="hint" id="legacyInfo">«Резкость» показывает зону фокуса бирюзовым, ближнее размытие оранжевым, дальнее синим. Свободный режим задаёт художественную кривую. Для расчёта через фокусное расстояние и диафрагму выбери «Физическая оптика». Радиус указан на 1000 пикселей длинной стороны.</p>
 </section>
 <section id="color" class="panel" hidden>
-<h2>Цвет и свет</h2>
+<div id="effectNav"><button id="effectTone" aria-pressed="true">Цвет</button><button id="effectAir" aria-pressed="false">Свет и среда</button></div>
+<div id="effectColor">
 <div class="pair"><button id="paintOff">Без окраски</button><button id="paintOn">С окраской</button></div>
 <p class="hint">«Окраска макета» усиливает приглушённые цвета и чуть затемняет полутона. Оптика остаётся прежней.</p>
-<div id="colorSliders"></div><button class="gold full" id="last">Экспортировать</button>
+<div id="colorSliders"></div></div>
+<div id="effectLight" hidden><div id="airSliders"></div><p class="hint" id="airNote"></p>
+<button class="soft full" id="airReset">Сбросить свет и среду</button></div>
+<button class="soft full" id="openExperiment">Сравнить эффекты A/B</button>
+<button class="gold full" id="last">Экспортировать</button>
 <p>Двойное касание значения возвращает исходную настройку.</p>
 </section>
 <section id="depth" class="panel" hidden>
@@ -722,6 +795,59 @@ body.big .studio:has(#precision:not([hidden])) #zoomBar{opacity:0;pointer-events
 <div class="foot"><svg><use href="#i-lock"/></svg>Фото остаются на устройстве</div>
 </aside>
 </main>
+<dialog id="experiments" aria-labelledby="expTitle">
+ <div class="expHeader">
+  <h2 id="expTitle">Лаборатория миниатюры</h2>
+  <button class="icon close" aria-label="Закрыть опыты"><svg><use href="#i-close"/></svg></button>
+ </div>
+ <div class="expView">
+  <div id="expStage">
+   <div id="expFrame">
+    <canvas id="expImage" role="img" aria-label="Два варианта обработки"></canvas>
+    <div id="expLine" aria-hidden="true"><i>↔</i></div>
+    <span id="expA">A</span><span id="expB">B</span>
+   </div>
+   <div id="expBusy" role="status">Готовлю сравнение…</div>
+  </div>
+  <div class="expBar" role="group" aria-label="Режим сравнения">
+   <button data-side="a">A</button><button data-side="split">Разделитель</button><button data-side="b">B</button>
+   <button data-side="diff" title="Модуль разности RGB с усилением в четыре раза">Разница</button>
+   <button id="expZoom" aria-label="Масштаб сравнения">1×</button>
+  </div>
+ </div>
+ <section class="expPanel">
+  <div id="expConfig">
+   <label for="expMode">Что сравнить</label>
+   <select id="expMode"></select>
+   <div id="expAdjust">
+    <div class="sliderHead"><label for="expValue" id="expLabel"></label><output id="expRead"></output></div>
+    <input type="range" id="expValue">
+   </div>
+   <div id="expPair"><div><b>A</b><span id="expLeft"></span></div><div><b>B</b><span id="expRight"></span></div></div>
+   <button id="expGrid" class="soft full" hidden>Проверить на огнях</button>
+   <p id="expHint"></p>
+   <p id="expDelta" hidden></p><p id="expStats"></p><p id="expLocal" hidden></p>
+  </div>
+  <div id="expBallot" hidden>
+   <strong>Сравнение вслепую</strong>
+   <p>Параметры скрыты. Порядок вариантов случайный. Сравни один и тот же участок кадра.</p>
+   <div class="question">Где город больше похож на макет?</div>
+   <div class="vote" role="group" aria-label="Масштаб" data-vote="scale"><button>A</button><button>Одинаково</button><button>B</button></div>
+   <div class="question">Где обработка естественнее?</div>
+   <div class="vote" role="group" aria-label="Естественность" data-vote="real"><button>A</button><button>Одинаково</button><button>B</button></div>
+   <button class="gold full" id="expReveal" disabled>Раскрыть настройки</button>
+   <button class="full" id="expCancel">Вернуться без оценки</button>
+  </div>
+  <p id="expResult" hidden role="status"></p>
+  <div id="expActions">
+   <div class="pair"><button class="soft" data-apply="0">Применить A</button><button class="gold" data-apply="1">Применить B</button></div>
+   <button id="expBlind" class="full">Случайная пара вслепую</button>
+  </div>
+  <button id="expCSV" hidden class="full"></button>
+  <small id="expFoot">Изменения попадут в редактор после нажатия «Применить». Коснись фото для увеличения. Тяни разделитель для сравнения.</small>
+ </section>
+</dialog>
+
 <section id="course" hidden>
  <div class="studyNav"><a href="./">‹ Tiltlab</a><select id="lessonMenu" aria-label="Глава практикума"></select><output id="lessonCount"></output></div>
  <nav class="angleChapters" aria-label="Непараллельные плоскости"><b>Зачем наклонять</b><a href="?guide=16">Что видит глаз</a><a href="?guide=12">Улица</a><a href="?guide=13">Фасад</a><a href="?guide=14">Две опоры</a><a href="?guide=15">Отделить фон</a></nav>
@@ -796,6 +922,7 @@ body.big .studio:has(#precision:not([hidden])) #zoomBar{opacity:0;pointer-events
 <p><b>Авто.</b> Нажми «Подобрать миниатюру». Если карта уже есть, коснись детали на фото для привязки к ней. Сравни варианты. Подбор меняет плоскость и масштаб, его можно отменить.</p>
 <p><b>Вручную.</b> Пройди от глубины к фокусу, оптике и цвету. В «Фокусе» выбери способ работы. «Группа» позволяет указать несколько целей и фон. «Наклон» открывает точные регулировки. Ползунки X и Y меняют близость в процентных пунктах на ширину и высоту кадра.</p>
 <p><b>Лаборатория.</b> Здесь доступны источники глубины, сравнение и смешивание карт, вторая плоскость, облако точек, калибровка и замеры. Просмотр другой карты сам по себе не меняет выбранную глубину. Для замены нажми «Применить карту».</p>
+<p><b>Опыты.</b> Выбери в лаборатории «Опыты». Сравни два варианта с одним изменением. Для слепого сравнения выбери случайную пару, оцени миниатюрность и естественность, затем раскрой настройки. Оценки хранятся в памяти этой вкладки до перезагрузки.</p>
 <p>Переключение режима сохраняет применённые правки. Кнопки под кадром меняют просмотр. «До» показывает исходник, «Фото» возвращает результат. Подсказка под ними объясняет действие на снимке.</p>
 <p>Для совместимого портрета задней камеры OPPO редактор извлечёт JPEG до боке и сопоставит два служебных изображения. Неизвестные форматы HEIC зависят от поддержки браузера. Для обычного фото добавь карту, серию, ручные опоры или запусти нейросеть.</p>
 <p>Глубина относительная. Плоскости заданы в координатах изображения и относительной близости. Рендер приближённый, скрытые фрагменты сцены не восстанавливаются. Фон за контуром оценивается по видимым соседям. Вторая плоскость имитирует совмещение фокусировок.</p>
@@ -803,7 +930,7 @@ body.big .studio:has(#precision:not([hidden])) #zoomBar{opacity:0;pointer-events
 <button id="demo" class="soft full">Открыть фотографию</button>
 <p>Разведи два пальца на снимке или нажми «1×». Двумя пальцами можно сдвигать кадр. Для перемещения одним пальцем включи «Двигать». «Вписать» возвращает общий вид. Масштаб просмотра не влияет на экспорт.</p>
 <p>В режиме «Резкость» тяни пронумерованные опоры. Нажми на часы под фото, чтобы посмотреть историю или сбросить настройки.</p>
-<p class="sub">Tiltlab Studio 2.15 · Zstd — fzstd, MIT</p></dialog>
+<p class="sub">Tiltlab Studio 2.16 · Zstd — fzstd, MIT</p></dialog>
 <dialog id="export"><div class="title"><h2>Экспорт</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
 <label>Размер<select id="resolution"></select></label><label>Формат<select id="format"><option value="jpeg">JPEG · 95%</option><option value="png">PNG</option></select></label>
 <p id="exportNote">Копия в sRGB без меток фокуса и координат съёмки.</p>
@@ -1784,6 +1911,105 @@ const linear=new Float32Array(256),gamma=new Uint8ClampedArray(8193);
 for(let i=0;i<256;i++){const x=i/255;linear[i]=x<.04045?x/12.92:((x+.055)/1.055)**2.4}
 for(let i=0;i<=8192;i++){const x=i/8192;gamma[i]=255*(x<.0031308?12.92*x:1.055*x**(1/2.4)-.055)}
 function encode(value){return gamma[Math.min(8192,Math.max(0,Math.round(value*8192)))]}
+// A convex aperture has one continuous illuminated interval per scanline.
+// Off-axis pupil: intersect two disks separated along the field radius.
+// Normalise each clipped shape, keeping vignetting independent of shape.
+function pupilRows(r,shape,blades,rotation,shift,angle){
+ const edges=new Int16Array(2*(2*r+1)),sides=[]
+ const a=shift*r*Math.cos(angle),b=shift*r*Math.sin(angle)
+ if(shape==='blades'){
+  const h=r*Math.cos(Math.PI/blades)
+  for(let k=0;k<blades;k++){
+   const t=rotation+2*Math.PI*k/blades
+   sides.push([Math.cos(t),Math.sin(t),h])
+  }
+ }
+ let area=0
+ for(let y=-r;y<=r;y++){
+  let lo=-r,hi=r
+  if(shape==='hex'){
+   hi=Math.min((r+.3)*.866,(r+.3-Math.abs(y))*1.732);lo=-hi
+  }
+  for(const [x1,y1,h] of sides){
+   const q=h-y*y1
+   if(Math.abs(x1)<1e-9){if(q<0){lo=1;hi=0}}
+   else if(x1>0)hi=Math.min(hi,q/x1)
+   else lo=Math.max(lo,q/x1)
+  }
+  if(shift||shape==='disk'){
+   for(const sign of [-1,1]){
+    const d=r*r-(y-sign*b)**2
+    if(d<0){lo=1;hi=0;break}
+    const q=Math.sqrt(d)
+    lo=Math.max(lo,sign*a-q);hi=Math.min(hi,sign*a+q)
+   }
+  }
+  const i=2*(y+r)
+  lo=Math.ceil(lo-1e-8);hi=Math.floor(hi+1e-8)
+  edges[i]=lo;edges[i+1]=hi
+  area+=Math.max(0,hi-lo+1)
+ }
+ return {edges,area}
+}
+function pupilAtlas(s,w,h){
+ const cache=new Map(),size=Math.hypot(w,h),strength=(s.catEye||0)/100
+ const blades=s.blades||7,rotation=(s.rotation||0)*Math.PI/180
+ let bytes=0
+ return (r,x,y)=>{
+  const dx=(2*x-1)*w,dy=(2*y-1)*h
+  const step=strength?Math.round(10*strength*Math.hypot(dx,dy)/size):0
+  if(!step&&s.iris!=='blades')return null
+  const turn=step?(Math.round(Math.atan2(dy,dx)*32/Math.PI)+32)%32:0
+  const id=(r*11+step)*32+turn
+  let entry=cache.get(id)
+  if(!entry){
+   if(bytes>8*1024*1024){cache.clear();bytes=0}
+   entry=pupilRows(r,s.iris,blades,rotation,step*.062,turn*Math.PI/32)
+   bytes+=entry.edges.byteLength+80;cache.set(id,entry)
+  }
+  return entry
+ }
+}
+// Three box passes on a bounded-size linear-light image. Splitting a
+// fraction of the light from bright pixels gives an optional soft halo.
+function softField(src,w,h,glow){
+ const scale=Math.min(1,(glow?320:640)/Math.max(w,h))
+ const W=Math.max(1,Math.round(scale*w)),H=Math.max(1,Math.round(scale*h))
+ const n=glow?3:1,r=Math.max(1,Math.round(Math.max(W,H)*(glow?.009:.003)))
+ const field=new Float32Array(W*H*n),tmp=new Float32Array(field.length)
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  const x0=Math.floor(i*w/W),x1=Math.floor((i+1)*w/W),y0=Math.floor(j*h/H),y1=Math.floor((j+1)*h/H)
+  const k=(j*W+i)*n,weight=1/((x1-x0)*(y1-y0))
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+   const p=4*(y*w+x),R=linear[src[p]],G=linear[src[p+1]],B=linear[src[p+2]]
+   const l=.2126*R+.7152*G+.0722*B
+   if(glow){
+    const a=haloShare(l)*weight
+    field[k]+=R*a;field[k+1]+=G*a;field[k+2]+=B*a
+   }else field[k]+=l*weight
+  }
+ }
+ function pass(from,to,count,length,step,row){
+  for(let y=0;y<count;y++)for(let c=0;c<n;c++){
+   let sum=0
+   const start=y*row+c
+   for(let x=-r;x<=r;x++)sum+=from[start+Math.max(0,Math.min(length-1,x))*step]
+   for(let x=0;x<length;x++){
+    to[start+x*step]=sum/(2*r+1)
+    sum+=from[start+Math.min(length-1,x+r+1)*step]-from[start+Math.max(0,x-r)*step]
+   }
+  }
+ }
+ for(let j=0;j<3;j++){pass(field,tmp,H,W,n,W*n);pass(tmp,field,W,H,W*n,n)}
+ return (x,y,c=0)=>{
+  const u=Math.max(0,Math.min(W-1,x*W-.5)),v=Math.max(0,Math.min(H-1,y*H-.5))
+  const i=Math.floor(u),j=Math.floor(v),p=(j*W+i)*n+c,a=u-i,b=v-j
+  const dx=i<W-1?n:0,dy=j<H-1?W*n:0
+  return (1-b)*((1-a)*field[p]+a*field[p+dx])+b*((1-a)*field[p+dy]+a*field[p+dy+dx])
+ }
+}
+function haloShare(l){return Math.max(0,Math.min(1,(l-.33)/.55))}
+function addedRadius(r,baseline){return Math.sqrt(Math.max(0,r*r-baseline*baseline))}
 function render(src,w,h,map,s,progress=()=>{}){
  const N=w*h,res=new Uint8ClampedArray(N*4),long=Math.max(w,h),use=!!(s.depth&&map);
  const pixels=use?radiusScale(w,h,s):0,maxR=Math.ceil(pixels),layers=use&&maxR?7:1;
@@ -1791,6 +2017,10 @@ function render(src,w,h,map,s,progress=()=>{}){
  const extra=2**(s.lights||0)-1;
  const ct=1+s.contrast/100,sat=1+s.sat/100,temp=s.warm*.42;
  const paint=(s.paint||0)/100;
+ const atlas=use&&(s.catEye||s.iris==='blades')?pupilAtlas(s,w,h):null
+ const baseBlur=(s.inputBlur||0)*long/1000
+ const haze=use?(s.haze||0)/100:0,shadow=(s.shadow||0)/100,detail=(s.detail||0)/100,glow=(s.glow||0)*.0045
+ const lightField=glow?softField(src,w,h,true):null,local=detail?softField(src,w,h,false):null
  const ring=2*maxR+1;
  // Identical output columns, bounded scanline memory. Each tile sees all
  // contributing sources, including a full blur radius beyond both sides.
@@ -1841,9 +2071,23 @@ function render(src,w,h,map,s,progress=()=>{}){
       z=(1-t)*(dmap[Y+X]*(1-u)+dmap[Y+X2]*u)+t*(dmap[Y2+X]*(1-u)+dmap[Y2+X2]*u);
       delta=coc(nx,ny,z);
     }
-    const exact=pixels*Math.abs(delta)
+    const raw=pixels*Math.abs(delta),exact=baseBlur?addedRadius(raw,baseBlur):raw
     // Optional scene-referred highlight estimate. The kernel mass stays one.
-    const a0=linear[src[index]],a1=linear[src[index+1]],a2=linear[src[index+2]]
+    let a0=linear[src[index]],a1=linear[src[index+1]],a2=linear[src[index+2]]
+    if(shadow||detail||glow){
+     const L=.2126*a0+.7152*a1+.0722*a2
+     const gain=(shadow?2**(shadow*1.6*(1-L)**4):1)*
+       (local?1+detail*Math.tanh((L-local(nx,ny))/(.035+L))*.85:1)
+     const keep=gain-glow*haloShare(L)
+     a0=Math.max(0,a0*keep);a1=Math.max(0,a1*keep);a2=Math.max(0,a2*keep)
+     if(lightField){a0+=glow*lightField(nx,ny);a1+=glow*lightField(nx,ny,1);a2+=glow*lightField(nx,ny,2)}
+    }
+    if(haze){
+     // Map-relative atmospheric veil. Negative intensity is a bounded
+     // contrast correction, not a recovery of measured scene radiance.
+     const t=Math.exp(-haze*.72*(1-z)**2)
+     a0=Math.max(0,a0*t+.65*(1-t));a1=Math.max(0,a1*t+.73*(1-t));a2=Math.max(0,a2*t+.84*(1-t))
+    }
     let light=1
     if(extra&&exact>.5){
      const v=Math.max(0,Math.min(1,(.2126*a0+.7152*a1+.0722*a2-.68)/.31))
@@ -1852,13 +2096,15 @@ function render(src,w,h,map,s,progress=()=>{}){
     const bin=Math.round(precision*exact),part=fraction[bin]
     for(let step=0;step<=(part>0?1:0);step++){
     const id=kernel[bin]+step,line=span[id],r=line.length>>1;
-    const alpha=weight[id]*(step?part:1-part),rr=a0*light*alpha,gg=a1*light*alpha,bb=a2*light*alpha;
+    const pupil=atlas&&r>=2?atlas(r,nx,ny):null
+    const alpha=(pupil?1/pupil.area:weight[id])*(step?part:1-part),rr=a0*light*alpha,gg=a1*light*alpha,bb=a2*light*alpha;
     const level=Math.min(layers-1,Math.floor(z*layers))*(w+1)*4;
     let p=(Math.max(0,row-r)%ring)*stride;
     const jmax=Math.min(h-row-1,r);
     for(let j=Math.max(-row,-r);j<=jmax;j++){
-      const extent=line[j+r];if(x+extent<0||x-extent>=w){p+=stride;if(p>=accum.length)p=0;continue}
-      const lo=p+level+Math.max(0,x-extent)*4,hi=p+level+Math.min(w,x+1+extent)*4;
+      const k=j+r,left=pupil?pupil.edges[k*2]:-line[k],right=pupil?pupil.edges[k*2+1]:line[k]
+      if(left>right||x+right<0||x+left>=w){p+=stride;if(p>=accum.length)p=0;continue}
+      const lo=p+level+Math.max(0,x+left)*4,hi=p+level+Math.min(w,x+1+right)*4;
       accum[lo]+=rr;accum[lo+1]+=gg;accum[lo+2]+=bb;accum[lo+3]+=alpha;
       accum[hi]-=rr;accum[hi+1]-=gg;accum[hi+2]-=bb;accum[hi+3]-=alpha;
       p+=stride;if(p>=accum.length)p=0;
@@ -1885,7 +2131,7 @@ function render(src,w,h,map,s,progress=()=>{}){
     if(s.reveal>0&&s.occlusion>0&&use&&W<.995&&W>0.0001){
      const X=origin+x,nx=(X+.5)/full,ny=(y+.5)/h;
      const z=dmap[Math.floor(ny*map.h)*map.w+Math.floor(nx*map.w)];
-     const radius=pixels*coc(nx,ny,z),limit=Math.ceil(radius);
+     const raw=pixels*coc(nx,ny,z),radius=raw>0&&baseBlur?addedRadius(raw,baseBlur):raw,limit=Math.ceil(radius);
      if(radius>=1&&X>=limit&&X<full-limit&&y>=limit&&y<h-limit){
       let cr=0,cg=0,cb=0,norm=0,closest=0;
       for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
@@ -1949,6 +2195,26 @@ function render(src,w,h,map,s,progress=()=>{}){
  }
  }
  return res;
+}
+
+// Local geometric focus diagnostic. The square is in sensor coordinates;
+// clip it at image boundaries instead of repeating edge pixels.
+function focusPatch(s,m,pt,percent=5){
+ const radius=radiusAt(s,m),d=percent*Math.max(m.w,m.h)/200
+ const x0=Math.max(0,pt[0]-d/m.w),y0=Math.max(0,pt[1]-d/m.h)
+ const x1=Math.min(1,pt[0]+d/m.w),y1=Math.min(1,pt[1]+d/m.h)
+ const radii=[],z=[]
+ let jump=0,hits=0
+ for(let j=0;j<17;j++)for(let i=0;i<17;i++){
+  const x=x0+(x1-x0)*(i+.5)/17,y=y0+(y1-y0)*(j+.5)/17
+  const value=bilinear(m,x,y),r=Math.abs(radius(x,y,value))
+  if(i)jump=Math.max(jump,Math.abs(value-z.at(-1)))
+  if(j)jump=Math.max(jump,Math.abs(value-z.at(-17)))
+  z.push(value);radii.push(r)
+  if(isSharp(r))hits++
+ }
+ radii.sort((a,b)=>a-b)
+ return {box:[x0,y0,x1,y1],p90:radii[260],share:hits/289,jump}
 }
 
 function quantile(arr,q){
@@ -2749,8 +3015,118 @@ function completeDepth(sgm,net,factory,strict=false,measure=false){
  return {w,h,data,mask,gaps,local,applied,changed,cor,strict,raw,m,b}
 }
 
+// Controlled street, in metres. A ray is parameterised by axial depth t.
+// A displaced lens sample goes through the same point at t=D. Surface
+// visibility is evaluated for every ray, including newly exposed background.
+function streetStudy(key,value,w=576,samples=32){
+ const h=Math.round(w*.6),height=key==='height'?value:18,D=Math.hypot(height,34)
+ const cs=34/D,sn=height/D,f=40,K=32,N=2.8
+ const sensor=f/(1-f*K/(1000*D)),pitch=36/sensor/w,aperture=f*K/(2000*N)
+ const horizon=.5-(height/34)/(h*pitch)
+ const penumbra=key==='sun'?Math.tan(value*Math.PI/360):0
+ const source=new Uint8ClampedArray(w*h*4),depth=new Uint8Array(w*h)
+ const pixels=w*h,acc=new Float32Array(pixels*3)
+ const cube=(x,z,a,b,y,t,color)=>({left:x-a,right:x+a,near:z-b,far:z+b,y,t,color})
+ const objects=[],shadows=[]
+ const colours=[0xd75138,0x377a9c,0xe8b837,0xeee9d6,0x66998c]
+ for(let j=0;j<7;j++){
+  const x=j%2?-2:2,z=[13,23,31,39,46,57,67][j],c=colours[j%5]
+  objects.push(cube(x,z,.94,2,0,.87,c),cube(x,z,.8,1.22,.87,1.53,0x294553),cube(x,z,.81,1.12,1.53,1.61,c))
+  shadows.push(cube(x,z,.94,2,0,1.61,0))
+  for(const side of [-1,1])objects.push(cube(x+side*.61,z-2,.16,.02,.42,.63,0xffefc2))
+ }
+ for(let j=0;j<10;j++){
+  const x=j%2?6.7:-6.7,z=11+j*6.1
+  objects.push(cube(x,z,.15,.15,0,3,0x67432e),cube(x,z,1.1,1.1,1.9,4.4,0x457b58),cube(x,z,.82,.82,4.4,5.2,0x739548))
+  shadows.push(cube(x,z,1.1,1.1,1.9,4.7,0))
+ }
+ // A near pole cuts across the background and tests foreground visibility.
+ objects.push(cube(-3.8,16,.085,.085,0,7,0x314158),cube(-3.4,16,.48,.13,6.82,7,0x405065),cube(-3.08,16,.2,.14,6.73,6.82,0xfff7c3))
+ const frac=x=>x-Math.floor(x)
+ const indexed=key==='reference'&&value===0
+ const n=indexed?1:samples
+ const zNear=1/8,zFar=1/1000
+ // Only test boxes whose conservative projection includes this pixel.
+ const bins=Array.from({length:Math.ceil(w/16)*Math.ceil(h/16)},()=>[])
+ const stride=Math.ceil(w/16)
+ for(const o of objects){
+  let xmin=w,xmax=0,ymin=h,ymax=0
+  for(const x of [o.left,o.right])for(const y of [o.y,o.t])for(const z of [o.near,o.far]){
+   const t=z*cs+(height-y)*sn
+   const dx=x/(t*pitch)+w/2,dy=h/2-((y-height)*cs+z*sn)/(t*pitch)
+   const pad=2+aperture*Math.abs(1/t-1/D)/pitch
+   xmin=Math.min(xmin,dx-pad);xmax=Math.max(xmax,dx+pad)
+   ymin=Math.min(ymin,dy-pad);ymax=Math.max(ymax,dy+pad)
+  }
+  for(let y=Math.max(0,Math.floor(ymin/16));y<=Math.min(Math.ceil(h/16)-1,Math.floor(ymax/16));y++)
+   for(let x=Math.max(0,Math.floor(xmin/16));x<=Math.min(stride-1,Math.floor(xmax/16));x++)bins[x+y*stride].push(o)
+ }
+ const walls=[0xd7a983,0xf1d6a5,0xd09a83,0x93aeb3,0xe5c485]
+ for(let l=0;l<n;l++){
+  const phi=2.399963229728653*l,r=indexed?0:aperture*Math.sqrt((l+.5)/n)
+  const lx=Math.cos(phi)*r,ly=Math.sin(phi)*r,oy=height+ly*cs,oz=ly*sn
+  const sun=1.14+penumbra*Math.sqrt((l+.5)/n)*Math.cos(5.534*l)
+  const sideLight=.47+penumbra*Math.sqrt((l+.5)/n)*Math.sin(5.534*l)
+  for(let j=0;j<h;j++){
+   const up=(h/2-j-.5)*pitch-ly/D,dy=up*cs-sn,dz=cs+up*sn
+   const ground=dy<0?-oy/dy:Infinity,roof=dy<0?(12-oy)/dy:Infinity
+   for(let i=0;i<w;i++){
+    const k=i+j*w,dx=(i+.5-w/2)*pitch-lx/D
+    let t=1000,c=0xb9d6e0,power=1
+    const wall=(dx<0?-9-lx:9-lx)/dx
+    if(ground<t&&ground<wall){
+     t=ground
+     const x=lx+t*dx,z=oz+t*dz,a=Math.abs(x)
+     c=a>5.1?0xbbb5a9:0x656a70
+     if(a>5&&a<5.18||a<.085&&frac(z/5)<.52||a<4.8&&Math.abs(z-34)<1.7&&frac((x+6)/.95)<.51)c=0xf7efdc
+     if(a>5.2&&(frac(z/1.4)<.025||frac(a/1.4)<.025))power=.87
+     if(x>9-12*sideLight)power*=.53
+     for(const o of shadows){
+      if(z<o.near||z>o.far+o.t*sun)continue
+      if(Math.max(o.y,(o.left-x)/sideLight,(z-o.far)/sun)<Math.min(o.t,(o.right-x)/sideLight,(z-o.near)/sun)){power*=.43;break}
+     }
+    }else if(wall<t&&oy+wall*dy<=12){
+     t=wall
+     const z=oz+t*dz,y=oy+t*dy
+     c=walls[Math.abs(Math.floor(z/8))%walls.length]
+     const a=frac(z/2),b=frac(y/3)
+     if(b<.06||a<.04)c=0xe9dec8
+     else if(a>.17&&a<.83&&b>.22&&b<.81)c=Math.abs(a-.5)<.026||b>.74?0xefdebd:0x344c62
+     power=dx>0?.62:.93
+    }else if(roof>0&&roof<t&&Math.abs(lx+roof*dx)>=9){
+     t=roof;c=0xb95538;power=frac((oz+roof*dz)/.85)<.1?.8:1
+    }
+    for(const o of bins[(i>>4)+stride*(j>>4)]){
+     const a=(o.left-lx)/dx,b=(o.right-lx)/dx,u=(o.y-oy)/dy,v=(o.t-oy)/dy,z=(o.near-oz)/dz
+     const tx=Math.min(a,b),ty=Math.min(u,v),d=Math.max(tx,ty,z)
+     if(d<=0||d>=t||d>Math.min(Math.max(a,b),Math.max(u,v),(o.far-oz)/dz))continue
+     t=d;c=o.color;power=d===ty?1.08:d===tx?.62:.78
+    }
+    const fog=.16*Math.min(1,t/140)
+    for(let q=0;q<3;q++){
+     const v=power*linear[(c>>(16-8*q))&255]*(1-fog)+fog*(.64+.08*q)
+     acc[k*3+q]+=v/n
+    }
+    if(indexed)depth[k]=Math.round(255*Math.min(1,Math.max(0,(1/t-zFar)/(zNear-zFar))))
+   }
+  }
+ }
+ for(let k=0;k<pixels;k++){
+  for(let q=0;q<3;q++)source[4*k+q]=encode(acc[3*k+q])
+  source[4*k+3]=255
+ }
+ let out=source
+ if(indexed){
+  const m={w,h,data:depth},pos=[.5,.5]
+  const A={pos,sx:0,sy:0,shift:100*((1/D-zFar)/(zNear-zFar)-median(m,...pos))}
+  out=render(source,w,h,m,{depth:true,A,B:A,mini:true,front:8,rear:1000,scale:K,focal:f,aperture:N,iris:'disk',occlusion:100,reveal:0,warm:0,contrast:0,sat:0})
+ }
+ return {out,w,h,horizon,height,depression:Math.atan2(height,34)*180/Math.PI,D}
+}
+
 self.onmessage=({data:m})=>{
  try {
+   if(m.type==='street'){const v=streetStudy(m.key,m.value);self.postMessage(v,[v.out.buffer]);return}
    if(m.type==='city'){self.postMessage(cityPreviews(m.map,m.pic,m.state,m.anchor));return}
    if(m.type==='complete')self.postMessage(completeDepth(m.sgm,m.net,m.factory,m.strict));else if(m.type==='dense')self.postMessage(denseOppo(m.pair,m.T,m.base));else if(m.type==='rectified')self.postMessage(rectifiedMap(m.a,m.b,m.w,m.h));else if(m.type==='scan'){
      const blocks=directory(m.bytes);
@@ -2948,6 +3324,105 @@ const linear=new Float32Array(256),gamma=new Uint8ClampedArray(8193);
 for(let i=0;i<256;i++){const x=i/255;linear[i]=x<.04045?x/12.92:((x+.055)/1.055)**2.4}
 for(let i=0;i<=8192;i++){const x=i/8192;gamma[i]=255*(x<.0031308?12.92*x:1.055*x**(1/2.4)-.055)}
 function encode(value){return gamma[Math.min(8192,Math.max(0,Math.round(value*8192)))]}
+// A convex aperture has one continuous illuminated interval per scanline.
+// Off-axis pupil: intersect two disks separated along the field radius.
+// Normalise each clipped shape, keeping vignetting independent of shape.
+function pupilRows(r,shape,blades,rotation,shift,angle){
+ const edges=new Int16Array(2*(2*r+1)),sides=[]
+ const a=shift*r*Math.cos(angle),b=shift*r*Math.sin(angle)
+ if(shape==='blades'){
+  const h=r*Math.cos(Math.PI/blades)
+  for(let k=0;k<blades;k++){
+   const t=rotation+2*Math.PI*k/blades
+   sides.push([Math.cos(t),Math.sin(t),h])
+  }
+ }
+ let area=0
+ for(let y=-r;y<=r;y++){
+  let lo=-r,hi=r
+  if(shape==='hex'){
+   hi=Math.min((r+.3)*.866,(r+.3-Math.abs(y))*1.732);lo=-hi
+  }
+  for(const [x1,y1,h] of sides){
+   const q=h-y*y1
+   if(Math.abs(x1)<1e-9){if(q<0){lo=1;hi=0}}
+   else if(x1>0)hi=Math.min(hi,q/x1)
+   else lo=Math.max(lo,q/x1)
+  }
+  if(shift||shape==='disk'){
+   for(const sign of [-1,1]){
+    const d=r*r-(y-sign*b)**2
+    if(d<0){lo=1;hi=0;break}
+    const q=Math.sqrt(d)
+    lo=Math.max(lo,sign*a-q);hi=Math.min(hi,sign*a+q)
+   }
+  }
+  const i=2*(y+r)
+  lo=Math.ceil(lo-1e-8);hi=Math.floor(hi+1e-8)
+  edges[i]=lo;edges[i+1]=hi
+  area+=Math.max(0,hi-lo+1)
+ }
+ return {edges,area}
+}
+function pupilAtlas(s,w,h){
+ const cache=new Map(),size=Math.hypot(w,h),strength=(s.catEye||0)/100
+ const blades=s.blades||7,rotation=(s.rotation||0)*Math.PI/180
+ let bytes=0
+ return (r,x,y)=>{
+  const dx=(2*x-1)*w,dy=(2*y-1)*h
+  const step=strength?Math.round(10*strength*Math.hypot(dx,dy)/size):0
+  if(!step&&s.iris!=='blades')return null
+  const turn=step?(Math.round(Math.atan2(dy,dx)*32/Math.PI)+32)%32:0
+  const id=(r*11+step)*32+turn
+  let entry=cache.get(id)
+  if(!entry){
+   if(bytes>8*1024*1024){cache.clear();bytes=0}
+   entry=pupilRows(r,s.iris,blades,rotation,step*.062,turn*Math.PI/32)
+   bytes+=entry.edges.byteLength+80;cache.set(id,entry)
+  }
+  return entry
+ }
+}
+// Three box passes on a bounded-size linear-light image. Splitting a
+// fraction of the light from bright pixels gives an optional soft halo.
+function softField(src,w,h,glow){
+ const scale=Math.min(1,(glow?320:640)/Math.max(w,h))
+ const W=Math.max(1,Math.round(scale*w)),H=Math.max(1,Math.round(scale*h))
+ const n=glow?3:1,r=Math.max(1,Math.round(Math.max(W,H)*(glow?.009:.003)))
+ const field=new Float32Array(W*H*n),tmp=new Float32Array(field.length)
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  const x0=Math.floor(i*w/W),x1=Math.floor((i+1)*w/W),y0=Math.floor(j*h/H),y1=Math.floor((j+1)*h/H)
+  const k=(j*W+i)*n,weight=1/((x1-x0)*(y1-y0))
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+   const p=4*(y*w+x),R=linear[src[p]],G=linear[src[p+1]],B=linear[src[p+2]]
+   const l=.2126*R+.7152*G+.0722*B
+   if(glow){
+    const a=haloShare(l)*weight
+    field[k]+=R*a;field[k+1]+=G*a;field[k+2]+=B*a
+   }else field[k]+=l*weight
+  }
+ }
+ function pass(from,to,count,length,step,row){
+  for(let y=0;y<count;y++)for(let c=0;c<n;c++){
+   let sum=0
+   const start=y*row+c
+   for(let x=-r;x<=r;x++)sum+=from[start+Math.max(0,Math.min(length-1,x))*step]
+   for(let x=0;x<length;x++){
+    to[start+x*step]=sum/(2*r+1)
+    sum+=from[start+Math.min(length-1,x+r+1)*step]-from[start+Math.max(0,x-r)*step]
+   }
+  }
+ }
+ for(let j=0;j<3;j++){pass(field,tmp,H,W,n,W*n);pass(tmp,field,W,H,W*n,n)}
+ return (x,y,c=0)=>{
+  const u=Math.max(0,Math.min(W-1,x*W-.5)),v=Math.max(0,Math.min(H-1,y*H-.5))
+  const i=Math.floor(u),j=Math.floor(v),p=(j*W+i)*n+c,a=u-i,b=v-j
+  const dx=i<W-1?n:0,dy=j<H-1?W*n:0
+  return (1-b)*((1-a)*field[p]+a*field[p+dx])+b*((1-a)*field[p+dy]+a*field[p+dy+dx])
+ }
+}
+function haloShare(l){return Math.max(0,Math.min(1,(l-.33)/.55))}
+function addedRadius(r,baseline){return Math.sqrt(Math.max(0,r*r-baseline*baseline))}
 function render(src,w,h,map,s,progress=()=>{}){
  const N=w*h,res=new Uint8ClampedArray(N*4),long=Math.max(w,h),use=!!(s.depth&&map);
  const pixels=use?radiusScale(w,h,s):0,maxR=Math.ceil(pixels),layers=use&&maxR?7:1;
@@ -2955,6 +3430,10 @@ function render(src,w,h,map,s,progress=()=>{}){
  const extra=2**(s.lights||0)-1;
  const ct=1+s.contrast/100,sat=1+s.sat/100,temp=s.warm*.42;
  const paint=(s.paint||0)/100;
+ const atlas=use&&(s.catEye||s.iris==='blades')?pupilAtlas(s,w,h):null
+ const baseBlur=(s.inputBlur||0)*long/1000
+ const haze=use?(s.haze||0)/100:0,shadow=(s.shadow||0)/100,detail=(s.detail||0)/100,glow=(s.glow||0)*.0045
+ const lightField=glow?softField(src,w,h,true):null,local=detail?softField(src,w,h,false):null
  const ring=2*maxR+1;
  // Identical output columns, bounded scanline memory. Each tile sees all
  // contributing sources, including a full blur radius beyond both sides.
@@ -3005,9 +3484,23 @@ function render(src,w,h,map,s,progress=()=>{}){
       z=(1-t)*(dmap[Y+X]*(1-u)+dmap[Y+X2]*u)+t*(dmap[Y2+X]*(1-u)+dmap[Y2+X2]*u);
       delta=coc(nx,ny,z);
     }
-    const exact=pixels*Math.abs(delta)
+    const raw=pixels*Math.abs(delta),exact=baseBlur?addedRadius(raw,baseBlur):raw
     // Optional scene-referred highlight estimate. The kernel mass stays one.
-    const a0=linear[src[index]],a1=linear[src[index+1]],a2=linear[src[index+2]]
+    let a0=linear[src[index]],a1=linear[src[index+1]],a2=linear[src[index+2]]
+    if(shadow||detail||glow){
+     const L=.2126*a0+.7152*a1+.0722*a2
+     const gain=(shadow?2**(shadow*1.6*(1-L)**4):1)*
+       (local?1+detail*Math.tanh((L-local(nx,ny))/(.035+L))*.85:1)
+     const keep=gain-glow*haloShare(L)
+     a0=Math.max(0,a0*keep);a1=Math.max(0,a1*keep);a2=Math.max(0,a2*keep)
+     if(lightField){a0+=glow*lightField(nx,ny);a1+=glow*lightField(nx,ny,1);a2+=glow*lightField(nx,ny,2)}
+    }
+    if(haze){
+     // Map-relative atmospheric veil. Negative intensity is a bounded
+     // contrast correction, not a recovery of measured scene radiance.
+     const t=Math.exp(-haze*.72*(1-z)**2)
+     a0=Math.max(0,a0*t+.65*(1-t));a1=Math.max(0,a1*t+.73*(1-t));a2=Math.max(0,a2*t+.84*(1-t))
+    }
     let light=1
     if(extra&&exact>.5){
      const v=Math.max(0,Math.min(1,(.2126*a0+.7152*a1+.0722*a2-.68)/.31))
@@ -3016,13 +3509,15 @@ function render(src,w,h,map,s,progress=()=>{}){
     const bin=Math.round(precision*exact),part=fraction[bin]
     for(let step=0;step<=(part>0?1:0);step++){
     const id=kernel[bin]+step,line=span[id],r=line.length>>1;
-    const alpha=weight[id]*(step?part:1-part),rr=a0*light*alpha,gg=a1*light*alpha,bb=a2*light*alpha;
+    const pupil=atlas&&r>=2?atlas(r,nx,ny):null
+    const alpha=(pupil?1/pupil.area:weight[id])*(step?part:1-part),rr=a0*light*alpha,gg=a1*light*alpha,bb=a2*light*alpha;
     const level=Math.min(layers-1,Math.floor(z*layers))*(w+1)*4;
     let p=(Math.max(0,row-r)%ring)*stride;
     const jmax=Math.min(h-row-1,r);
     for(let j=Math.max(-row,-r);j<=jmax;j++){
-      const extent=line[j+r];if(x+extent<0||x-extent>=w){p+=stride;if(p>=accum.length)p=0;continue}
-      const lo=p+level+Math.max(0,x-extent)*4,hi=p+level+Math.min(w,x+1+extent)*4;
+      const k=j+r,left=pupil?pupil.edges[k*2]:-line[k],right=pupil?pupil.edges[k*2+1]:line[k]
+      if(left>right||x+right<0||x+left>=w){p+=stride;if(p>=accum.length)p=0;continue}
+      const lo=p+level+Math.max(0,x+left)*4,hi=p+level+Math.min(w,x+1+right)*4;
       accum[lo]+=rr;accum[lo+1]+=gg;accum[lo+2]+=bb;accum[lo+3]+=alpha;
       accum[hi]-=rr;accum[hi+1]-=gg;accum[hi+2]-=bb;accum[hi+3]-=alpha;
       p+=stride;if(p>=accum.length)p=0;
@@ -3049,7 +3544,7 @@ function render(src,w,h,map,s,progress=()=>{}){
     if(s.reveal>0&&s.occlusion>0&&use&&W<.995&&W>0.0001){
      const X=origin+x,nx=(X+.5)/full,ny=(y+.5)/h;
      const z=dmap[Math.floor(ny*map.h)*map.w+Math.floor(nx*map.w)];
-     const radius=pixels*coc(nx,ny,z),limit=Math.ceil(radius);
+     const raw=pixels*coc(nx,ny,z),radius=raw>0&&baseBlur?addedRadius(raw,baseBlur):raw,limit=Math.ceil(radius);
      if(radius>=1&&X>=limit&&X<full-limit&&y>=limit&&y<h-limit){
       let cr=0,cg=0,cb=0,norm=0,closest=0;
       for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
@@ -3113,6 +3608,26 @@ function render(src,w,h,map,s,progress=()=>{}){
  }
  }
  return res;
+}
+
+// Local geometric focus diagnostic. The square is in sensor coordinates;
+// clip it at image boundaries instead of repeating edge pixels.
+function focusPatch(s,m,pt,percent=5){
+ const radius=radiusAt(s,m),d=percent*Math.max(m.w,m.h)/200
+ const x0=Math.max(0,pt[0]-d/m.w),y0=Math.max(0,pt[1]-d/m.h)
+ const x1=Math.min(1,pt[0]+d/m.w),y1=Math.min(1,pt[1]+d/m.h)
+ const radii=[],z=[]
+ let jump=0,hits=0
+ for(let j=0;j<17;j++)for(let i=0;i<17;i++){
+  const x=x0+(x1-x0)*(i+.5)/17,y=y0+(y1-y0)*(j+.5)/17
+  const value=bilinear(m,x,y),r=Math.abs(radius(x,y,value))
+  if(i)jump=Math.max(jump,Math.abs(value-z.at(-1)))
+  if(j)jump=Math.max(jump,Math.abs(value-z.at(-17)))
+  z.push(value);radii.push(r)
+  if(isSharp(r))hits++
+ }
+ radii.sort((a,b)=>a-b)
+ return {box:[x0,y0,x1,y1],p90:radii[260],share:hits/289,jump}
 }
 
 function quantile(arr,q){
@@ -3759,7 +4274,7 @@ function zoomAround(k,target=[.5,.5]){setWindow(k,imagePoint(target),target)}
 const $=id=>document.getElementById(id), $$=sel=>[...document.querySelectorAll(sel)];
 const gallery=[];
 const flatPlane=pos=>({sx:0,sy:0,shift:0,pos:[...pos]});
-const defaults=(pos=[.5,.5])=>({zones:[],anchors:null,paint:0,lights:0,mini:true,focal:40,scale:48,front:12,rear:180,A:flatPlane(pos),B:flatPlane([.3,.8]),dual:false,active:'A',guard:true,depth:true,aperture:2.8,fade:24,near:92,far:78,curve:110,blur:19,occlusion:96,iris:'disk',sat:5,contrast:2,warm:0,oppo:80,stereo:65,sgm:0,filled:0,reveal:0,strict:false,agreement:false,ai:55,ai3:55,aif:55,external:55,stack:60,manual:75,reverse:false,pinZ:80,pins:[]});
+const defaults=(pos=[.5,.5])=>({zones:[],anchors:null,paint:0,lights:0,mini:true,focal:40,scale:48,front:12,rear:180,A:flatPlane(pos),B:flatPlane([.3,.8]),dual:false,active:'A',guard:true,depth:true,aperture:2.8,fade:24,near:92,far:78,curve:110,blur:19,occlusion:96,iris:'disk',blades:7,rotation:0,catEye:0,inputBlur:0,haze:0,detail:0,shadow:0,glow:0,sat:5,contrast:2,warm:0,oppo:80,stereo:65,sgm:0,filled:0,reveal:0,strict:false,agreement:false,ai:55,ai3:55,aif:55,external:55,stack:60,manual:75,reverse:false,pinZ:80,pins:[]});
 const sessions=new Map();
 let sources={},initial=[.5,.5],sampleId=0,picking=[],pinning=false,neural=null;
 const active=()=>S[S.active];
@@ -3819,6 +4334,8 @@ const controls=[
  ['focus','aperture','Диафрагма',.7,16,'',.1],
  ['lens','blur','Радиус боке',0,42,' px'],['lens','near','Ближний план',0,100,'%'],['lens','far','Дальний план',0,100,'%'],['lens','fade','Длина перехода',1,100,'%'],['lens','curve','Степень кривой',25,300,'%'],['lens','occlusion','Перекрытие планов',0,100,'%'],
  ['lens','reveal','Фон за контуром',0,100,'%'],['lens','lights','Световые блики',0,4,' EV',.25],['color','paint','Окраска макета',0,100,'%'],['color','sat','Насыщенность',-100,100,''],['color','contrast','Контраст',-50,60,''],['color','warm','Температура',-80,80,''],
+ ['pupil','blades','Число лепестков',5,11,''],['pupil','rotation','Поворот диафрагмы',0,90,'°'],['pupil','catEye','Кошачий глаз',0,100,'%'],['pupil','inputBlur','Радиус исходника',0,6,' px',.1],
+ ['air','haze','Дымка по глубине',-30,100,'%'],['air','detail','Контраст деталей',-100,100,'%'],['air','shadow','Яркость теней',-100,100,'%'],['air','glow','Рассеяние света',0,100,'%'],
  ['pin','pinZ','Близость опоры',0,100,'%'],
  ...Object.entries(mixNames).map(([id,title])=>['mix',id,title,0,100,''])
 ];
@@ -3858,6 +4375,9 @@ function sync(){
   if(group==='mix')$('wrap'+id).hidden=!sources[id];
  }
  $('iris').value=S.iris;
+ $('wrapblades').hidden=$('wraprotation').hidden=S.iris!=='blades'
+ $('haze').disabled=!map
+ $('airNote').textContent=map?'Дымка сильнее вдали. Отрицательные значения усиливают контраст дальнего плана. Рассеяние смягчает яркие огни.':'Для дымки нужна карта глубины. Остальные эффекты доступны сразу.'
  $('focusSliders').style.opacity=map?'1':'.45';
  for(let k of ['sx','sy','shift','aperture','planeB','flat','blur','near','far','curve','fade','occlusion','reveal','iris'])$(k).disabled=!map;
  $('needDepth').hidden=!!map;
@@ -3944,6 +4464,15 @@ function overlay(){
  if(!showMap)drawCity(g,w,h)
  if(tab==='focus'&&active().pins&&marks&&!three&&$('pivotPanel').open&&!showMap){
   const [a,b]=active().pins
+  if($('patchPanel').open){
+   g.save();g.strokeStyle='#fff';g.lineWidth=2
+   for(const pt of active().pins){
+    const {box:[x,y,u,v],jump}=focusPatch({...S,A:active(),dual:false},map,pt,+$('patchSize').value)
+    g.strokeStyle=jump>.09?'#ffb07a':'#91fae2'
+    g.strokeRect(x*w,y*h,(u-x)*w,(v-y)*h)
+   }
+   g.restore()
+  }
   g.save();g.strokeStyle='#fff9';g.setLineDash([9,9]);g.beginPath()
   g.moveTo(a[0]*w,a[1]*h);g.lineTo(b[0]*w,b[1]*h);g.stroke();g.restore()
  }
@@ -4013,7 +4542,7 @@ function refresh(quick=false){
  clearTimeout(refresh.fine);if(quick)refresh.fine=setTimeout(()=>{if(!dragging&&!tiltDrag)refresh()},300);
  if(quick&&tab==='focus'){clearTimeout(showTimer);showTimer=setTimeout(()=>{showTimer=null;overlay()},800)}
  if(showMap||marks)display();else overlay();
- if(quick&&!S.paint&&!S.reveal&&!S.mini&&!S.lights&&!marks&&!showMap&&map&&gpuPreview(low,map,S)) {drawn=rev;reportStatus('');return}
+ if(quick&&!S.catEye&&S.iris!=='blades'&&!S.inputBlur&&!S.haze&&!S.shadow&&!S.glow&&!S.detail&&!S.paint&&!S.reveal&&!S.mini&&!S.lights&&!marks&&!showMap&&map&&gpuPreview(low,map,S)) {drawn=rev;reportStatus('');return}
  pump()
 }
 async function pump(){
@@ -4908,7 +5437,7 @@ function loadLesson(id){
  const [scene,,points]=lessons[id]
  if(!map||demoScene!==scene)return
  const pins=points.map(pt=>pt.slice())
- const p=pins.length===1?flatPlane(pins[0]):{...solve(pins,map),pins}
+ const p=pins.length===1?flatPlane(pins[0]):{...solve(pins,map),pins,rule:'three'}
  remember()
  Object.assign(S,{A:p,dual:false,active:'A',mini:true,aperture:2.8,focal:40,front:12,rear:180,anchors:null,lesson:id})
  loadAnchors()
@@ -4929,7 +5458,7 @@ function readBlur(){
  const limit=S.mini?42:S.blur,v=Math.min(Math.abs(r),limit)
  const n=Math.max(...dimensions(6144))
  const d=p?(p.range.calibrated?'По опорам ':'Условно ')+metreText(1/inverseMetres(p.range,z))+' · ':''
- $('blurValue').textContent=d+(isSharp(r)?'в резкости':r>0?'перед фокусом':'за фокусом')+' · радиус '+v.toFixed(2)+' px / 1000'+(Math.abs(r)>limit?' (предел)':'')+' · '+(v*n/1000).toFixed(2)+' px при '+n+' px'
+ $('blurValue').textContent=d+(isSharp(r)?'в резкости':r>0?'перед фокусом':'за фокусом')+' · радиус '+v.toFixed(2)+' px / 1000'+(Math.abs(r)>limit?' (предел)':'')+' · '+(v*n/1000).toFixed(2)+' px при '+n+' px'+(S.inputBlur?' · добавить '+(addedRadius(v,S.inputBlur)*n/1000).toFixed(2)+' px':'')
  const c=$('trace'),g=c.getContext('2d'),vertical=$('traceAxis').value==='y'
  const test=radiusAt(S,map),samples=Array.from({length:300},(_,i)=>vertical?test(x,(i+.5)/300):test((i+.5)/300,y))
  const top=Math.max(2,Math.ceil(Math.max(...samples.map(Math.abs),v)))
@@ -4971,6 +5500,11 @@ async function sceneDemo(id,lesson=null){
     workspace='auto';paintMode();focusView(false);scanCity()
    }else if(lesson==='street'&&query.get('zones')==='1')demoZones()
    else if(query.get('example')===lesson&&query.has('case'))pivotDemo(query.get('case'),Number(query.get('variant')??1))
+  }
+  if(lesson&&startQuery.get('example')===lesson&&startQuery.has('experiment')){
+   gotoWorkspace('lab','color')
+   openExperiments(startQuery.get('experiment'))
+   if(trial?.spec.grid&&startQuery.get('grid')==='1')$('expGrid').click()
   }
   if(!lesson&&workspace==='lab'){rooms.depth='cards';workflowUI()}
   $('aiStatus').textContent='Встроенная карта · '+mixNames[key]+' · 770 px. Для нового расчёта нажми «Построить карту».';
@@ -5067,7 +5601,7 @@ if(!new URL(location.href).searchParams.has('guide')&&Object.hasOwn(lessons,exam
 let cityPlan=null,cityJob=null,geometryVisible=false
 const cityNames={road:'Улица',wall:'Фасад',subject:'Сюжет'}
 function cityKey(){
- return JSON.stringify([S.A,S.scale,S.active,S.mini,S.dual,S.aperture,S.focal,S.front,S.rear,S.anchors,S.sat,S.paint,S.warm,S.contrast,S.lights,S.reveal,S.occlusion,S.iris])
+ return JSON.stringify([S.A,S.scale,S.active,S.mini,S.dual,S.aperture,S.focal,S.front,S.rear,S.anchors,S.sat,S.paint,S.warm,S.contrast,S.lights,S.reveal,S.occlusion,S.iris,S.catEye,S.blades,S.rotation,S.haze,S.glow,S.shadow,S.detail,S.inputBlur])
 }
 function cityControls(){
  const valid=cityPlan&&cityPlan.map===map&&cityPlan.key===cityKey()
@@ -5162,6 +5696,7 @@ function pivotControls(){
  if(!ok||!marks||showMap)pivotPicking=-1
  press('pivotDiff',pivotDiff)
  if(!ok)return
+ inspectPins()
  const physical=S.mini,report=physical?pivotReport(map,S,p):null
  const r=pt=>physical?report.r(pt):Math.abs(radiusAt({...S,A:p,dual:false},map)(...pt,median(map,...pt)))
  const radii=pins.map(r)
@@ -5264,6 +5799,25 @@ function pivotDemo(id,k){
  $('guides').open=false;$('pivotPanel').open=true
  selectTab('focus');marks=false;refresh()
 }
+function inspectPins(){
+ const el=$('patchList')
+ if(!$('patchPanel').open||!active().pins||!map)return
+ const state={...S,A:active(),dual:false}
+ el.replaceChildren()
+ const size=+$('patchSize').value
+ $('patchRead').textContent=size+'%'
+ $('patchSize').style.setProperty('--pct',(size-1)*100/14+'%')
+ active().pins.forEach((p,i)=>{
+  const {share,p90,jump}=focusPatch(state,map,p,size)
+  const row=document.createElement('button')
+  row.textContent=(i+1)+' · '+Math.round(100*share)+'% резко · R90 '+pivotFormat(p90)+(jump>.09?' · скачок':'')
+  row.title='Приблизить точку '+(i+1);row.className='soft full'
+  row.onclick=()=>{focusView(true);setWindow(Math.min(8,36/size),p)}
+  el.append(row)
+ })
+}
+$('patchPanel').ontoggle=()=>{inspectPins();if($('patchPanel').open&&active().pins&&tab==='focus')focusView(true);else overlay()}
+$('patchSize').oninput=()=>{inspectPins();overlay()}
 
 function zoneActive(){
  return tab==='focus'&&map&&S.mini&&!S.dual&&$('zonePanel').open&&styleTool==='single'&&!pivotDiff&&pivotPicking<0&&!showMap&&!before
@@ -5401,10 +5955,12 @@ function gotoWorkspace(next,at){
 for(const b of $$('[data-start]'))b.onclick=()=>{workspace=b.dataset.start;paintMode()}
 for(const b of $$('[data-work]'))b.onclick=()=>gotoWorkspace(b.dataset.work)
 $('goLab').onclick=()=>{
- const dest=tab==='color'?'depth':tab
+ const dest=tab==='color'?(map?'lens':'depth'):tab
  if(dest==='depth')rooms.depth=map?'cards':'ai'
- if(dest==='lens')rooms.lens='test'
+ if(dest==='lens')rooms.lens=tab==='color'?'bokeh':'test'
+ const from=tab
  gotoWorkspace('lab',dest)
+ if(from==='color'&&dest==='lens')chooseRoom('bokeh')
 }
 $('autoManual').onclick=()=>gotoWorkspace('manual',map?'focus':'depth')
 $('autoCancel').onclick=()=>{autoPending=null;$('aiCancel').click()}
@@ -5553,7 +6109,7 @@ function workLens(labMode){
  showSelector('#lensSliders,#lensSliders~p:not(#legacyInfo),#lensSliders~label',bokeh||base&&!S.mini)
  showSelector('#wrapblur,#wrapnear,#wrapfar,#wrapcurve,#wrapfade',!bokeh)
  showSelector('#wrapocclusion,#wrapreveal,#wraplights,#lensSliders~p:not(#legacyInfo),#lensSliders~label',bokeh)
- showPart('radiusNote',bokeh)
+ showPart('pupilControls',bokeh);showPart('radiusNote',bokeh)
 }
 function intentText(){
  if(view.pan)return 'Чтобы вернуться к правке, выключи «Двигать»'
@@ -5578,10 +6134,11 @@ function intentText(){
 function workflowUI(){
  const auto=workspace==='auto',labMode=workspace==='lab'
  $('autoPane').hidden=!auto
+ $('expStart').hidden=!labMode
  const valid=tab==='color'||tab==='depth'||!!map
  wb.dataset.step=tab
  $('mapNotice').hidden=true
- $('workTitle').textContent=auto?(cityPlan?'Варианты фокуса':'Автоподбор'):({depth:'Карта глубины',focus:'Ручной фокус',lens:'Оптика',color:'Цвет и свет'})[tab]
+ $('workTitle').textContent=auto?(cityPlan?'Варианты фокуса':'Автоподбор'):({depth:'Карта глубины',focus:'Ручной фокус',lens:'Оптика',color:'Эффекты'})[tab]
  $('workSettings').textContent=!map?'Без глубины':(S.mini?S.focal+' мм · ƒ/'+S.aperture+' · 1∶'+Math.min(S.scale,safeScale(S,sceneRange(S,map))):'Свободная кривая · '+S.blur+' px')+(S.dual?' · A + B':'')
  $('intent').textContent=intentText()
  $('screen').setAttribute('aria-label',$('intent').textContent)
@@ -5592,7 +6149,7 @@ function workflowUI(){
  showPart('needDepth',!auto&&!valid)
  showPart('signal',!auto&&tab==='depth')
  showPart('goLab',!labMode)
- $('goLab').textContent=({depth:'Источники и сравнение карт',focus:'Вторая плоскость и облако точек',lens:'Замер и настройка боке',color:'Инструменты глубины'})[tab]+' →'
+ $('goLab').textContent=({depth:'Источники и сравнение карт',focus:'Вторая плоскость и облако точек',lens:'Замер и настройка боке',color:map?'Форма боке и огни':'Создать карту глубины'})[tab]+' →'
  labNavigation()
  if(auto)autoState()
  else if(tab==='focus')workFocus(labMode)
@@ -5896,6 +6453,8 @@ function stepName(s,prev){
   const p=s[s.active]
   return p.rule==='three'?'Плоскость по трём точкам':p.rule==='exclude'?'Отделение фона':p.pins?'Опоры и наклон':'Положение фокуса'
  }
+ if(changed('haze','glow','detail','shadow'))return 'Свет и среда'
+ if(changed('catEye','iris','blades','rotation','inputBlur'))return 'Форма боке'
  if(changed('paint','sat','contrast','warm','lights'))return 'Цвет и свет'
  if(changed('scale','anchors','front','rear'))return 'Масштаб и дистанции'
  return 'Оптика и боке'
@@ -5940,6 +6499,317 @@ $('historyBtn').onclick=async()=>{
   }catch{c.replaceWith('—')}
  }
 }
+
+// Compare immutable parameter patches on the current depth map. Only commit
+// through Apply, and never export or store the source as part of a ballot.
+const experimentDialog=$('experiments')
+let trial=null,expSerial=0,expJob=null,expTimer=0
+const ballots=[],sessionFrames=new WeakMap()
+let frameCounter=0
+function expDifference(t){
+ const [a,b]=t.buffers,c=document.createElement('canvas')
+ const w=c.width=a.width,h=c.height=a.height
+ const d=a.getContext('2d').getImageData(0,0,w,h),other=b.getContext('2d').getImageData(0,0,w,h).data
+ let sum=0
+ for(let i=0;i<other.length;i+=4)for(let k=i;k<i+3;k++){
+  const delta=Math.abs(d.data[k]-other[k]);sum+=delta;d.data[k]=4*delta
+ }
+ c.getContext('2d').putImageData(d,0,0)
+ return {c,mean:sum/(w*h*3)}
+}
+function availableTrials(s,m){
+ const specs=[]
+ function add(key,title,limit,initial,unit,hint,options={}){
+  const [min,max,step=1]=limit
+  specs.push({key,title,min,max,step,initial,unit,hint,base:0,...options})
+ }
+ if(m&&s.mini){
+  const max=safeScale(s,sceneRange(s,m))
+  if(max>1)add('scale','Масштаб сцены',[1,max],Math.min(max,Math.max(2,s.scale)),'','Следи за мостовой по обе стороны от фокуса. При уменьшении виртуальной сцены объектив фокусируется ближе. Перспектива исходной фотографии сохраняется.',{base:1,format:v=>'1∶'+v,patch:v=>({scale:v,scaleSet:true})})
+  add('aperture','Диафрагма',[.7,16,.1],s.aperture===8?2.8:s.aperture,'','Сравни границы резкости у мелких объектов. При открытии диафрагмы зона резкости сужается при том же положении плоскости.',{base:8,format:v=>'ƒ/'+v})
+  const maxF=Math.min(105,Math.floor(1000/(1.15*Math.min(max,s.scale)*sceneRange(s,m).near)))
+  if(maxF>=25&&s.scale<=max)add('focal','Фокусное расстояние',[14,maxF],Math.min(70,maxF),' мм','Здесь меняется расчёт пятна рассеяния. Кадр и перспектива зафиксированы, поэтому это не имитация смены точки съёмки.',{base:24})
+  const a=s[s.active],pos=a.pos,[x,y]=pos,flat={...flatPlane(pos),shift:a.shift}
+  const tilted=a.sx||a.sy?a:{...suggest(m,[x-.14,y-.14,x+.14,y+.14],pos).p,shift:a.shift}
+  if(Math.hypot(tilted.sx,tilted.sy)>1&&!s.dual)add('tilt','Наклон плоскости',[0,100],100,'%','В обоих вариантах фокус на одной глубине у выбранной точки. Посмотри, захватывает ли резкость целый фасад или только несколько окон. При частичном наклоне опоры освобождаются.',{patch:v=>({[s.active]:v===100?tilted:{...flat,sx:tilted.sx*v/100,sy:tilted.sy*v/100},lesson:null}),format:v=>v?v+'% наклона':'Параллельно'})
+ }
+ if(m)add('haze','Воздушная перспектива',[-30,100],40,'%','Сравни дальние крыши с передним планом. Положительные значения добавляют холодную дымку по глубине. Отрицательные усиливают дальний контраст и могут затемнить тени. Это условная шкала.')
+ add('paint','Окраска макета',[0,100],80,'%','Смотри на крыши и машины. Окраска усиливает приглушённые цвета и немного меняет полутона. Проверь, стало ли изображение казаться меньше или только ярче.')
+ add('sat','Насыщенность',[-100,100],35,'','Чистая проверка насыщенности. Окраска макета и остальные параметры остаются одинаковыми в паре.')
+ add('detail','Контраст мелких деталей',[-100,100],-65,'%','Следи за фактурой стен и разметкой. Отрицательные значения смягчают мелкие перепады яркости. Проверь, не потерялся ли главный объект.')
+ add('shadow','Яркость теней',[-100,100],50,'%','Сравни тени под машинами и в арках. Меняется яркость тёмных участков. Геометрия теней и размер источника остаются прежними.')
+ add('glow','Рассеяние света',[0,100],85,'%','Часть света из ярких областей переходит в мягкий ореол. Сравни края вывесок, блики и тёмные промежутки между ними.',{grid:true})
+ if(m){
+  add('lights','Усиление огней',[0,4,.25],1.5,' EV','Свет ярких деталей усиливается перед размытием. Смотри, не слились ли соседние фонари. Это компенсация для SDR, утраченные детали не восстанавливаются.',{grid:true})
+  add('catEye','Боке «Кошачий глаз»',[0,100],95,'%','Сравни блики по центру и у углов. Внешняя часть зрачка ограничена сильнее у края. Сумма весов пятна сохраняется. Это приближение без профиля конкретного объектива.',{grid:true})
+  add('blades','Лепестки диафрагмы',[5,11],6,'','Сравни контур нерезких источников с кругом. Поворот и число прямых граней задают форму апертуры. Маленькие пятна могут выглядеть одинаково.',{grid:true,format:v=>v?v+' граней':'Круг',patch:v=>v?{iris:'blades',blades:v}:{iris:'disk'}})
+  add('inputBlur','Размытие исходника',[0,6,.1],2,' px','Радиус в пикселях на 1000 по длинной стороне. Из квадрата целевого радиуса вычитается квадрат заданного. Это оценка по всему кадру, уже размытые детали не станут резче.')
+ }
+ add('height','3D · высота камеры',[2,45],24,' м','Камера всё время смотрит на переход в 34 м по горизонтали. При подъёме горизонт уходит вверх, открываются крыши. Сравни читаемость масштаба машин при неизменной оптике.',{study:true,base:1.6})
+ add('sun','3D · размер источника',[1,28],21,'°','На одной улице меняется только угловой диаметр светового диска. Посмотри на края теней деревьев и дома. Широкий источник создаёт более мягкую полутень.',{study:true,base:.5})
+ add('reference','3D · карта против лучей',[0,1],1,'','A строится из одного кадра и его 8-битной карты. B усредняет 32 смещённых луча на пиксель. Увеличь край столба и кроны, где лучам из разных точек апертуры доступны разные части фона.',{study:true,fixed:true,format:v=>v?'32 луча':'Карта'})
+ return specs
+}
+function expPatches(t){
+ const v=[t.spec.base,t.value]
+ if(t.reverse)v.reverse()
+ return v.map(value=>({value,patch:t.spec.patch?t.spec.patch(value):{[t.spec.key]:value}}))
+}
+function expText(spec,v){return spec.format?spec.format(v):v.toLocaleString('ru')+spec.unit}
+function expGridData(){
+ const w=900,h=540,data=new Uint8ClampedArray(w*h*4)
+ for(let i=0;i<w*h;i++)data[i*4+3]=255
+ for(let j=0;j<5;j++)for(let i=0;i<7;i++){
+  const x=54+132*i,y=50+110*j
+  for(let b=-4;b<=4;b++)for(let a=-4;a<=4;a++)if(a*a+b*b<=13){
+   const p=((y+b)*w+x+a)*4
+   data[p]=j%2?255:240;data[p+1]=249;data[p+2]=j%2?217:255
+  }
+ }
+ return {width:w,height:h,data}
+}
+function expFrameFit(){
+ if(!trial||!experimentDialog.open)return
+ const r=trial.image.width/trial.image.height,host=$('expStage'),w=Math.min(host.clientWidth,host.clientHeight*r)
+ $('expFrame').style.width=w+'px';$('expFrame').style.height=w/r+'px'
+}
+new ResizeObserver(expFrameFit).observe($('expStage'))
+function expDisplay(){
+ const t=trial
+ if(!t)return
+ const c=$('expImage'),ctx=c.getContext('2d'),w=c.width,h=c.height
+ const split=t.side==='split'
+ $('expLine').hidden=!split;$('expLine').style.left=t.divider*100+'%'
+ const diff=t.side==='diff'
+ $('expA').hidden=diff||t.side==='b';$('expB').hidden=diff||t.side==='a'
+ $('expDelta').hidden=true
+ experimentDialog.querySelector('[data-side=diff]').hidden=t.blind
+ $('expZoom').textContent=Number(t.zoom.toFixed(1)).toLocaleString('ru')+'×'
+ $('expFrame').style.cursor=t.zoom>1?'grab':'zoom-in'
+ for(const b of $$('[data-side]'))b.setAttribute('aria-pressed',String(b.dataset.side===t.side))
+ if(!t.buffers)return
+ const k=t.zoom,dx=bound(t.center[0]-.5/k,0,1-1/k)*w,dy=bound(t.center[1]-.5/k,0,1-1/k)*h
+ $('expLocal').hidden=true
+ const draw=i=>ctx.drawImage(t.buffers[i],dx,dy,w/k,h/k,0,0,w,h)
+ if(diff){
+  t.difference??=expDifference(t)
+  ctx.drawImage(t.difference.c,dx,dy,w/k,h/k,0,0,w,h)
+  $('expDelta').hidden=false
+  $('expDelta').textContent='Разница RGB ×4. Чёрный означает совпадение. Среднее отклонение до усиления · '+t.difference.mean.toFixed(2)+' из 255.'
+ }else if(!split)draw(t.side==='a'?0:1)
+ else{
+  draw(0);ctx.save();ctx.beginPath();ctx.rect(Math.round(t.divider*w),0,w,h);ctx.clip();draw(1);ctx.restore()
+ }
+ if(k>1&&t.map&&!t.grid&&!t.blind&&!t.spec.study){
+  const reports=expPatches(t).map(({patch})=>focusPatch({...t.state,...patch},t.map,t.center,5))
+  const [a,b,u,v]=reports[0].box
+  ctx.save();ctx.lineWidth=2;ctx.shadowBlur=4;ctx.shadowColor='#000'
+  ctx.strokeStyle=reports[0].jump>.09?'#ffc390':'#8bfbe1'
+  ctx.strokeRect((a*w-dx)*k,(b*h-dy)*k,(u-a)*w*k,(v-b)*h*k);ctx.restore()
+  $('expLocal').hidden=false
+  $('expLocal').textContent='В рамке · '+reports.map((v,i)=>(i?'B ':'A ')+Math.round(v.share*100)+'% резко').join(' / ')+(reports[0].jump>.09?' · скачок глубины':'')
+ }
+}
+function expBusy(message){
+ $('expBusy').hidden=!message;$('expBusy').textContent=message||''
+ for(const b of $$('[data-apply]'))b.disabled=!!message||trial.grid||!!trial.spec.study
+ $('expReveal').disabled=!!message||!trial.vote.scale||!trial.vote.real
+ for(const b of $$('.vote button'))b.disabled=!!message
+}
+function expSettings(){
+ const t=trial,f=t.spec,s=$('expValue'),pair=expPatches(t)
+ $('expMode').value=f.key
+ $('expAdjust').hidden=t.judged||!!f.fixed
+ $('expLabel').textContent='Вариант B'
+ s.min=f.min;s.max=f.max;s.step=f.step;s.value=t.value
+ s.style.setProperty('--pct',100*(t.value-f.min)/(f.max-f.min)+'%')
+ $('expRead').textContent=expText(f,t.value)
+ $('expLeft').textContent=expText(f,pair[0].value);$('expRight').textContent=expText(f,pair[1].value)
+ $('expHint').textContent=f.hint
+ $('expGrid').hidden=!f.grid
+ $('expGrid').textContent=t.grid?'Вернуться к фотографии':'Проверить на огнях'
+ $('expConfig').hidden=$('expActions').hidden=t.blind
+ $('expActions').querySelector('.pair').hidden=!!f.study
+ $('expTitle').textContent=f.study?'Модель улицы · 3D':'Лаборатория миниатюры'
+ $('expBallot').hidden=!t.blind
+ $('expResult').hidden=!t.judged
+ $('expCSV').hidden=t.blind||!ballots.length
+ $('expCSV').textContent='Скачать оценки CSV · '+ballots.length
+ $('expFoot').textContent=f.study?'Учебная сцена · 40 мм, ƒ/2,8, масштаб 1∶32. К своему фото эти опыты не применяются.':t.grid?'Тестовая сетка с постоянным радиусом. Для применения вернись к фотографии.':'Коснись детали или разведи пальцы. В увеличении тяни фото для перемещения, а белую линию для сравнения. Правки нужно применить.'
+}
+function expRender(delay=0){
+ const t=trial,run=++expSerial
+ clearTimeout(expTimer);expJob?.abort()
+ const ctl=expJob=new AbortController()
+ $('expLocal').hidden=true;expSettings();expBusy('Считаю варианты…');$('expStats').textContent=''
+ if(!delay){
+  stopExpDrag();t.buffers=null
+  const image=t.image=t.spec.study?{width:576,height:346}:t.grid?expGridData():t.photo
+  $('expImage').width=image.width;$('expImage').height=image.height
+  expFrameFit();expDisplay()
+ }
+ expTimer=setTimeout(async()=>{
+  const {width:w,height:h,data}=t.image,items=expPatches(t),buffers=[],metrics=[]
+  try{
+   for(const {patch} of items){
+    const s={...t.state,...patch},key=String(t.grid)+JSON.stringify(patch)
+    let m=t.map
+    if(t.grid){
+     m={w:4,h:4,data:new Uint8Array(16)}
+     Object.assign(s,{mini:false,depth:true,dual:false,A:{...flatPlane([.5,.5]),shift:100},B:flatPlane([.5,.5]),aperture:2.8,fade:20,curve:100,near:100,far:100,blur:31,occlusion:100,lights:t.spec.key==='lights'?s.lights:4,inputBlur:0,haze:0,sat:0,contrast:0,warm:0,paint:0,detail:0,shadow:0})
+    }else if(!t.spec.study&&m&&s.mini)metrics.push(miniStats(s,m))
+    let c=t.cache.get(key)
+    if(!c){
+     const request=t.spec.study?{type:'street',key:t.spec.key,value:patch[t.spec.key]}:{type:'render',src:data,w,h,map:m,state:s}
+     const {out,horizon,depression}=await compute(request,[],ctl.signal)
+     if(run!==expSerial)return
+     c=document.createElement('canvas');c.width=w;c.height=h;c.horizon=horizon;c.depression=depression
+     c.getContext('2d').putImageData(new ImageData(out,w,h),0,0)
+     if(t.cache.size>=4)t.cache.delete(t.cache.keys().next().value)
+     t.cache.set(key,c)
+    }
+    buffers.push(c)
+   }
+   if(run!==expSerial)return
+   t.buffers=buffers;t.difference=null;expDisplay();expBusy('')
+   const identical=items[0].value===items[1].value
+   $('expStats').textContent=identical?'Значения совпадают. Измени параметр B.':metrics.length?'В резкости по оптике · '+metrics.map((v,i)=>(i?'B ':'A ')+(100*v.sharp).toFixed(1)+'%').join('  /  ')+(metrics.some(v=>v.approx)?' · приближение':'')+(metrics.some(v=>v.clip>.04)?' · часть пятен достигла предела':''):''
+   if(t.spec.study){
+    $('expStats').textContent=t.spec.key==='height'?buffers.map((c,i)=>(i?'B · ':'A · ')+'вниз '+c.depression.toFixed(1)+'°, горизонт '+(c.horizon<0?'выше кадра':Math.round(c.horizon*100)+'% от верха')).join(' / '):'Высота 18 м · 32 луча на пиксель · '+(t.spec.key==='sun'?'упрощённые тени на земле':'фокус на переходе')
+   }
+   if(identical)for(const b of $$('[data-apply]'))b.disabled=true
+  }catch(e){if(run===expSerial)expBusy(e.message)}
+ },delay)
+}
+function expChoose(spec,blind=false){
+ const t=trial
+ Object.assign(t,{spec,value:spec.initial,grid:false,reverse:blind&&Math.random()<.5,blind,judged:false,vote:{},side:'split',divider:.5,center:[.5,.5],zoom:1})
+ for(const b of $$('.vote button'))b.setAttribute('aria-pressed','false')
+ experimentDialog.querySelector('.expPanel').scrollTop=0
+ expRender()
+}
+function openExperiments(name){
+ if(!img||loading||exporting||experimentDialog.open)return
+ clearPointers()
+ if(cityJob||currentAI||completing){notify('Дождись завершения расчёта');return}
+ if(!sessionFrames.has(img))sessionFrames.set(img,++frameCounter)
+ const state=JSON.parse(JSON.stringify(S)),options=availableTrials(state,map)
+ trial={state,map,source:img,photo:readPixels(innerWidth<760?900:1200),options,cache:new Map()}
+ $('expMode').replaceChildren(...options.map(f=>new Option(f.title,f.key)))
+ experimentDialog.showModal()
+ expChoose(options.find(f=>f.key===name)||options[0])
+}
+experimentDialog.onclose=()=>{
+ if(experimentDialog.open)return
+ expSerial++;clearTimeout(expTimer);expJob?.abort();trial=null;stopExpDrag()
+ $('expImage').width=1;$('expImage').height=1
+}
+$('expStart').onclick=()=>openExperiments()
+$('pupilTest').onclick=()=>{openExperiments('catEye');if(trial)$('expGrid').click()}
+$('expMode').onchange=e=>expChoose(trial.options.find(f=>f.key===e.target.value))
+$('expValue').oninput=e=>{trial.value=+e.target.value;expRender(125)}
+$('expGrid').onclick=()=>{trial.grid=!trial.grid;trial.center=[.5,.5];trial.zoom=1;expRender()}
+for(const b of $$('[data-side]'))b.onclick=()=>{trial.side=b.dataset.side;expDisplay()}
+const expFrame=$('expFrame'),expPointers=new Map()
+let expDrag=null
+function stopExpDrag(){expPointers.clear();expDrag=null}
+function expWindow(){return windowAt(trial.zoom,trial.center,[.5,.5])}
+function expMove(scale,anchor,target){
+ const v=windowAt(scale,anchor,target)
+ trial.zoom=v.scale;trial.center=imagePoint([.5,.5],v)
+ expDisplay()
+}
+$('expZoom').onclick=()=>expMove(trial.zoom<2?2:trial.zoom<4?4:1,trial.center,[.5,.5])
+function expPairPosition(){
+ const [a,b]=expPointers.values()
+ return {gap:Math.max(1,distance(a,b)),pt:framePoint({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2},expFrame.getBoundingClientRect())}
+}
+expFrame.onpointerdown=e=>{
+ if(!trial?.buffers||expPointers.size>=2||e.button!==0)return
+ if(e.isTrusted)expFrame.setPointerCapture(e.pointerId)
+ expPointers.set(e.pointerId,e)
+ if(expPointers.size===2){
+  const {gap,pt}=expPairPosition()
+  expDrag={kind:'pinch',gap,anchor:imagePoint(pt,expWindow()),scale:trial.zoom}
+  return
+ }
+ const r=expFrame.getBoundingClientRect(),pt=framePoint(e,r)
+ const split=trial.side==='split'&&(trial.zoom===1||Math.abs(pt[0]-trial.divider)*r.width<=23)
+ expDrag={start:e,kind:split?'split':'pan',anchor:imagePoint(pt,expWindow())}
+}
+expFrame.onpointermove=e=>{
+ const d=expDrag
+ if(!d||!expPointers.has(e.pointerId)||!trial)return
+ expPointers.set(e.pointerId,e)
+ if(d.kind==='pinch'){
+  const {gap,pt}=expPairPosition()
+  expMove(d.scale*gap/d.gap,d.anchor,pt)
+  return
+ }
+ if(!d.moved&&distance(e,d.start)<4)return
+ d.moved=true
+ const pt=framePoint(e,expFrame.getBoundingClientRect())
+ if(d.kind==='pan')expMove(trial.zoom,d.anchor,pt)
+ else{trial.divider=bound(pt[0],.02,.98);expDisplay()}
+}
+expFrame.onpointerup=e=>{
+ if(!expDrag||!expPointers.has(e.pointerId)||!trial)return
+ if(expDrag.kind!=='pinch'&&!expDrag.moved){
+  const pt=framePoint(e,expFrame.getBoundingClientRect())
+  trial.center=pt;trial.zoom=trial.zoom===1?3:1;expDisplay()
+ }
+ stopExpDrag()
+}
+expFrame.onpointercancel=expFrame.onlostpointercapture=e=>{
+ if(expPointers.has(e.pointerId))stopExpDrag()
+}
+for(const b of $$('[data-apply]'))b.onclick=()=>{
+ const t=trial
+ if(!t||!t.buffers||t.blind||t.grid||t.spec.study||b.disabled)return
+ if(t.source!==img||t.map!==map||JSON.stringify(t.state)!==JSON.stringify(S)){
+  experimentDialog.close();notify('Кадр изменился. Открой сравнение ещё раз.');return
+ }
+ const patch=expPatches(t)[+b.dataset.apply].patch
+ experimentDialog.close()
+ if(JSON.stringify({...S,...patch})!==JSON.stringify(S)){remember();Object.assign(S,patch)}
+ resetTools();marks=before=showMap=geometryVisible=false;refresh()
+ if(tab==='color')effectRoom(['glow','shadow','detail','haze'].includes(t.spec.key))
+ notify(t.spec.title+' · применён '+(b.dataset.apply==='0'?'A':'B'))
+}
+$('expBlind').onclick=()=>{
+ const choices=trial.options.filter(f=>!f.study&&f!==trial.spec&&f.initial!==f.base)
+ expChoose(choices[Math.floor(Math.random()*choices.length)],true)
+}
+for(const group of $$('.vote'))for(const b of group.children)b.onclick=()=>{
+ trial.vote[group.dataset.vote]=b.textContent
+ for(const el of group.children)el.setAttribute('aria-pressed',String(el===b))
+ expBusy('')
+}
+$('expReveal').onclick=()=>{
+ const t=trial
+ if(!t?.blind||$('expReveal').disabled)return
+ t.blind=false;t.judged=true
+ const [a,b]=expPatches(t)
+ ballots.push([ballots.length+1,sessionFrames.get(t.source),t.spec.key,a.value,b.value,t.vote.scale,t.vote.real,t.photo.width,t.photo.height])
+ $('expResult').textContent='Больше похоже на макет · '+t.vote.scale+' / Естественнее · '+t.vote.real
+ expSettings();expDisplay();experimentDialog.querySelector('.expPanel').scrollTop=0
+}
+$('expCancel').onclick=()=>expChoose(trial.options[0])
+$('expCSV').onclick=()=>{
+ const rows=[['trial','frame','parameter','A','B','miniature','natural','preview_width','preview_height'],...ballots]
+ saveFile(new Blob(['\uFEFF'+rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'tiltlab-ratings.csv')
+}
+function effectRoom(air){
+ press('effectTone',!air);press('effectAir',air)
+ $('effectColor').hidden=air;$('effectLight').hidden=!air
+}
+$('effectTone').onclick=()=>effectRoom(false)
+$('effectAir').onclick=()=>effectRoom(true)
+$('airReset').onclick=()=>{
+ if(!S.haze&&!S.detail&&!S.glow&&!S.shadow)return
+ remember();Object.assign(S,{haze:0,detail:0,glow:0,shadow:0});refresh()
+}
+$('openExperiment').onclick=()=>openExperiments($('effectLight').hidden?'paint':map?'haze':'glow')
 
 // Object coordinates in the vertical section: Z normal to the sensor,
 // Y down along the sensor. The centre ray remains focused through B.

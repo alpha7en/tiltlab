@@ -37,10 +37,12 @@ function gotoWorkspace(next,at){
 for(const b of $$('[data-start]'))b.onclick=()=>{workspace=b.dataset.start;paintMode()}
 for(const b of $$('[data-work]'))b.onclick=()=>gotoWorkspace(b.dataset.work)
 $('goLab').onclick=()=>{
- const dest=tab==='color'?'depth':tab
+ const dest=tab==='color'?(map?'lens':'depth'):tab
  if(dest==='depth')rooms.depth=map?'cards':'ai'
- if(dest==='lens')rooms.lens='test'
+ if(dest==='lens')rooms.lens=tab==='color'?'bokeh':'test'
+ const from=tab
  gotoWorkspace('lab',dest)
+ if(from==='color'&&dest==='lens')chooseRoom('bokeh')
 }
 $('autoManual').onclick=()=>gotoWorkspace('manual',map?'focus':'depth')
 $('autoCancel').onclick=()=>{autoPending=null;$('aiCancel').click()}
@@ -189,7 +191,7 @@ function workLens(labMode){
  showSelector('#lensSliders,#lensSliders~p:not(#legacyInfo),#lensSliders~label',bokeh||base&&!S.mini)
  showSelector('#wrapblur,#wrapnear,#wrapfar,#wrapcurve,#wrapfade',!bokeh)
  showSelector('#wrapocclusion,#wrapreveal,#wraplights,#lensSliders~p:not(#legacyInfo),#lensSliders~label',bokeh)
- showPart('radiusNote',bokeh)
+ showPart('pupilControls',bokeh);showPart('radiusNote',bokeh)
 }
 function intentText(){
  if(view.pan)return 'Чтобы вернуться к правке, выключи «Двигать»'
@@ -214,10 +216,11 @@ function intentText(){
 function workflowUI(){
  const auto=workspace==='auto',labMode=workspace==='lab'
  $('autoPane').hidden=!auto
+ $('expStart').hidden=!labMode
  const valid=tab==='color'||tab==='depth'||!!map
  wb.dataset.step=tab
  $('mapNotice').hidden=true
- $('workTitle').textContent=auto?(cityPlan?'Варианты фокуса':'Автоподбор'):({depth:'Карта глубины',focus:'Ручной фокус',lens:'Оптика',color:'Цвет и свет'})[tab]
+ $('workTitle').textContent=auto?(cityPlan?'Варианты фокуса':'Автоподбор'):({depth:'Карта глубины',focus:'Ручной фокус',lens:'Оптика',color:'Эффекты'})[tab]
  $('workSettings').textContent=!map?'Без глубины':(S.mini?S.focal+' мм · ƒ/'+S.aperture+' · 1∶'+Math.min(S.scale,safeScale(S,sceneRange(S,map))):'Свободная кривая · '+S.blur+' px')+(S.dual?' · A + B':'')
  $('intent').textContent=intentText()
  $('screen').setAttribute('aria-label',$('intent').textContent)
@@ -228,7 +231,7 @@ function workflowUI(){
  showPart('needDepth',!auto&&!valid)
  showPart('signal',!auto&&tab==='depth')
  showPart('goLab',!labMode)
- $('goLab').textContent=({depth:'Источники и сравнение карт',focus:'Вторая плоскость и облако точек',lens:'Замер и настройка боке',color:'Инструменты глубины'})[tab]+' →'
+ $('goLab').textContent=({depth:'Источники и сравнение карт',focus:'Вторая плоскость и облако точек',lens:'Замер и настройка боке',color:map?'Форма боке и огни':'Создать карту глубины'})[tab]+' →'
  labNavigation()
  if(auto)autoState()
  else if(tab==='focus')workFocus(labMode)

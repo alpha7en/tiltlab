@@ -70,6 +70,8 @@ function stepName(s,prev){
   const p=s[s.active]
   return p.rule==='three'?'Плоскость по трём точкам':p.rule==='exclude'?'Отделение фона':p.pins?'Опоры и наклон':'Положение фокуса'
  }
+ if(changed('haze','glow','detail','shadow'))return 'Свет и среда'
+ if(changed('catEye','iris','blades','rotation','inputBlur'))return 'Форма боке'
  if(changed('paint','sat','contrast','warm','lights'))return 'Цвет и свет'
  if(changed('scale','anchors','front','rear'))return 'Масштаб и дистанции'
  return 'Оптика и боке'

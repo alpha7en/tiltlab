@@ -1,5 +1,6 @@
 self.onmessage=({data:m})=>{
  try {
+   if(m.type==='street'){const v=streetStudy(m.key,m.value);self.postMessage(v,[v.out.buffer]);return}
    if(m.type==='city'){self.postMessage(cityPreviews(m.map,m.pic,m.state,m.anchor));return}
    if(m.type==='complete')self.postMessage(completeDepth(m.sgm,m.net,m.factory,m.strict));else if(m.type==='dense')self.postMessage(denseOppo(m.pair,m.T,m.base));else if(m.type==='rectified')self.postMessage(rectifiedMap(m.a,m.b,m.w,m.h));else if(m.type==='scan'){
      const blocks=directory(m.bytes);

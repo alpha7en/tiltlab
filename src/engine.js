@@ -169,6 +169,105 @@ const linear=new Float32Array(256),gamma=new Uint8ClampedArray(8193);
 for(let i=0;i<256;i++){const x=i/255;linear[i]=x<.04045?x/12.92:((x+.055)/1.055)**2.4}
 for(let i=0;i<=8192;i++){const x=i/8192;gamma[i]=255*(x<.0031308?12.92*x:1.055*x**(1/2.4)-.055)}
 function encode(value){return gamma[Math.min(8192,Math.max(0,Math.round(value*8192)))]}
+// A convex aperture has one continuous illuminated interval per scanline.
+// Off-axis pupil: intersect two disks separated along the field radius.
+// Normalise each clipped shape, keeping vignetting independent of shape.
+function pupilRows(r,shape,blades,rotation,shift,angle){
+ const edges=new Int16Array(2*(2*r+1)),sides=[]
+ const a=shift*r*Math.cos(angle),b=shift*r*Math.sin(angle)
+ if(shape==='blades'){
+  const h=r*Math.cos(Math.PI/blades)
+  for(let k=0;k<blades;k++){
+   const t=rotation+2*Math.PI*k/blades
+   sides.push([Math.cos(t),Math.sin(t),h])
+  }
+ }
+ let area=0
+ for(let y=-r;y<=r;y++){
+  let lo=-r,hi=r
+  if(shape==='hex'){
+   hi=Math.min((r+.3)*.866,(r+.3-Math.abs(y))*1.732);lo=-hi
+  }
+  for(const [x1,y1,h] of sides){
+   const q=h-y*y1
+   if(Math.abs(x1)<1e-9){if(q<0){lo=1;hi=0}}
+   else if(x1>0)hi=Math.min(hi,q/x1)
+   else lo=Math.max(lo,q/x1)
+  }
+  if(shift||shape==='disk'){
+   for(const sign of [-1,1]){
+    const d=r*r-(y-sign*b)**2
+    if(d<0){lo=1;hi=0;break}
+    const q=Math.sqrt(d)
+    lo=Math.max(lo,sign*a-q);hi=Math.min(hi,sign*a+q)
+   }
+  }
+  const i=2*(y+r)
+  lo=Math.ceil(lo-1e-8);hi=Math.floor(hi+1e-8)
+  edges[i]=lo;edges[i+1]=hi
+  area+=Math.max(0,hi-lo+1)
+ }
+ return {edges,area}
+}
+function pupilAtlas(s,w,h){
+ const cache=new Map(),size=Math.hypot(w,h),strength=(s.catEye||0)/100
+ const blades=s.blades||7,rotation=(s.rotation||0)*Math.PI/180
+ let bytes=0
+ return (r,x,y)=>{
+  const dx=(2*x-1)*w,dy=(2*y-1)*h
+  const step=strength?Math.round(10*strength*Math.hypot(dx,dy)/size):0
+  if(!step&&s.iris!=='blades')return null
+  const turn=step?(Math.round(Math.atan2(dy,dx)*32/Math.PI)+32)%32:0
+  const id=(r*11+step)*32+turn
+  let entry=cache.get(id)
+  if(!entry){
+   if(bytes>8*1024*1024){cache.clear();bytes=0}
+   entry=pupilRows(r,s.iris,blades,rotation,step*.062,turn*Math.PI/32)
+   bytes+=entry.edges.byteLength+80;cache.set(id,entry)
+  }
+  return entry
+ }
+}
+// Three box passes on a bounded-size linear-light image. Splitting a
+// fraction of the light from bright pixels gives an optional soft halo.
+function softField(src,w,h,glow){
+ const scale=Math.min(1,(glow?320:640)/Math.max(w,h))
+ const W=Math.max(1,Math.round(scale*w)),H=Math.max(1,Math.round(scale*h))
+ const n=glow?3:1,r=Math.max(1,Math.round(Math.max(W,H)*(glow?.009:.003)))
+ const field=new Float32Array(W*H*n),tmp=new Float32Array(field.length)
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  const x0=Math.floor(i*w/W),x1=Math.floor((i+1)*w/W),y0=Math.floor(j*h/H),y1=Math.floor((j+1)*h/H)
+  const k=(j*W+i)*n,weight=1/((x1-x0)*(y1-y0))
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+   const p=4*(y*w+x),R=linear[src[p]],G=linear[src[p+1]],B=linear[src[p+2]]
+   const l=.2126*R+.7152*G+.0722*B
+   if(glow){
+    const a=haloShare(l)*weight
+    field[k]+=R*a;field[k+1]+=G*a;field[k+2]+=B*a
+   }else field[k]+=l*weight
+  }
+ }
+ function pass(from,to,count,length,step,row){
+  for(let y=0;y<count;y++)for(let c=0;c<n;c++){
+   let sum=0
+   const start=y*row+c
+   for(let x=-r;x<=r;x++)sum+=from[start+Math.max(0,Math.min(length-1,x))*step]
+   for(let x=0;x<length;x++){
+    to[start+x*step]=sum/(2*r+1)
+    sum+=from[start+Math.min(length-1,x+r+1)*step]-from[start+Math.max(0,x-r)*step]
+   }
+  }
+ }
+ for(let j=0;j<3;j++){pass(field,tmp,H,W,n,W*n);pass(tmp,field,W,H,W*n,n)}
+ return (x,y,c=0)=>{
+  const u=Math.max(0,Math.min(W-1,x*W-.5)),v=Math.max(0,Math.min(H-1,y*H-.5))
+  const i=Math.floor(u),j=Math.floor(v),p=(j*W+i)*n+c,a=u-i,b=v-j
+  const dx=i<W-1?n:0,dy=j<H-1?W*n:0
+  return (1-b)*((1-a)*field[p]+a*field[p+dx])+b*((1-a)*field[p+dy]+a*field[p+dy+dx])
+ }
+}
+function haloShare(l){return Math.max(0,Math.min(1,(l-.33)/.55))}
+function addedRadius(r,baseline){return Math.sqrt(Math.max(0,r*r-baseline*baseline))}
 function render(src,w,h,map,s,progress=()=>{}){
  const N=w*h,res=new Uint8ClampedArray(N*4),long=Math.max(w,h),use=!!(s.depth&&map);
  const pixels=use?radiusScale(w,h,s):0,maxR=Math.ceil(pixels),layers=use&&maxR?7:1;
@@ -176,6 +275,10 @@ function render(src,w,h,map,s,progress=()=>{}){
  const extra=2**(s.lights||0)-1;
  const ct=1+s.contrast/100,sat=1+s.sat/100,temp=s.warm*.42;
  const paint=(s.paint||0)/100;
+ const atlas=use&&(s.catEye||s.iris==='blades')?pupilAtlas(s,w,h):null
+ const baseBlur=(s.inputBlur||0)*long/1000
+ const haze=use?(s.haze||0)/100:0,shadow=(s.shadow||0)/100,detail=(s.detail||0)/100,glow=(s.glow||0)*.0045
+ const lightField=glow?softField(src,w,h,true):null,local=detail?softField(src,w,h,false):null
  const ring=2*maxR+1;
  // Identical output columns, bounded scanline memory. Each tile sees all
  // contributing sources, including a full blur radius beyond both sides.
@@ -226,9 +329,23 @@ function render(src,w,h,map,s,progress=()=>{}){
       z=(1-t)*(dmap[Y+X]*(1-u)+dmap[Y+X2]*u)+t*(dmap[Y2+X]*(1-u)+dmap[Y2+X2]*u);
       delta=coc(nx,ny,z);
     }
-    const exact=pixels*Math.abs(delta)
+    const raw=pixels*Math.abs(delta),exact=baseBlur?addedRadius(raw,baseBlur):raw
     // Optional scene-referred highlight estimate. The kernel mass stays one.
-    const a0=linear[src[index]],a1=linear[src[index+1]],a2=linear[src[index+2]]
+    let a0=linear[src[index]],a1=linear[src[index+1]],a2=linear[src[index+2]]
+    if(shadow||detail||glow){
+     const L=.2126*a0+.7152*a1+.0722*a2
+     const gain=(shadow?2**(shadow*1.6*(1-L)**4):1)*
+       (local?1+detail*Math.tanh((L-local(nx,ny))/(.035+L))*.85:1)
+     const keep=gain-glow*haloShare(L)
+     a0=Math.max(0,a0*keep);a1=Math.max(0,a1*keep);a2=Math.max(0,a2*keep)
+     if(lightField){a0+=glow*lightField(nx,ny);a1+=glow*lightField(nx,ny,1);a2+=glow*lightField(nx,ny,2)}
+    }
+    if(haze){
+     // Map-relative atmospheric veil. Negative intensity is a bounded
+     // contrast correction, not a recovery of measured scene radiance.
+     const t=Math.exp(-haze*.72*(1-z)**2)
+     a0=Math.max(0,a0*t+.65*(1-t));a1=Math.max(0,a1*t+.73*(1-t));a2=Math.max(0,a2*t+.84*(1-t))
+    }
     let light=1
     if(extra&&exact>.5){
      const v=Math.max(0,Math.min(1,(.2126*a0+.7152*a1+.0722*a2-.68)/.31))
@@ -237,13 +354,15 @@ function render(src,w,h,map,s,progress=()=>{}){
     const bin=Math.round(precision*exact),part=fraction[bin]
     for(let step=0;step<=(part>0?1:0);step++){
     const id=kernel[bin]+step,line=span[id],r=line.length>>1;
-    const alpha=weight[id]*(step?part:1-part),rr=a0*light*alpha,gg=a1*light*alpha,bb=a2*light*alpha;
+    const pupil=atlas&&r>=2?atlas(r,nx,ny):null
+    const alpha=(pupil?1/pupil.area:weight[id])*(step?part:1-part),rr=a0*light*alpha,gg=a1*light*alpha,bb=a2*light*alpha;
     const level=Math.min(layers-1,Math.floor(z*layers))*(w+1)*4;
     let p=(Math.max(0,row-r)%ring)*stride;
     const jmax=Math.min(h-row-1,r);
     for(let j=Math.max(-row,-r);j<=jmax;j++){
-      const extent=line[j+r];if(x+extent<0||x-extent>=w){p+=stride;if(p>=accum.length)p=0;continue}
-      const lo=p+level+Math.max(0,x-extent)*4,hi=p+level+Math.min(w,x+1+extent)*4;
+      const k=j+r,left=pupil?pupil.edges[k*2]:-line[k],right=pupil?pupil.edges[k*2+1]:line[k]
+      if(left>right||x+right<0||x+left>=w){p+=stride;if(p>=accum.length)p=0;continue}
+      const lo=p+level+Math.max(0,x+left)*4,hi=p+level+Math.min(w,x+1+right)*4;
       accum[lo]+=rr;accum[lo+1]+=gg;accum[lo+2]+=bb;accum[lo+3]+=alpha;
       accum[hi]-=rr;accum[hi+1]-=gg;accum[hi+2]-=bb;accum[hi+3]-=alpha;
       p+=stride;if(p>=accum.length)p=0;
@@ -270,7 +389,7 @@ function render(src,w,h,map,s,progress=()=>{}){
     if(s.reveal>0&&s.occlusion>0&&use&&W<.995&&W>0.0001){
      const X=origin+x,nx=(X+.5)/full,ny=(y+.5)/h;
      const z=dmap[Math.floor(ny*map.h)*map.w+Math.floor(nx*map.w)];
-     const radius=pixels*coc(nx,ny,z),limit=Math.ceil(radius);
+     const raw=pixels*coc(nx,ny,z),radius=raw>0&&baseBlur?addedRadius(raw,baseBlur):raw,limit=Math.ceil(radius);
      if(radius>=1&&X>=limit&&X<full-limit&&y>=limit&&y<h-limit){
       let cr=0,cg=0,cb=0,norm=0,closest=0;
       for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
@@ -334,4 +453,24 @@ function render(src,w,h,map,s,progress=()=>{}){
  }
  }
  return res;
+}
+
+// Local geometric focus diagnostic. The square is in sensor coordinates;
+// clip it at image boundaries instead of repeating edge pixels.
+function focusPatch(s,m,pt,percent=5){
+ const radius=radiusAt(s,m),d=percent*Math.max(m.w,m.h)/200
+ const x0=Math.max(0,pt[0]-d/m.w),y0=Math.max(0,pt[1]-d/m.h)
+ const x1=Math.min(1,pt[0]+d/m.w),y1=Math.min(1,pt[1]+d/m.h)
+ const radii=[],z=[]
+ let jump=0,hits=0
+ for(let j=0;j<17;j++)for(let i=0;i<17;i++){
+  const x=x0+(x1-x0)*(i+.5)/17,y=y0+(y1-y0)*(j+.5)/17
+  const value=bilinear(m,x,y),r=Math.abs(radius(x,y,value))
+  if(i)jump=Math.max(jump,Math.abs(value-z.at(-1)))
+  if(j)jump=Math.max(jump,Math.abs(value-z.at(-17)))
+  z.push(value);radii.push(r)
+  if(isSharp(r))hits++
+ }
+ radii.sort((a,b)=>a-b)
+ return {box:[x0,y0,x1,y1],p90:radii[260],share:hits/289,jump}
 }

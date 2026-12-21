@@ -9,6 +9,7 @@ function pivotControls(){
  if(!ok||!marks||showMap)pivotPicking=-1
  press('pivotDiff',pivotDiff)
  if(!ok)return
+ inspectPins()
  const physical=S.mini,report=physical?pivotReport(map,S,p):null
  const r=pt=>physical?report.r(pt):Math.abs(radiusAt({...S,A:p,dual:false},map)(...pt,median(map,...pt)))
  const radii=pins.map(r)
@@ -111,3 +112,22 @@ function pivotDemo(id,k){
  $('guides').open=false;$('pivotPanel').open=true
  selectTab('focus');marks=false;refresh()
 }
+function inspectPins(){
+ const el=$('patchList')
+ if(!$('patchPanel').open||!active().pins||!map)return
+ const state={...S,A:active(),dual:false}
+ el.replaceChildren()
+ const size=+$('patchSize').value
+ $('patchRead').textContent=size+'%'
+ $('patchSize').style.setProperty('--pct',(size-1)*100/14+'%')
+ active().pins.forEach((p,i)=>{
+  const {share,p90,jump}=focusPatch(state,map,p,size)
+  const row=document.createElement('button')
+  row.textContent=(i+1)+' · '+Math.round(100*share)+'% резко · R90 '+pivotFormat(p90)+(jump>.09?' · скачок':'')
+  row.title='Приблизить точку '+(i+1);row.className='soft full'
+  row.onclick=()=>{focusView(true);setWindow(Math.min(8,36/size),p)}
+  el.append(row)
+ })
+}
+$('patchPanel').ontoggle=()=>{inspectPins();if($('patchPanel').open&&active().pins&&tab==='focus')focusView(true);else overlay()}
+$('patchSize').oninput=()=>{inspectPins();overlay()}
