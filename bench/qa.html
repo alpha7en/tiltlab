@@ -21,7 +21,7 @@ async function test(width,height,query){
  }
  if(query.includes('guide')){
   const ready=()=>until(()=>!$('studyBusy').textContent&&$('studyMetric').textContent)
-  for(let n=1;n<=11;n++){
+  for(let n=1;n<=15;n++){
    await ready();fits()
    const radii=[]
    for(const button of $('studyChoices').children){
@@ -29,6 +29,11 @@ async function test(width,height,query){
      button.click();await ready()
      if(n===11)radii.push(Number($('studyMetric').textContent.split('R = ')[1].split(' ')[0]))
     }
+   }
+   if(n>=12){
+    assert($('studyRadii').textContent.includes('3 →'),'no radii')
+    assert($('studyOpen').href.includes('variant=2'),'wrong deep link')
+    log($('studyTitle').textContent+' '+$('studyRadii').textContent)
    }
    if(n===1){
     click('lifeSize');await ready();assert($('studyMetric').textContent.includes('1∶1 '),'scale 1')
@@ -67,8 +72,42 @@ async function test(width,height,query){
    if(n===5){for(const [x,y] of [[.18,.49],[.36,.41],[.28,.34]]){tap(x,y);await ready()}}
    $('studyAnswer').open=true;$('studyTheory').open=true;fits()
    log(width+' гл. '+n+' '+$('studyMetric').textContent)
-   if(n<11)click('studyNext')
+   if(n<15)click('studyNext')
   }
+  return
+ }
+ if(query.includes('case=')){
+  await until(()=>$('pivotPanel').open&&!$('pivotTools').hidden)
+  fits()
+  const R=j=>Number($('pivotPin'+j).textContent.split(' · ')[1].replace(',','.'))
+  const locked=()=>assert(R(0)===0&&R(1)===0,'pins drifted')
+  locked();assert(R(2)>=4,'third target')
+  click('pivotFit3');locked();assert(R(2)===0,'fit')
+  click('pivotZero');assert(R(1)>1,'zero')
+  click('pivotX');locked();click('pivotY');locked()
+  click('pivotDiff');assert($('badge').textContent.includes('Изменения'),'difference')
+  for(const v of [5,-15,55]){
+   $('pivotTurn').value=v;$('pivotTurn').dispatchEvent(new w.Event('input'));locked()
+  }
+  $('pivotTurn').dispatchEvent(new w.Event('change'))
+  click('pivotSeparate');locked();assert(R(2)>=4,'separate')
+  click('undo');locked();assert(R(2)<4,'undo separate')
+  $('pivotGoal').value=2;$('pivotGoal').dispatchEvent(new w.Event('input'))
+  click('pivotSeparate');locked();assert(R(2)>=2&&R(2)<2.1,'adjustable target')
+  click('pivotMask');fits()
+  function place(x,y){
+   const r=$('frame').getBoundingClientRect()
+   $('frame').dispatchEvent(new w.PointerEvent('pointerdown',{isPrimary:true,clientX:r.left+x*r.width,clientY:r.top+y*r.height,bubbles:true}))
+  }
+  click('two');place(.13,.72);place(.44,.51)
+  assert(!$('pivotTools').hidden&&$('pivotFit3').disabled,'new pair')
+  locked()
+  click('pivotPin2');place(.31,.34);locked()
+  assert(!$('pivotFit3').disabled,'new probe')
+  click('pivotFit3');locked();assert(R(2)===0,'fit probe')
+  click('pivotPin2');place(.55,.9);locked();assert(R(2)>0,'probe moved plane')
+  click('pivotPhoto')
+  log(width+' поворот и фон OK')
   return
  }
  await until(()=>$('guides').open);fits()
@@ -89,5 +128,5 @@ async function test(width,height,query){
  const pic=new w.Image();pic.src=$('download').href;await pic.decode()
  log('JPEG '+pic.naturalWidth+' × '+pic.naturalHeight+' OK')
 }
-(async()=>{for(let [w,h] of [[393,852],[1360,870]]){await test(w,h,'example=facade');await test(w,h,'guide=1')}log('ALL OK')})().catch(e=>log('Ошибка '+e+' '+e.stack))
+(async()=>{for(let [w,h] of [[393,852],[1360,870]]){await test(w,h,'example=street&case=cars&variant=2');await test(w,h,'example=facade');await test(w,h,'guide=1')}log('ALL OK')})().catch(e=>log('Ошибка '+e+' '+e.stack))
 </script>

@@ -238,3 +238,20 @@ body.big #stage{height:100dvh!important}
 @media(max-width:860px){#course .diagram #studyImage{max-height:31svh}#angleLabel{display:block}}
 #scalePair{margin-bottom:12px;background:#24272d}#scalePair button{font-size:14px}
 #scalePair button[aria-pressed=true]{background:#394340;color:#9af5da}
+#pivotPanel{background:#202328;border:1px solid #3b4147;border-radius:14px;margin:10px 0;padding:12px}
+#pivotPanel>summary{color:#ffd38b;font-size:15px}
+#pivotPanel p{line-height:1.45;margin:10px 0;color:#cbced5}
+#pivotPanel #pivotSummary,#pinReadout button.inFocus{color:#8de9d1}
+#pivotPanel .methods{gap:2px;margin:8px 0}
+#pivotPanel .methods button{white-space:normal;line-height:1.2;padding:4px 2px}
+#pivotPanel .sliderHead{margin-top:14px;font-size:13px}
+#pivotPanel .courseLink{margin:6px 0 0}
+#pivotTools details summary{font-size:12px;color:#bbb}
+#pivotPanel button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--gold)}
+#legend.pivot i{background:linear-gradient(90deg,#ff6e99,#51545c,#4ef4c4)}
+.angleChapters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-10px 0 18px;font-size:13px}
+.angleChapters b{margin-right:10px}
+.angleChapters a{padding:7px 10px;border-radius:8px;background:#272a2e;color:#f6ca80;text-decoration:none}
+.angleChapters a[aria-current=page]{background:#ffbf50;color:#17181b}
+#studyRadii{margin:5px auto;text-align:center;font:13px/1.45 ui-monospace,monospace;color:#f9ce87;white-space:pre-wrap}
+@media(max-width:860px){.angleChapters{margin:6px 0;font-size:12px}.angleChapters b{width:100%}.angleChapters a{padding:6px}#studyRadii{font-size:11px}}

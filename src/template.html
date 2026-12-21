@@ -30,7 +30,7 @@
 <button id="open" class="soft"><svg><use href="#i-open"/></svg>Открыть</button>
 <button id="save" class="gold" disabled><svg><use href="#i-save"/></svg>Экспорт</button>
 </header>
-<section id="intro" hidden><div class="welcome"><svg><use href="#i-depth"/></svg><h1>Выбери кадр</h1><p>Открой оригинал портрета OPPO или обычное фото. Снимки обрабатываются на устройстве.</p><button id="choose" class="gold full">Выбрать фотографию</button><button id="cityDemo" class="soft full">Примеры фокуса на Праге</button><a class="courseLink" href="?guide=1" target="_blank" rel="noopener">Как снять миниатюру · практикум ↗</a><small>Фото © Carlos Delgado · CC BY-SA 3.0</small><p id="installInfo" role="status"></p><button class="soft full" id="install" hidden>Установить Tiltlab</button></div></section>
+<section id="intro" hidden><div class="welcome"><svg><use href="#i-depth"/></svg><h1>Выбери кадр</h1><p>Открой оригинал портрета OPPO или обычное фото. Снимки обрабатываются на устройстве.</p><button id="choose" class="gold full">Выбрать фотографию</button><button id="cityDemo" class="soft full">Примеры фокуса на Праге</button><a class="courseLink" href="?guide=1" target="_blank" rel="noopener">Практикум по оптике ↗</a><small>Фото © Carlos Delgado · CC BY-SA 3.0</small><p id="installInfo" role="status"></p><button class="soft full" id="install" hidden>Установить Tiltlab</button></div></section>
 <main id="workbench" hidden>
 <section class="studio">
 <div id="stage">
@@ -63,11 +63,40 @@
 <div id="cityCards"></div><p class="hint" id="cityWhy"></p>
 <div class="methods"><button id="cityLines">Геометрия</button><button id="cityMask">Резкость</button><button id="cityResult">Результат</button></div>
 <p class="hint" id="cityEvidence" hidden></p>
-</div><a class="courseLink" href="?guide=1" target="_blank" rel="noopener">Как снять миниатюру · практикум ↗</a>
+</div><a class="courseLink" href="?guide=1" target="_blank" rel="noopener">Практикум по оптике ↗</a>
 <div class="pair"><button id="planeA">Плоскость A</button><button id="planeB">+ Плоскость B</button><button id="dropB" hidden title="Убрать вторую плоскость">×</button></div>
 <div class="methods">
 <button id="single">Точка</button><button id="two">2 точки</button><button id="three">3 точки</button><button id="region">Область</button></div>
 <p class="hint" id="probe"></p>
+<details id="pivotPanel" class="inspect">
+ <summary>Наклон вокруг двух точек</summary>
+ <div id="pivotIntro">
+  <p>Отметь две детали, которые должны остаться резкими. Третьей точкой можно измерить фон и вывести его из резкости.</p>
+  <button class="soft full" id="pivotStart">Отметить две детали</button>
+ </div>
+ <div id="pivotTools" hidden>
+  <p id="pivotSummary"></p>
+  <div class="methods" id="pinReadout"><button id="pivotPin0"></button><button id="pivotPin1"></button><button id="pivotPin2"></button></div>
+  <p id="pivotHint" role="status"></p>
+  <div class="methods"><button id="pivotZero">Параллельно</button><button id="pivotX">Боковой</button><button id="pivotY">Вертикальный</button></div>
+  <div class="sliderHead"><span id="pivotTurnLabel"></span><output id="pivotRead"></output></div>
+  <input type="range" id="pivotTurn" min="-300" max="300" step="0.1" value="0" aria-label="Поворот вокруг прямой через точки 1 и 2">
+  <div class="pair"><button id="pivotFit2">По двум</button><button id="pivotFit3">По трём</button></div>
+  <div id="pivotTarget">
+   <div class="sliderHead"><label for="pivotGoal">Мин. радиус в точке 3</label><output id="pivotGoalRead" for="pivotGoal"></output></div>
+   <input type="range" id="pivotGoal" min="1" max="12" step="0.5" value="4">
+  </div>
+  <button id="pivotSeparate" class="gold full">Оставить 1 и 2, размыть 3</button>
+  <div class="methods"><button id="pivotPhoto">Фото</button><button id="pivotMask">Резкость</button><button id="pivotDiff">Изменения</button></div>
+  <details><summary>Как управлять наклоном</summary>
+   <p>«По двум» выбирает минимальный градиент обратной глубины. Ползунок вращает плоскость вокруг этих опор. Его значение — поперечный перепад близости на длинную сторону кадра. Углы показаны выше для оптики «Миниатюра».</p>
+   <p>«Боковой» меняет фокус только слева направо, «Вертикальный» — сверху вниз. «Параллельно» оставляет точку 1. Ползунок снова фиксирует обе опоры. Замена первой или второй точки сбрасывает поворот, третья служит для замера до нажатия кнопки.</p>
+   <p>Авторазмытие ищет заданный радиус или больше (по умолчанию 4 px / 1000) в точке 3 при наклоне объектива до 15°. Оценивается активная плоскость. Вторая плоскость может снова сделать фон резким.</p>
+  </details>
+ </div>
+ <a class="courseLink" target="_blank" rel="noopener" href="?guide=12">Когда и зачем наклонять · 4 разбора ↗</a>
+</details>
+
 <div class="pair"><button id="smartFocus">Подобрать фокус</button><button id="flat">Выровнять</button></div>
 <div id="variants" hidden><div class="pair"><button id="tryFlat">Без наклона</button><button id="tryTilt">С наклоном</button></div><p id="stats" class="hint"></p></div>
 <div class="pair"><button id="focusMask">Резкость</button><button id="focusResult">Результат</button></div>
@@ -215,7 +244,7 @@
 <div id="cityWait" hidden role="status">Ищу опоры на фото… <button id="cancelCity">Отменить</button></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="help"><div class="title"><h2>Как пользоваться</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
-<a class="courseLink" href="?guide=1" target="_blank" rel="noopener">Как снять миниатюру · практикум ↗</a><p>Открой оригинал или демонстрационную фотографию. Все расчёты выполняются на устройстве. Файлы моделей кэшируются браузером. <a href="./LICENSES.txt" target="_blank" rel="noopener">Лицензии</a></p>
+<a class="courseLink" href="?guide=1" target="_blank" rel="noopener">Практикум по оптике ↗</a><p>Открой оригинал или демонстрационную фотографию. Все расчёты выполняются на устройстве. Файлы моделей кэшируются браузером. <a href="./LICENSES.txt" target="_blank" rel="noopener">Лицензии</a></p>
 <p>1. Выбери карту. «Сравнить» даёт подвижную границу, «Разница» показывает расхождения на общей шкале, «Опора» — где есть данные для локального уточнения. Тапни по фото, чтобы сравнить числа. Для выбора отдельной карты нажми «Взять карту». «Автосмесь» снижает вклад сильно расходящихся оценок.</p>
 <p>В «Авто · город» редактор ищет участок земли, линии перспективы и локальные плоскости. Сравни карточки, проверь опоры кнопкой «Геометрия». Для привязки к детали сначала коснись фото, затем выбери «Через мою точку». Подбор включит одну плоскость A и подберёт масштаб. Для быстрого результата открой «Карта» → «Миниатюра · авто». При отсутствии глубины нажми «Построить карту». Автомасштаб подбирает размытие вокруг выбранного объекта. Коснись фото для перефокусировки.</p><p>2. Укажи объект одним касанием и нажми «Подобрать фокус» или обведи область. Две точки задают минимальный наклон через обе глубины, три определяют плоскость. «Резкость» показывает эффект в ориентации кадра. Зона бирюзового цвета соответствует радиусу меньше 0,6 пикселя на 1000 пикселей длинной стороны. Порог используется только для оценки. Чтобы расширить резкость в «Миниатюре», увеличь число f или уменьши масштаб.</p>
 <p>Щёлкни по объекту. Настрой наклон и сдвиг или укажи три точки на разных частях объекта. Наклон X и Y задаёт изменение близости на ширину и высоту кадра в процентных пунктах. Карту можно посмотреть кнопкой под фото.</p>

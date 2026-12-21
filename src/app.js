@@ -116,7 +116,7 @@ function sync(){
  press('guard',S.guard);$('guard').hidden=!sources.oppo;
  $('guard').textContent=S.guard?'Защита OPPO включена':'Обычное смешивание';
  $('weights').textContent=S.guard&&sources.oppo&&S.oppo?'Стерео корректирует OPPO локально. Сила зависит от отношения весов стерео и OPPO до 1. Вклад других карт снижается при расхождении.':'Веса нормируются с учётом опоры. При пропусках используется базовая карта.';
- panelState();miniUpdate();plot();readBlur();guideUI();cityControls()
+ panelState();miniUpdate();plot();readBlur();guideUI();cityControls();pivotControls()
  $('focusCriterion').textContent=S.mini?'Миниатюра · ƒ/'+S.aperture+' · бирюза при радиусе < 0,6 px на 1000. Для большей глубины резкости увеличь число ƒ в «Оптике».':'Свободная кривая · бирюза при радиусе < 0,6 px на 1000. Порог влияет только на подсветку.'
  $('wrapaperture').querySelector('span').textContent=S.mini?'Диафрагма':'Переход · условная диафрагма'
 }
@@ -180,6 +180,11 @@ function overlay(){
   if(!pinning)return
  }
  if(!showMap)drawCity(g,w,h)
+ if(tab==='focus'&&active().pins&&marks&&!three&&$('pivotPanel').open&&!showMap){
+  const [a,b]=active().pins
+  g.save();g.strokeStyle='#fff9';g.setLineDash([9,9]);g.beginPath()
+  g.moveTo(a[0]*w,a[1]*h);g.lineTo(b[0]*w,b[1]*h);g.stroke();g.restore()
+ }
  if(tab==='focus'&&(rectStart||selection)){
   const [a,b,c,d]=rectStart?[...rectStart,...rectEnd]:selection;
   g.strokeStyle='#ffc260';g.setLineDash([10,6]);g.strokeRect(a*w,b*h,(c-a)*w,(d-b)*h);g.setLineDash([])
@@ -195,9 +200,16 @@ function display(){
  if(showMap&&map&&!before){drawLab();return}
  if(marks&&map&&!before){
   let w=can.width=preview.width,h=can.height=preview.height,im=ctx.createImageData(w,h),px=im.data,coc=optics(S,map);
+  const diff=pivotDiff&&tab==='focus'&&active().pins
+  const base=diff&&radiusAt({...S,dual:false,A:flatPlane(active().pins[0])},map)
+  const test=diff&&radiusAt({...S,dual:false,A:active()},map)
   for(let i=0;i<w*h;i++){
    const x=(i%w+.5)/w,y=((i/w|0)+.5)/h,j=i*4,k=coc(x,y,bilinear(map,x,y));
    let sharp=isSharp(k*(S.mini?42:S.blur)),alpha=sharp?.43:.14+.5*Math.abs(k),rgb=sharp?[66,240,190]:k>0?[255,145,53]:[68,133,255];
+   if(diff){
+    const z=bilinear(map,x,y),was=isSharp(base(x,y,z)),now=isSharp(test(x,y,z))
+    rgb=now?[64,255,190]:[255,76,125];alpha=was===now?0:.64
+   }
    for(let c=0;c<3;c++)px[j+c]=preview.data[j+c]*(1-alpha)+rgb[c]*alpha;
    px[j+3]=255
   }
@@ -206,7 +218,7 @@ function display(){
   const f=before||targetAnchor>=0||!painted?preview:painted;
   can.width=f.width;can.height=f.height;ctx.putImageData(f,0,0)
  }
- $('badge').hidden=!before&&!showMap&&!marks;$('badge').textContent=before?'До':showMap?'Глубина':'Бирюзовый · в резкости';overlay()
+ $('badge').hidden=!before&&!showMap&&!marks;$('badge').textContent=before?'До':showMap?'Глубина':pivotDiff?'Изменения к параллельной':'Бирюзовый · в резкости';overlay()
 }
 function dimensions(limit){
  const w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,limit/Math.max(w,h),Math.sqrt((limit>4096?24000000:13000000)/(w*h)));
@@ -488,6 +500,7 @@ function initLab(){
  resetTools();$('split').value=45;
 }
 function resetTools(){
+ pivotPicking=-1;pivotDiff=pivotEditing=false
  styleTool='single';selection=choice=rectStart=rectEnd=null;three=false;picking=[];$('variants').hidden=true
 }
 function mapAt(k){return k==='final'?map:lab?.maps[k]}
@@ -682,7 +695,7 @@ $('adopt').onclick=()=>applyMap(chosen);
 $('autoMix').onclick=()=>applyMap('auto');
 $('guard').onclick=()=>{remember();S.guard=!S.guard;updateMap();chosen=right='final';mode='solo';showMap=true;marks=false;refresh()};
 function focusView(mask){
- marks=mask;before=showMap=false;sync();display()
+ if(!mask)pivotPicking=-1;marks=mask;before=showMap=false;sync();display()
 }
 function bindSuggest(box,pt){
  if(!map)return;
@@ -706,7 +719,7 @@ $('smartFocus').onclick=()=>{
  bindSuggest([Math.max(0,x-.12),Math.max(0,y-.12),Math.min(1,x+.12),Math.min(1,y+.12)],[x,y])
 };
 $('autoLens').onclick=()=>{remember();Object.assign(S,chooseOptics(map,S));marks=showMap=false;refresh();notify('Переход подобран по разбросу глубины')};
-$('focusMask').onclick=()=>focusView(true);
+$('focusMask').onclick=()=>{pivotDiff=false;focusView(true)};
 $('focusResult').onclick=()=>focusView(false);
 $('angleView').oninput=e=>{$('viewLabel').textContent=e.target.value+'°';e.target.style.setProperty('--pct',e.target.value/90*100+'%');plot()};
 $('volume').ontoggle=plot;
@@ -731,11 +744,12 @@ $('frame').onpointerdown=e=>{
   }
   pickPos=pt;expandedView();readPoint();overlay();return
  }
+ if(tab==='focus'&&pivotPicking>=0&&active().pins){pivotPlace(pt);return}
  if(three){
   picking.push(pt);
   if(picking.length===(styleTool==='two'?2:3)){
    try{const pins=picking.slice(),fitted=styleTool==='two'?throughTwo(pins,map):solve(pins,map);
-    remember();S[S.active]={...fitted,pins};resetTools();marks=true;showMap=false;refresh();notify('Плоскость '+S.active+' построена')}
+    remember();S[S.active]={...fitted,pins};resetTools();$('pivotPanel').open=true;marks=true;showMap=false;refresh();notify('Плоскость '+S.active+' построена')}
    catch(e){picking.pop();notify(e.message)}
   }
   sync();overlay();return
@@ -1215,7 +1229,11 @@ async function sceneDemo(id,lesson=null){
   sources[key]={w:src.width,h:src.height,data:Uint8Array.from({length:src.width*src.height},(_,i)=>src.data[4*i])};
   S[key]=100;S[key+'_seen']=true;updateMap();lab=null;demoScene=id;listenGuide()
   chosen=right=key;left='photo';mode='wipe';viewMap();refresh();
-  if(lesson)loadLesson(lesson)
+  if(lesson){
+   loadLesson(lesson)
+   const query=new URL(location.href).searchParams
+   if(query.get('example')===lesson&&query.has('case'))pivotDemo(query.get('case'),Number(query.get('variant')??1))
+  }
   $('aiStatus').textContent='Встроенная карта · '+mixNames[key]+' · 770 px. Для нового расчёта нажми «Построить карту».';
  }catch(e){notify(e.message)}
 }
