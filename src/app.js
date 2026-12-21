@@ -35,11 +35,8 @@ function notify(text){
 }
 function reportStatus(text){$('loading').hidden=!text;$('loading').textContent=text||''}
 function press(id,v){$(id).setAttribute('aria-pressed',String(v))}
-function remember(){
- const p=JSON.stringify(S);if(historyList.at(-1)!==p)historyList.push(p);
- if(historyList.length>35)historyList.shift();$('undo').disabled=false;
-}
 function selectTab(id){
+ clearPointers()
  hand=false
  if(tab!==id){
   if(id==='focus'&&workspace==='lab')rooms.focus='place'
@@ -48,7 +45,7 @@ function selectTab(id){
   geometryVisible=false
  }
  if(tab!==id&&tab==='lens'){$('inspectBlur').open=false;scanPoint=null;loadAnchors();$('measureBox').open=false}
- tab=id;zoomed=false;expandedView();resetTools();marks=id==='focus'&&!!map;showMap=id==='depth'&&!!map;
+ tab=id;resetTools();marks=id==='focus'&&!!map;showMap=id==='depth'&&!!map;
  if(id==='depth'){chosen=right='final';left='photo';mode='wipe'}
  if(id!=='depth')pickPos=null;
  if(innerWidth<=760&&innerHeight<600&&ready&&!loading){const a=document.querySelector('aside');window.scrollTo?.({top:Math.max(0,a.offsetTop-document.querySelector('.studio').offsetHeight+35),behavior:'instant'})}
@@ -81,7 +78,7 @@ for(const [group,id,label,min,max,unit,step=1] of controls){
  $(id==='aperture'?'stop':group+'Sliders').append(wrap);
  const input=$(id);let editing=false;
  function set(v,quick){
-  if(id in active()){active()[id]=v;delete active().pins;choice=selection=null}else S[id]=v;
+  if(id in active()){active()[id]=v;delete active().pins;delete active().rule;delete active().goal;choice=selection=null}else S[id]=v;
   if(group==='mix'){chosen=right='final';mode='solo';marks=false;showMap=true;
    if(!Object.keys(mixNames).some(k=>sources[k]&&S[k]>0)){S[id]=1;notify('Оставь хотя бы один источник глубины')}
    updateMap()
@@ -111,7 +108,7 @@ function sync(){
  $('dropB').hidden=!S.dual;$('planeB').textContent=(S.dual?'':'+ ')+'Плоскость B';
  $('three').disabled=$('grid').disabled=$('showMap').disabled=$('mapSave').disabled=!map;
  $('invert').hidden=!sources.external;$('factory').disabled=!sources.oppo;
- $('undo').disabled=!historyList.length;
+ historyButtons()
  const keys=Object.keys(mixNames).filter(k=>sources[k]&&S[k]);
  $('depthLabel').textContent=keys.length>1?'Гибрид · '+keys.length+(keys.length>=5?' источников':' источника'):keys.length?mixNames[keys[0]]:'Нужна карта глубины';
  $('finish').hidden=!(marks||before||showMap);
@@ -161,15 +158,16 @@ $('plot').onpointermove=e=>{
  const [x,y,b,c]=tiltDrag,limit=v=>Math.min(300,Math.max(-300,Math.round(v*2)/2));
  active().sx=limit(b+(e.clientX-x)*.45);active().sy=limit(c-(e.clientY-y)*.6);refresh(true)
 };
-$('plot').onpointerup=$('plot').onpointercancel=$('plot').onlostpointercapture=()=>{if(tiltDrag){tiltDrag=null;delete active().pins;resetTools();refresh()}};
+$('plot').onpointerup=$('plot').onpointercancel=$('plot').onlostpointercapture=()=>{if(tiltDrag){tiltDrag=null;delete active().pins;delete active().rule;delete active().goal;resetTools();refresh()}};
 function overlay(){
  if(!preview)return;
- const can=$('overlay'),w=can.width=$('frame').clientWidth*2,h=can.height=$('frame').clientHeight*2;
+ const can=$('overlay'),cw=can.width=$('frame').clientWidth*2,ch=can.height=$('frame').clientHeight*2,w=cw*view.scale,h=ch*view.scale;
  if(before||!map&&!pinning)return;
- const g=can.getContext('2d');g.lineWidth=3;g.shadowBlur=5;g.shadowColor='black';
+ const g=can.getContext('2d');g.translate(cw*view.x,ch*view.y);g.lineWidth=3;g.shadowBlur=5;g.shadowColor='black';
  function dot([x,y],label,color){
   g.strokeStyle=color;g.fillStyle=color;g.beginPath();g.arc(x*w,y*h,17,0,Math.PI*2);g.stroke();
-  g.beginPath();g.arc(x*w,y*h,4,0,Math.PI*2);g.fill();g.font='bold 22px sans-serif';g.fillText(label,x*w+21,y*h-12)
+  g.beginPath();g.arc(x*w,y*h,4,0,Math.PI*2);g.fill();g.font='bold 26px system-ui';g.lineWidth=5;g.strokeStyle='#111a';
+  const dx=(x*w+cw*view.x>cw-60?-39:22),dy=(y*h+ch*view.y<40?31:-12);g.strokeText(label,x*w+dx,y*h+dy);g.fillText(label,x*w+dx,y*h+dy)
  }
  if(tab==='lens'&&$('inspectBlur').open&&map&&!showMap&&!marks){
   const pt=scanPoint||active().pos,[x,y]=pt,vert=$('traceAxis').value==='y';
@@ -182,7 +180,7 @@ function overlay(){
   if(targetAnchor>=0)return
  }
  if(showMap&&map){
-  if(mode==='wipe'||mode==='bokeh'){g.strokeStyle='white';g.beginPath();g.moveTo(divider*w,0);g.lineTo(divider*w,h);g.stroke();g.fillStyle='white';g.beginPath();g.arc(divider*w,h/2,19,0,7);g.fill();g.fillStyle='#17181b';g.font='bold 24px sans-serif';g.fillText('↔',divider*w-12,h/2+8)}
+  if(mode==='wipe'||mode==='bokeh'){g.strokeStyle='white';g.beginPath();g.moveTo(divider*w,0);g.lineTo(divider*w,h);g.stroke();g.fillStyle='white';g.beginPath();g.arc(divider*w,ch*(.5-view.y),19,0,7);g.fill();g.fillStyle='#17181b';g.font='bold 24px sans-serif';g.fillText('↔',divider*w-12,ch*(.5-view.y)+8)}
   if(pickPos&&!pinning)dot(pickPos,'','#fff');
   if(!pinning)return
  }
@@ -199,7 +197,7 @@ function overlay(){
  }
  if(pinning)S.pins.forEach(p=>dot(p,p[2]+'%','#fff'));
  else if(three)picking.forEach((pt,i)=>dot(pt,i+1,'white'));
- else if(tab==='focus'&&active().pins&&marks)active().pins.forEach((p,i)=>dot(p,i+1,'#ffbf50'));
+ else if(tab==='focus'&&active().pins&&marks&&$('pivotPanel').open)active().pins.forEach((p,i)=>dot(p,i+1,i===2&&active().rule!=='three'?'#fff':'#ffbf50'));
  else if(zoneActive()&&S.zones.length&&marks||styleTool.startsWith('zone'))return
  else if(marks||dragging||showMap||showTimer||geometryVisible&&tab==='focus'){dot(S.A.pos,'A','#ffbf50');if(S.dual)dot(S.B.pos,'B','#93aaff')}
 }
@@ -208,7 +206,8 @@ function display(){
  const can=$('screen'),ctx=can.getContext('2d');
  if(showMap&&map&&!before){drawLab();return}
  if(marks&&map&&!before){
-  let w=can.width=preview.width,h=can.height=preview.height,im=ctx.createImageData(w,h),px=im.data,coc=optics(S,map);
+  const source=dragging?low:preview
+  let w=can.width=source.width,h=can.height=source.height,im=ctx.createImageData(w,h),px=im.data,coc=optics(S,map);
   const diff=pivotDiff&&tab==='focus'&&active().pins
   const base=diff&&radiusAt({...S,dual:false,A:flatPlane(active().pins[0])},map)
   const test=diff&&radiusAt({...S,dual:false,A:active()},map)
@@ -219,7 +218,7 @@ function display(){
     const z=bilinear(map,x,y),was=isSharp(base(x,y,z)),now=isSharp(test(x,y,z))
     rgb=now?[64,255,190]:[255,76,125];alpha=was===now?0:.64
    }
-   for(let c=0;c<3;c++)px[j+c]=preview.data[j+c]*(1-alpha)+rgb[c]*alpha;
+   for(let c=0;c<3;c++)px[j+c]=source.data[j+c]*(1-alpha)+rgb[c]*alpha;
    px[j+3]=255
   }
   ctx.putImageData(im,0,0)
@@ -244,7 +243,7 @@ function fit(){
  if(!img)return;
  const stage=$('stage'),box=$('frame'),r=img.naturalWidth/img.naturalHeight;
  if(innerWidth<=760&&!document.body.classList.contains('big')&&innerHeight>520){
-  stage.style.height=Math.min(innerWidth/r,Math.max(200,innerHeight*.36))+'px';
+  stage.style.height=Math.min(innerWidth/r,Math.max(150,innerHeight*(innerHeight<650?.29:.36)))+'px';
  }else stage.style.removeProperty('height');
  const w=Math.min(stage.clientWidth,stage.clientHeight*r);
  box.style.width=w+'px';box.style.height=w/r+'px';
@@ -289,14 +288,8 @@ window.addEventListener('resize',fit);
 if('ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(fit)).observe($('stage'));
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&document.body.classList.contains('big'))big();
- if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!document.querySelector('dialog[open]'))$('undo').click()
+ historyKey(e)
 });
-const coords=e=>{
- const r=$('frame').getBoundingClientRect();
- const clamp=v=>Math.min(1,Math.max(0,v));
- const origin=pickPos||active().pos,scale=zoomed?3:1;
- return [clamp(origin[0]+((e.clientX-r.left)/r.width-origin[0])/scale),clamp(origin[1]+((e.clientY-r.top)/r.height-origin[1])/scale)]
-};
 let nativePair=null;
 function initTools(pair,match){
  nativePair=pair&&match?{pair,T:match.T}:null;
@@ -399,7 +392,7 @@ async function openImage(file,index=0){
     src.sgm={...match.stats,data:await decodePlane(match.sgm),conf:await decodePlane(match.conf)}
    }
   }
-  scanFixture=benchmark=null;originalJPEG=source;$('sourceBox').hidden=!source;img=photo;preview=pixels;low=tiny;painted=null;sources=src;
+  clearPointers();scanFixture=benchmark=null;originalJPEG=source;$('sourceBox').hidden=!source;img=photo;preview=pixels;low=tiny;painted=null;sources=src;
   demoScene='';listenGuide();sampleId=file?-1:index;
   $$('#strip button').forEach((b,i)=>b.setAttribute('aria-pressed',i===sampleId));
   fileName=file?file.name:'X9s Pro · '+match.time.replace(/(..)(..)(..)/,'$1:$2:$3')+' · превью';
@@ -413,7 +406,7 @@ async function openImage(file,index=0){
   $('zonePanel').open=$('pivotPanel').open=$('guides').open=false
   rooms.depth=map?'cards':'ai'
   selectTab(workspace==='auto'?'focus':'depth');if(workspace==='auto')focusView(false)
-  fit();ready=true;
+  fit();setWindow(1);ready=true;
   if(warning)notify(warning);
   reportStatus('Проявляю…')
  }catch(e){notify(e.message);reportStatus('')}
@@ -424,14 +417,9 @@ $('open').onclick=()=>$('photo').click();
 $('photo').onchange=e=>{if(e.target.files[0])openImage(e.target.files[0]);e.target.value=''};
 $('about').onclick=()=>$('help').showModal();
 $('demo').onclick=()=>{$('help').close();if(gallery.length)openImage(null);else $('photo').click()};
-function restore(s){
- S=s;initLab();three=pinning=marks=showMap=false;picking=[];manualMap();updateMap();showMap=!!map&&tab==='depth';display();refresh()
-}
-$('undo').onclick=()=>{if(historyList.length)restore(JSON.parse(historyList.pop()))};
-$('reset').onclick=()=>{remember();restore({...defaults(initial),stereo:sources.oppo?0:65})};
 $('compare').onclick=()=>{before=!before;sync();display()};
 $('finish').onclick=()=>$('resultView').click();
-$('grid').onclick=()=>{zoomed=geometryVisible=false;expandedView();marks=pivotDiff||!marks||before;pivotDiff=false;showMap=before=false;sync();display()};
+$('grid').onclick=()=>{geometryVisible=false;marks=pivotDiff||!marks||before;pivotDiff=false;showMap=before=false;sync();display()};
 $('showMap').onclick=()=>{geometryVisible=false;if(showMap&&!before)focusView(false);else {mode='solo';chosen='final';viewMap()}};
 $('planeA').onclick=()=>{resetTools();S.active='A';three=false;sync();overlay()};
 $('planeB').onclick=()=>{resetTools();remember();S.active='B';
@@ -465,15 +453,7 @@ let styleTool='single',selection=null,choice=null,rectStart=null,rectEnd=null;
 let lab=null,labKey='',labMap=null,labImage=null;
 const titles={photo:'Фото',final:'Итог',oppo:'OPPO',stereo:'Точки',filled:'Гибрид ИИ',sgm:'SGM',agree:'Согласие',safe:'Коррекция',mean:'Среднее',external:'Своя',ai:'V2 Q8',ai3:'V3',aif:'V2 FP32',stack:'Серия',manual:'Опоры'};
 const fmt=v=>(v*100).toFixed(1)+'%';
-let effectJob=0,pairOutput=null,zoomed=false;
-function expandedView(){
- const frame=$('frame'),a=zoomed?3:1,pt=pickPos||active().pos;
- const origin=(pt[0]*100)+'% '+(pt[1]*100)+'%';
- for(let k of ['screen','overlay']){
-  $(k).style.transformOrigin=origin;$(k).style.transform='scale('+a+')'
- }
- press('zoom',zoomed)
-}
+let effectJob=0,pairOutput=null;
 function forRender(id){
  const m=mapAt(id);if(!m?.conf)return m;
  if(id==='sgm'&&!sources.oppo)return {w:m.w,h:m.h,data:m.data};
@@ -504,11 +484,9 @@ async function pairPreview(){
  finally{if(token===effectJob)$('pairStatus').textContent=''}
 }
 $('effects').onclick=()=>pairPreview();
-$('zoom').onclick=()=>{zoomed=!zoomed;expandedView()};
-
 function initLab(){
  loadAnchors();$('measureBox').open=false;
- effectJob++;pairOutput=null;zoomed=false;expandedView();$('pairStatus').textContent='';
+ effectJob++;pairOutput=null;$('pairStatus').textContent='';
  mode='wipe';left='photo';right=chosen='final';pickPos=null;divider=.45;lab=null;moving=false;
  resetTools();$('split').value=45;
 }
@@ -740,9 +718,7 @@ $$('[data-next]').forEach(b=>b.onclick=()=>{
  selectTab(b.dataset.next)
 });
 $('last').onclick=()=>$('save').click();
-$('frame').onpointerdown=e=>{
- if(!img||loading||!e.isPrimary)return;
- const pt=coords(e);
+function commitPhotoPoint(pt){
  if(before)return
  if(workspace==='auto'){
   if(!map||showMap||cityJob)return
@@ -753,10 +729,7 @@ $('frame').onpointerdown=e=>{
  if(pinning){if(S.pins.length>=80){notify('До 80 опор на кадр');return}remember();S.pins.push([...pt,S.pinZ]);S.manual=75;manualMap();updateMap();showMap=true;chosen=right='final';mode='solo';marks=false;refresh();return}
  if(!map){selectTab('depth');notify('Сначала добавь карту или опоры глубины');return}
  if(showMap&&!before){
-  if((mode==='wipe'||mode==='bokeh')&&Math.abs(pt[0]-divider)*$('frame').clientWidth<24){
-   moving=true;$('frame').setPointerCapture(e.pointerId);return
-  }
-  pickPos=pt;expandedView();readPoint();overlay();return
+  pickPos=pt;readPoint();overlay();return
  }
  if(tab!=='focus'||workspace==='lab'&&rooms.focus!=='place')return
  if(styleTool==='single'&&pivotPicking<0&&($('zonePanel').open||$('pivotPanel').open&&active().pins&&!hand)){
@@ -767,33 +740,13 @@ $('frame').onpointerdown=e=>{
   picking.push(pt);
   if(picking.length===(styleTool==='two'?2:3)){
    try{const pins=picking.slice(),fitted=styleTool==='two'?throughTwo(pins,map):solve(pins,map);
-    remember();S[S.active]={...fitted,pins};resetTools();$('pivotPanel').open=true;marks=true;showMap=false;refresh();notify('Плоскость '+S.active+' построена')}
+    remember();S[S.active]={...fitted,pins,rule:pins.length===3?'three':'turn'};resetTools();$('pivotPanel').open=true;marks=true;showMap=false;refresh();notify('Плоскость '+S.active+' построена')}
    catch(e){picking.pop();notify(e.message)}
   }
   sync();overlay();return
  }
- if(styleTool==='region'||styleTool.startsWith('zone')){
-  rectStart=rectEnd=pt;$('frame').setPointerCapture(e.pointerId);overlay();return
- }
- resetTools();remember();active().pos=pt;active().shift=0;delete active().pins;dragging=true;$('frame').setPointerCapture(e.pointerId);refresh(true)
-};
-$('frame').onpointermove=e=>{
- if(!e.isPrimary)return;
- if(moving)setDivider(coords(e)[0]);
- else if(rectStart){rectEnd=coords(e);overlay()}
- else if(dragging){active().pos=coords(e);refresh(true)}
-};
-$('frame').onpointercancel=$('frame').onpointerup=$('frame').onlostpointercapture=e=>{
- if(moving){moving=false;return}
- if(rectStart){
-  let [x,y]=rectStart,[x2,y2]=rectEnd;rectStart=rectEnd=null;
-  if(e.type==='pointercancel'){overlay();return}
-  if(styleTool.startsWith('zone')){zoneFinish([x,y],[x2,y2]);return}
-  if(Math.abs(x-x2)<.024||Math.abs(y-y2)<.024){notify('Протяни рамку от угла до угла');overlay();return}
-  bindSuggest([Math.min(x,x2),Math.min(y,y2),Math.max(x,x2),Math.max(y,y2)]);return
- }
- if(dragging){dragging=false;refresh()}
-};
+ resetTools();remember();active().pos=pt;active().shift=0;delete active().pins;delete active().rule;delete active().goal;S.lesson=null;refresh()
+}
 function addSource(key,m){
  sources[key]=m;S[key]=defaults()[key];historyList=[];updateMap();three=pinning=false;
  chosen=right='final';mode='wipe';left=sources.oppo?'oppo':'photo';showMap=true;marks=false;refresh();notify(mixNames[key]+' · добавлено')
@@ -1321,7 +1274,7 @@ function measureUI(){
 }
 function pickAnchor(i){
  targetAnchor=targetAnchor===i?-1:i;
- zoomed=showMap=before=marks=pinning=false;expandedView();display();measureUI();workflowUI();
+ showMap=before=marks=pinning=false;display();measureUI();workflowUI();
  if(targetAnchor>=0)notify($('anchorHelp').textContent)
 }
 function placeAnchor(pt){

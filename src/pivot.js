@@ -13,11 +13,11 @@ function pivotAt(m,pins,t){
  const {base,u,v}=pivotBasis(m,pins)
  const sx=base.sx+100*t*u,sy=base.sy+100*t*v
  if(!Number.isFinite(sx+sy)||Math.max(Math.abs(sx),Math.abs(sy))>300)throw Error('Слишком крутой поворот. Уменьши наклон или разнеси опоры.')
- return {...base,sx,sy,pins}
+ return {...base,sx,sy,pins,rule:'turn'}
 }
 function pivotFit(m,pins){
  if(pins.length<3)return pivotAt(m,pins,0)
- return {...solve(pins,m),pins}
+ return {...solve(pins,m),pins,rule:'three'}
 }
 function pivotReport(m,s,p){
  const model=miniOptics({...s,A:p,dual:false},m),lens=model.A
@@ -46,7 +46,7 @@ function pivotExclude(m,s,pins,goal=4){
    const stats=miniStats({...s,A:p,dual:false},m)
    if(stats.clip<=.04)best={p,angle:lens.angle}
   }
-  if(best)return best.p
+  if(best)return {...best.p,rule:'exclude',goal}
  }
  throw Error(error)
 }
@@ -62,12 +62,12 @@ function caseOptics(item,k){
 }
 function focusCasePlane(item,k,m,s){
  const pins=item.pixels.map(([x,y])=>[x/1120,y/(item.scene==='crossing'?630:840)])
- const [a,b]=pins,flat={pos:a,sx:0,sy:0,shift:0,pins}
+ const [a,b]=pins,flat={pos:a,sx:0,sy:0,shift:0,pins,rule:'flat'}
  if(item.id==='scale'){
   if(k!==2)return flat
   // Match only the distant roof, keeping the car in focus and the city at 1:1.
   const target=pivotReport(m,{...s,scale:item.scale},flat).r(b)
-  const trial=v=>({...flat,sy:-v})
+  const trial=v=>({...flat,sy:-v,rule:'fixed'})
   let lo=0,hi=300
   if(pivotReport(m,s,trial(hi)).r(b)<target)throw Error('Слишком большой наклон для этого сравнения.')
   for(let n=0;n<28;n++){
@@ -80,10 +80,10 @@ function focusCasePlane(item,k,m,s){
  if(!k)return flat
  if(item.id==='avenue'){
   const y=(median(m,...b)-median(m,...a))/(b[1]-a[1])
-  return {...flat,sy:100*y*(k===1?1:-.45)}
+  return {...flat,rule:k===1?'y':'fixed',sy:100*y*(k===1?1:-.45)}
  }
  if(k===2)return pivotFit(m,pins)
- if(item.id==='windows')return {...flat,sx:100*(median(m,...b)-median(m,...a))/(b[0]-a[0])}
+ if(item.id==='windows')return {...flat,rule:'x',sx:100*(median(m,...b)-median(m,...a))/(b[0]-a[0])}
  return pivotAt(m,pins,0)
 }
 function pivotAxis(m,pins,axis){
@@ -91,5 +91,5 @@ function pivotAxis(m,pins,axis){
  if(Math.abs(d)<.035)throw Error('Слишком малое расстояние по выбранной оси. Разнеси точки или выбери «По двум».')
  const k=100*(median(m,...b)-median(m,...a))/d
  if(Math.abs(k)>300)throw Error('Слишком крутой наклон. Попробуй «По двум».')
- return {pos:a,shift:0,sx:axis===0?k:0,sy:axis===1?k:0,pins}
+ return {pos:a,shift:0,sx:axis===0?k:0,sy:axis===1?k:0,pins,rule:axis===0?'x':'y'}
 }

@@ -76,7 +76,7 @@
  #stage{flex-shrink:0}
 }
 @media(max-width:360px){.tools button{padding:0 5px;font-size:11px}#workModes button{font-size:12px}}
-@media(max-width:760px) and (min-height:600px){
+@media(max-width:760px) and (min-height:521px){
  #workbench{display:flex;flex-direction:column;height:calc(100dvh - 62px);min-height:0;padding:0}
  #workbench .studio{position:relative;flex:none}
  #workbench aside{flex:1;overflow:auto;min-height:0;padding-bottom:env(safe-area-inset-bottom)}

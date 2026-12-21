@@ -52,12 +52,13 @@ function paintZones(g,w,h){
  if(!marks&&!styleTool.startsWith('zone'))return
  g.save()
  g.font='bold 26px system-ui';g.textAlign='center';g.textBaseline='middle'
- S.zones.forEach(({box:[a,b,c,d],blur},i)=>{
+ S.zones.forEach(({box,blur},i)=>{
+  const [a,b,c,d]=gesture?.kind==='zone'&&gesture.index===i&&gesture.moved||box
   const color=blur?'#ff81ae':'#72ffe0'
   g.strokeStyle=g.fillStyle=color;g.lineWidth=3
   if(a===c&&b===d){g.beginPath();g.arc(a*w,b*h,10,0,7);g.stroke()}
   else g.strokeRect(a*w,b*h,(c-a)*w,(d-b)*h)
-  const x=Math.max(20,a*w-20),y=Math.max(20,b*h-20)
+  const x=(a+c)*w/2,y=(b+d)*h/2
   g.beginPath();g.arc(x,y,18,0,7);g.fill()
   g.fillStyle='#13171a';g.fillText(String(i+1),x,y)
  })

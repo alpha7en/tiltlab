@@ -89,7 +89,7 @@ $('autoStrength').oninput=e=>autoChange(()=>{S.scale=+e.target.value;S.scaleSet=
 $('autoStrength').onchange=()=>{autoEditing=false;refresh()}
 $('autoResetScale').onclick=()=>autoChange(()=>{S.scale=tuneScale(S,map);S.scaleSet=true})
 $('autoPaint').onclick=()=>autoChange(()=>{S.paint=S.paint?0:65})
-$('resultView').onclick=()=>{zoomed=geometryVisible=false;expandedView();pivotDiff=false;focusView(false)}
+$('resultView').onclick=()=>{geometryVisible=false;pivotDiff=false;focusView(false)}
 function setHand(v){
  resetTools();hand=v
  $('zonePanel').open=$('pivotPanel').open=false
@@ -150,7 +150,7 @@ function workFocus(labMode){
  }
  if(group||pins){
   press('single',false)
-  if(pins)press(active().pins.length===2?'two':'three',true)
+  if(pins)press(active().rule==='three'?'three':'two',true)
  }
 
 }
@@ -192,6 +192,7 @@ function workLens(labMode){
  showPart('radiusNote',bokeh)
 }
 function intentText(){
+ if(view.pan)return 'Чтобы вернуться к правке, выключи «Двигать»'
  if(before)return 'Исходник · нажми «Фото», чтобы вернуться'
  if(pinning)return 'Касание добавит опору глубины'
  if(!map)return 'Для фокусировки нужна карта глубины'
@@ -205,8 +206,9 @@ function intentText(){
  if(styleTool==='region')return 'Обведи объект рамкой'
  if(styleTool.startsWith('zone'))return (styleTool==='zoneBlur'?'Размыть':'В фокус')+' · коснись детали или протяни рамку'
  if(pivotPicking>=0)return 'Укажи новое положение точки '+(pivotPicking+1)
+ if($('zonePanel').open&&S.zones.length)return marks?'Тяни номер области, затем нажми «Подобрать»':'Нажми «Резкость», чтобы двигать области'
  if($('zonePanel').open)return 'Выбери «В фокус» или «Размыть»'
- if($('pivotPanel').open&&active().pins&&!hand)return 'Выбери номер опоры, чтобы её переместить'
+ if($('pivotPanel').open&&active().pins&&!hand)return marks?'Тяни опору или выбери её номер и коснись фото':'Нажми «Резкость», чтобы двигать опоры'
  return 'Касание переместит фокус на выбранную деталь'
 }
 function workflowUI(){

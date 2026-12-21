@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru" data-build="6039256ab20c"><head>
+<html lang="ru" data-build="79ccb0a9ad13"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#131416">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: 'self'; worker-src blob: 'self'; img-src data: blob: 'self'; style-src 'unsafe-inline'; manifest-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
-<title>Tiltlab Studio · 2.14</title>
+<title>Tiltlab Studio · 2.15</title>
 <link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./mark.svg">
 <style>*{box-sizing:border-box} [hidden]{display:none!important}
 :root{color-scheme:dark;--bg:#101113;--panel:#191a1e;--line:#303136;--muted:#a5a6ad;--gold:#ffbf50;--text:#f5f4f1;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -356,7 +356,7 @@ body.big #stage{height:100dvh!important}
  #stage{flex-shrink:0}
 }
 @media(max-width:360px){.tools button{padding:0 5px;font-size:11px}#workModes button{font-size:12px}}
-@media(max-width:760px) and (min-height:600px){
+@media(max-width:760px) and (min-height:521px){
  #workbench{display:flex;flex-direction:column;height:calc(100dvh - 62px);min-height:0;padding:0}
  #workbench .studio{position:relative;flex:none}
  #workbench aside{flex:1;overflow:auto;min-height:0;padding-bottom:env(safe-area-inset-bottom)}
@@ -372,6 +372,60 @@ body.big #stage{height:100dvh!important}
 #workbench[data-work=manual] #depth #cards button{min-height:84px}
 #workbench .tabs button,#workModes button,#labNav button{line-height:1.15}
 #workbench .pair #smartFocus{font-size:13px}
+
+#precision{inset:auto;pointer-events:none;z-index:2;border-radius:50%;border:2px solid #fff;box-shadow:0 3px 15px #0009}
+#frame.panning{cursor:grab}
+#frame.panning:active{cursor:grabbing}
+.viewRow{display:flex;width:min(100%,600px);align-items:center;gap:5px;justify-content:center;flex:none;padding:0 6px 3px}
+#intent{min-width:0;padding:3px 0}
+#zoomBar{display:flex;flex-shrink:0;align-items:center;background:#26282e;border-radius:11px}
+#zoomBar button{font-size:12px;min-height:39px;min-width:43px;padding:0 9px;color:white;font-variant-numeric:tabular-nums}
+#zoomBar button[aria-pressed=true]{color:#191a1e;background:var(--gold)}
+body.big #zoomBar{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));right:12px;z-index:6;background:#14161be0}
+body.big .studio:has(#precision:not([hidden])) #zoomBar{opacity:0;pointer-events:none}
+@media(max-width:1010px){
+ .viewRow{justify-content:space-between}
+ #intent{font-size:12px;padding-left:4px;text-align:left;line-height:1.22}
+ #zoomBar button{padding:0 7px;min-width:38px}
+}
+@media(max-width:360px){
+ #zoomBar button{font-size:11px;padding-inline:5px}
+ #intent{font-size:11px}
+}
+#timeline{width:min(92vw,450px);max-height:90dvh;padding:18px}
+#timeline[open]{display:flex;flex-direction:column}
+#timeline h2{margin:0}
+#timeline .sub{margin:5px 0 12px;line-height:1.4}
+#steps{display:grid;gap:5px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#steps button{color:var(--text);background:#282a2f;text-align:left;justify-content:flex-start;min-height:70px;padding:6px;border:1px solid transparent;line-height:1.3}
+#steps [aria-current=true]{border-color:var(--gold);background:#322c23;color:var(--gold)}
+#steps small{display:block;margin-top:4px;color:#bcc2cc;font-weight:400}
+#steps canvas{position:static;flex:none;width:76px;height:58px;object-fit:contain;border-radius:6px;background:#101113}
+#timeline #reset{margin-top:12px;flex:none}
+@media(max-width:1010px),(max-height:520px){
+ .studio .tools{display:grid;grid-template-columns:repeat(3,1fr) 1.22fr 1.85fr 1.35fr 1fr 1fr;width:min(100%,465px);gap:0;padding:3px}
+ .studio .tools button{min-width:0;width:100%;padding:0;min-height:41px;font-size:clamp(11px,3.1vw,13px)}
+ .studio .tools .sep{display:none}
+ .studio .tools .icon svg{width:18px;height:18px}
+}
+@media(max-height:520px) and (min-width:620px){
+ header{height:50px;padding-inline:12px}
+ header button{min-height:38px}
+ #workbench{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,40vw,360px);height:calc(100dvh - 50px);min-height:0}
+ #workbench .studio{position:relative;min-height:0;height:100%;padding:0 3px}
+ #workbench aside{min-width:0;min-height:0;overflow:auto;padding-inline:10px}
+ #workHead{padding-top:4px;position:sticky;top:0}
+ #workbench .tabs button,#workModes button{min-height:34px;height:34px;font-size:12px}
+ #workbench .meta,#strip{display:none}
+ #stage{flex:1;min-height:0}
+ .studio .tools{margin:0}
+ .studio .tools button{min-height:37px;font-size:12px}
+ #intent{min-height:21px;padding:2px}
+ #zoomBar button{min-height:35px}
+ .viewRow{padding-inline:3px}
+ #timeline{padding:8px 14px}
+ #timeline .sub{font-size:12px;margin:0 0 5px}
+}
 </style>
 </head>
 <body>
@@ -390,7 +444,7 @@ body.big #stage{height:100dvh!important}
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
 </svg>
 <header>
-<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.14</small></div>
+<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.15</small></div>
 <button id="about" aria-label="Справка" class="icon"><svg><use href="#i-info"/></svg></button>
 <div class="spacer"></div>
 <input id="photo" type="file" accept="image/*,.heic,.heif" hidden>
@@ -427,17 +481,24 @@ body.big #stage{height:100dvh!important}
 <canvas id="overlay" aria-hidden="true"></canvas>
 <div id="badge" hidden>До</div>
 </div>
+<canvas id="precision" width="240" height="240" hidden aria-hidden="true"></canvas>
 <button class="soft" id="finish" hidden>К результату</button><div id="loading" role="status">Готовим превью…</div>
 <button id="exitview" class="icon" aria-label="Выйти из просмотра"><svg><use href="#i-close"/></svg></button>
 </div>
 <nav class="tools">
 <button class="icon" aria-label="Отменить" title="Отменить" id="undo" disabled><svg><use href="#i-undo"/></svg></button>
-<button class="icon" aria-label="Сбросить" title="Сбросить" id="reset"><svg><use href="#i-reset"/></svg></button>
+<button class="icon" aria-label="Повторить" title="Повторить" id="redo" disabled><svg style="transform:scaleX(-1)"><use href="#i-undo"/></svg></button>
+<button class="icon" aria-label="История правок" title="История правок и сброс" id="historyBtn"><svg viewBox="0 0 24 24"><path d="M3 4v6h6m-6 0a9 9 0 1 1 1 7M12 7v5l3 2"/></svg></button>
 <span class="sep"></span>
 <button id="resultView" title="Результат обработки">Фото</button><button id="grid">Резкость</button><button id="showMap">Карта</button><button id="compare" title="Показать исходник">До</button><button id="expand" class="icon" aria-label="На весь экран" title="На весь экран"><svg><use href="#i-view"/></svg></button>
 </nav>
 <div id="legend" hidden><span id="leftKey">Дальше</span><i></i><span id="rightKey">Ближе</span></div>
-<div id="intent" role="status"></div><div id="strip"></div><div class="meta"><span id="name"></span><span id="size"></span></div>
+<div class="viewRow"><div id="intent" role="status"></div><div id="zoomBar" role="group" aria-label="Масштаб просмотра">
+<button id="panMode" aria-pressed="false" hidden>Двигать</button>
+<button id="zoomStep" aria-label="Изменить масштаб просмотра" title="Увеличить вдвое, после 8× вернуть кадр целиком">1×</button>
+<button id="zoomHome" hidden>Вписать</button>
+</div>
+</div><div id="strip"></div><div class="meta"><span id="name"></span><span id="size"></span></div>
 </section>
 <aside>
 <div id="workHead">
@@ -726,6 +787,10 @@ body.big #stage{height:100dvh!important}
 </div>
 <div id="cityWait" hidden role="status">Ищу опоры на фото… <button id="cancelCity">Отменить</button></div>
 <div id="toast" role="status" hidden></div>
+<dialog id="timeline"><div class="title"><h2>История правок</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
+<p class="sub">Выбери шаг, чтобы вернуться к нему. Следующие шаги останутся доступны до новой правки. Новая карта глубины начинает историю заново.</p>
+<div id="steps"></div>
+<button id="reset" class="soft full"><svg><use href="#i-reset"/></svg>Сбросить настройки фото</button></dialog>
 <dialog id="help"><div class="title"><h2>Как пользоваться</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
 <a class="courseLink" href="?guide=1" target="_blank" rel="noopener">Практикум по оптике ↗</a><p>Открой оригинал или демонстрационную фотографию. Все расчёты выполняются на устройстве. Файлы моделей кэшируются браузером. <a href="./LICENSES.txt" target="_blank" rel="noopener">Лицензии</a></p>
 <p><b>Авто.</b> Нажми «Подобрать миниатюру». Если карта уже есть, коснись детали на фото для привязки к ней. Сравни варианты. Подбор меняет плоскость и масштаб, его можно отменить.</p>
@@ -736,7 +801,9 @@ body.big #stage{height:100dvh!important}
 <p>Глубина относительная. Плоскости заданы в координатах изображения и относительной близости. Рендер приближённый, скрытые фрагменты сцены не восстанавливаются. Фон за контуром оценивается по видимым соседям. Вторая плоскость имитирует совмещение фокусировок.</p>
 <p>Двойной щелчок по значению сбрасывает параметр. Перед сменой своего файла экспортируй результат. Экспорт сохраняет SDR-копию без исходного EXIF.</p>
 <button id="demo" class="soft full">Открыть фотографию</button>
-<p class="sub">Tiltlab Studio 2.14 · Zstd — fzstd, MIT</p></dialog>
+<p>Разведи два пальца на снимке или нажми «1×». Двумя пальцами можно сдвигать кадр. Для перемещения одним пальцем включи «Двигать». «Вписать» возвращает общий вид. Масштаб просмотра не влияет на экспорт.</p>
+<p>В режиме «Резкость» тяни пронумерованные опоры. Нажми на часы под фото, чтобы посмотреть историю или сбросить настройки.</p>
+<p class="sub">Tiltlab Studio 2.15 · Zstd — fzstd, MIT</p></dialog>
 <dialog id="export"><div class="title"><h2>Экспорт</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
 <label>Размер<select id="resolution"></select></label><label>Формат<select id="format"><option value="jpeg">JPEG · 95%</option><option value="png">PNG</option></select></label>
 <p id="exportNote">Копия в sRGB без меток фокуса и координат съёмки.</p>
@@ -3407,11 +3474,11 @@ function pivotAt(m,pins,t){
  const {base,u,v}=pivotBasis(m,pins)
  const sx=base.sx+100*t*u,sy=base.sy+100*t*v
  if(!Number.isFinite(sx+sy)||Math.max(Math.abs(sx),Math.abs(sy))>300)throw Error('Слишком крутой поворот. Уменьши наклон или разнеси опоры.')
- return {...base,sx,sy,pins}
+ return {...base,sx,sy,pins,rule:'turn'}
 }
 function pivotFit(m,pins){
  if(pins.length<3)return pivotAt(m,pins,0)
- return {...solve(pins,m),pins}
+ return {...solve(pins,m),pins,rule:'three'}
 }
 function pivotReport(m,s,p){
  const model=miniOptics({...s,A:p,dual:false},m),lens=model.A
@@ -3440,7 +3507,7 @@ function pivotExclude(m,s,pins,goal=4){
    const stats=miniStats({...s,A:p,dual:false},m)
    if(stats.clip<=.04)best={p,angle:lens.angle}
   }
-  if(best)return best.p
+  if(best)return {...best.p,rule:'exclude',goal}
  }
  throw Error(error)
 }
@@ -3456,12 +3523,12 @@ function caseOptics(item,k){
 }
 function focusCasePlane(item,k,m,s){
  const pins=item.pixels.map(([x,y])=>[x/1120,y/(item.scene==='crossing'?630:840)])
- const [a,b]=pins,flat={pos:a,sx:0,sy:0,shift:0,pins}
+ const [a,b]=pins,flat={pos:a,sx:0,sy:0,shift:0,pins,rule:'flat'}
  if(item.id==='scale'){
   if(k!==2)return flat
   // Match only the distant roof, keeping the car in focus and the city at 1:1.
   const target=pivotReport(m,{...s,scale:item.scale},flat).r(b)
-  const trial=v=>({...flat,sy:-v})
+  const trial=v=>({...flat,sy:-v,rule:'fixed'})
   let lo=0,hi=300
   if(pivotReport(m,s,trial(hi)).r(b)<target)throw Error('Слишком большой наклон для этого сравнения.')
   for(let n=0;n<28;n++){
@@ -3474,10 +3541,10 @@ function focusCasePlane(item,k,m,s){
  if(!k)return flat
  if(item.id==='avenue'){
   const y=(median(m,...b)-median(m,...a))/(b[1]-a[1])
-  return {...flat,sy:100*y*(k===1?1:-.45)}
+  return {...flat,rule:k===1?'y':'fixed',sy:100*y*(k===1?1:-.45)}
  }
  if(k===2)return pivotFit(m,pins)
- if(item.id==='windows')return {...flat,sx:100*(median(m,...b)-median(m,...a))/(b[0]-a[0])}
+ if(item.id==='windows')return {...flat,rule:'x',sx:100*(median(m,...b)-median(m,...a))/(b[0]-a[0])}
  return pivotAt(m,pins,0)
 }
 function pivotAxis(m,pins,axis){
@@ -3485,7 +3552,7 @@ function pivotAxis(m,pins,axis){
  if(Math.abs(d)<.035)throw Error('Слишком малое расстояние по выбранной оси. Разнеси точки или выбери «По двум».')
  const k=100*(median(m,...b)-median(m,...a))/d
  if(Math.abs(k)>300)throw Error('Слишком крутой наклон. Попробуй «По двум».')
- return {pos:a,shift:0,sx:axis===0?k:0,sy:axis===1?k:0,pins}
+ return {pos:a,shift:0,sx:axis===0?k:0,sy:axis===1?k:0,pins,rule:axis===0?'x':'y'}
 }
 
 // Each rectangle has equal total weight by default, regardless of its area.
@@ -3659,6 +3726,35 @@ async function startMobile(){
  }
 }
 
+// All positions are fractions of the full photo. The image is transformed
+// only for display. Draw handles in screen units to keep hit targets stable.
+const view={scale:1,x:0,y:0,pan:false}
+const bound=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+function windowAt(scale,anchor,target){
+ const k=bound(scale,1,8)
+ return {scale:k,x:bound(target[0]-k*anchor[0],1-k,0),y:bound(target[1]-k*anchor[1],1-k,0)}
+}
+function imagePoint([x,y],v=view){
+ return [bound((x-v.x)/v.scale),bound((y-v.y)/v.scale)]
+}
+function framePoint(e,r=$('frame').getBoundingClientRect()){
+ return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]
+}
+function screenPoint([x,y],v=view){return [x*v.scale+v.x,y*v.scale+v.y]}
+function setWindow(k,anchor=[.5,.5],target=[.5,.5]){
+ Object.assign(view,windowAt(k,anchor,target))
+ if(view.scale===1)view.pan=false
+ const c=$('screen')
+ c.style.transformOrigin='0 0'
+ c.style.transform=view.scale===1?'none':'translate('+view.x*100+'%,'+view.y*100+'%) scale('+view.scale+')'
+ $('zoomStep').textContent=Number(view.scale.toFixed(1)).toLocaleString('ru')+'×'
+ $('zoomHome').hidden=$('panMode').hidden=view.scale===1
+ $('frame').classList.toggle('panning',view.pan)
+ press('panMode',view.pan);press('zoom',view.scale>1)
+ if(img){overlay();const hint=intentText();if($('intent').textContent!==hint){$('intent').textContent=hint;c.setAttribute('aria-label',hint)}}
+}
+function zoomAround(k,target=[.5,.5]){setWindow(k,imagePoint(target),target)}
+
 'use strict';
 const $=id=>document.getElementById(id), $$=sel=>[...document.querySelectorAll(sel)];
 const gallery=[];
@@ -3696,11 +3792,8 @@ function notify(text){
 }
 function reportStatus(text){$('loading').hidden=!text;$('loading').textContent=text||''}
 function press(id,v){$(id).setAttribute('aria-pressed',String(v))}
-function remember(){
- const p=JSON.stringify(S);if(historyList.at(-1)!==p)historyList.push(p);
- if(historyList.length>35)historyList.shift();$('undo').disabled=false;
-}
 function selectTab(id){
+ clearPointers()
  hand=false
  if(tab!==id){
   if(id==='focus'&&workspace==='lab')rooms.focus='place'
@@ -3709,7 +3802,7 @@ function selectTab(id){
   geometryVisible=false
  }
  if(tab!==id&&tab==='lens'){$('inspectBlur').open=false;scanPoint=null;loadAnchors();$('measureBox').open=false}
- tab=id;zoomed=false;expandedView();resetTools();marks=id==='focus'&&!!map;showMap=id==='depth'&&!!map;
+ tab=id;resetTools();marks=id==='focus'&&!!map;showMap=id==='depth'&&!!map;
  if(id==='depth'){chosen=right='final';left='photo';mode='wipe'}
  if(id!=='depth')pickPos=null;
  if(innerWidth<=760&&innerHeight<600&&ready&&!loading){const a=document.querySelector('aside');window.scrollTo?.({top:Math.max(0,a.offsetTop-document.querySelector('.studio').offsetHeight+35),behavior:'instant'})}
@@ -3742,7 +3835,7 @@ for(const [group,id,label,min,max,unit,step=1] of controls){
  $(id==='aperture'?'stop':group+'Sliders').append(wrap);
  const input=$(id);let editing=false;
  function set(v,quick){
-  if(id in active()){active()[id]=v;delete active().pins;choice=selection=null}else S[id]=v;
+  if(id in active()){active()[id]=v;delete active().pins;delete active().rule;delete active().goal;choice=selection=null}else S[id]=v;
   if(group==='mix'){chosen=right='final';mode='solo';marks=false;showMap=true;
    if(!Object.keys(mixNames).some(k=>sources[k]&&S[k]>0)){S[id]=1;notify('Оставь хотя бы один источник глубины')}
    updateMap()
@@ -3772,7 +3865,7 @@ function sync(){
  $('dropB').hidden=!S.dual;$('planeB').textContent=(S.dual?'':'+ ')+'Плоскость B';
  $('three').disabled=$('grid').disabled=$('showMap').disabled=$('mapSave').disabled=!map;
  $('invert').hidden=!sources.external;$('factory').disabled=!sources.oppo;
- $('undo').disabled=!historyList.length;
+ historyButtons()
  const keys=Object.keys(mixNames).filter(k=>sources[k]&&S[k]);
  $('depthLabel').textContent=keys.length>1?'Гибрид · '+keys.length+(keys.length>=5?' источников':' источника'):keys.length?mixNames[keys[0]]:'Нужна карта глубины';
  $('finish').hidden=!(marks||before||showMap);
@@ -3822,15 +3915,16 @@ $('plot').onpointermove=e=>{
  const [x,y,b,c]=tiltDrag,limit=v=>Math.min(300,Math.max(-300,Math.round(v*2)/2));
  active().sx=limit(b+(e.clientX-x)*.45);active().sy=limit(c-(e.clientY-y)*.6);refresh(true)
 };
-$('plot').onpointerup=$('plot').onpointercancel=$('plot').onlostpointercapture=()=>{if(tiltDrag){tiltDrag=null;delete active().pins;resetTools();refresh()}};
+$('plot').onpointerup=$('plot').onpointercancel=$('plot').onlostpointercapture=()=>{if(tiltDrag){tiltDrag=null;delete active().pins;delete active().rule;delete active().goal;resetTools();refresh()}};
 function overlay(){
  if(!preview)return;
- const can=$('overlay'),w=can.width=$('frame').clientWidth*2,h=can.height=$('frame').clientHeight*2;
+ const can=$('overlay'),cw=can.width=$('frame').clientWidth*2,ch=can.height=$('frame').clientHeight*2,w=cw*view.scale,h=ch*view.scale;
  if(before||!map&&!pinning)return;
- const g=can.getContext('2d');g.lineWidth=3;g.shadowBlur=5;g.shadowColor='black';
+ const g=can.getContext('2d');g.translate(cw*view.x,ch*view.y);g.lineWidth=3;g.shadowBlur=5;g.shadowColor='black';
  function dot([x,y],label,color){
   g.strokeStyle=color;g.fillStyle=color;g.beginPath();g.arc(x*w,y*h,17,0,Math.PI*2);g.stroke();
-  g.beginPath();g.arc(x*w,y*h,4,0,Math.PI*2);g.fill();g.font='bold 22px sans-serif';g.fillText(label,x*w+21,y*h-12)
+  g.beginPath();g.arc(x*w,y*h,4,0,Math.PI*2);g.fill();g.font='bold 26px system-ui';g.lineWidth=5;g.strokeStyle='#111a';
+  const dx=(x*w+cw*view.x>cw-60?-39:22),dy=(y*h+ch*view.y<40?31:-12);g.strokeText(label,x*w+dx,y*h+dy);g.fillText(label,x*w+dx,y*h+dy)
  }
  if(tab==='lens'&&$('inspectBlur').open&&map&&!showMap&&!marks){
   const pt=scanPoint||active().pos,[x,y]=pt,vert=$('traceAxis').value==='y';
@@ -3843,7 +3937,7 @@ function overlay(){
   if(targetAnchor>=0)return
  }
  if(showMap&&map){
-  if(mode==='wipe'||mode==='bokeh'){g.strokeStyle='white';g.beginPath();g.moveTo(divider*w,0);g.lineTo(divider*w,h);g.stroke();g.fillStyle='white';g.beginPath();g.arc(divider*w,h/2,19,0,7);g.fill();g.fillStyle='#17181b';g.font='bold 24px sans-serif';g.fillText('↔',divider*w-12,h/2+8)}
+  if(mode==='wipe'||mode==='bokeh'){g.strokeStyle='white';g.beginPath();g.moveTo(divider*w,0);g.lineTo(divider*w,h);g.stroke();g.fillStyle='white';g.beginPath();g.arc(divider*w,ch*(.5-view.y),19,0,7);g.fill();g.fillStyle='#17181b';g.font='bold 24px sans-serif';g.fillText('↔',divider*w-12,ch*(.5-view.y)+8)}
   if(pickPos&&!pinning)dot(pickPos,'','#fff');
   if(!pinning)return
  }
@@ -3860,7 +3954,7 @@ function overlay(){
  }
  if(pinning)S.pins.forEach(p=>dot(p,p[2]+'%','#fff'));
  else if(three)picking.forEach((pt,i)=>dot(pt,i+1,'white'));
- else if(tab==='focus'&&active().pins&&marks)active().pins.forEach((p,i)=>dot(p,i+1,'#ffbf50'));
+ else if(tab==='focus'&&active().pins&&marks&&$('pivotPanel').open)active().pins.forEach((p,i)=>dot(p,i+1,i===2&&active().rule!=='three'?'#fff':'#ffbf50'));
  else if(zoneActive()&&S.zones.length&&marks||styleTool.startsWith('zone'))return
  else if(marks||dragging||showMap||showTimer||geometryVisible&&tab==='focus'){dot(S.A.pos,'A','#ffbf50');if(S.dual)dot(S.B.pos,'B','#93aaff')}
 }
@@ -3869,7 +3963,8 @@ function display(){
  const can=$('screen'),ctx=can.getContext('2d');
  if(showMap&&map&&!before){drawLab();return}
  if(marks&&map&&!before){
-  let w=can.width=preview.width,h=can.height=preview.height,im=ctx.createImageData(w,h),px=im.data,coc=optics(S,map);
+  const source=dragging?low:preview
+  let w=can.width=source.width,h=can.height=source.height,im=ctx.createImageData(w,h),px=im.data,coc=optics(S,map);
   const diff=pivotDiff&&tab==='focus'&&active().pins
   const base=diff&&radiusAt({...S,dual:false,A:flatPlane(active().pins[0])},map)
   const test=diff&&radiusAt({...S,dual:false,A:active()},map)
@@ -3880,7 +3975,7 @@ function display(){
     const z=bilinear(map,x,y),was=isSharp(base(x,y,z)),now=isSharp(test(x,y,z))
     rgb=now?[64,255,190]:[255,76,125];alpha=was===now?0:.64
    }
-   for(let c=0;c<3;c++)px[j+c]=preview.data[j+c]*(1-alpha)+rgb[c]*alpha;
+   for(let c=0;c<3;c++)px[j+c]=source.data[j+c]*(1-alpha)+rgb[c]*alpha;
    px[j+3]=255
   }
   ctx.putImageData(im,0,0)
@@ -3905,7 +4000,7 @@ function fit(){
  if(!img)return;
  const stage=$('stage'),box=$('frame'),r=img.naturalWidth/img.naturalHeight;
  if(innerWidth<=760&&!document.body.classList.contains('big')&&innerHeight>520){
-  stage.style.height=Math.min(innerWidth/r,Math.max(200,innerHeight*.36))+'px';
+  stage.style.height=Math.min(innerWidth/r,Math.max(150,innerHeight*(innerHeight<650?.29:.36)))+'px';
  }else stage.style.removeProperty('height');
  const w=Math.min(stage.clientWidth,stage.clientHeight*r);
  box.style.width=w+'px';box.style.height=w/r+'px';
@@ -3950,14 +4045,8 @@ window.addEventListener('resize',fit);
 if('ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(fit)).observe($('stage'));
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&document.body.classList.contains('big'))big();
- if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!document.querySelector('dialog[open]'))$('undo').click()
+ historyKey(e)
 });
-const coords=e=>{
- const r=$('frame').getBoundingClientRect();
- const clamp=v=>Math.min(1,Math.max(0,v));
- const origin=pickPos||active().pos,scale=zoomed?3:1;
- return [clamp(origin[0]+((e.clientX-r.left)/r.width-origin[0])/scale),clamp(origin[1]+((e.clientY-r.top)/r.height-origin[1])/scale)]
-};
 let nativePair=null;
 function initTools(pair,match){
  nativePair=pair&&match?{pair,T:match.T}:null;
@@ -4060,7 +4149,7 @@ async function openImage(file,index=0){
     src.sgm={...match.stats,data:await decodePlane(match.sgm),conf:await decodePlane(match.conf)}
    }
   }
-  scanFixture=benchmark=null;originalJPEG=source;$('sourceBox').hidden=!source;img=photo;preview=pixels;low=tiny;painted=null;sources=src;
+  clearPointers();scanFixture=benchmark=null;originalJPEG=source;$('sourceBox').hidden=!source;img=photo;preview=pixels;low=tiny;painted=null;sources=src;
   demoScene='';listenGuide();sampleId=file?-1:index;
   $$('#strip button').forEach((b,i)=>b.setAttribute('aria-pressed',i===sampleId));
   fileName=file?file.name:'X9s Pro · '+match.time.replace(/(..)(..)(..)/,'$1:$2:$3')+' · превью';
@@ -4074,7 +4163,7 @@ async function openImage(file,index=0){
   $('zonePanel').open=$('pivotPanel').open=$('guides').open=false
   rooms.depth=map?'cards':'ai'
   selectTab(workspace==='auto'?'focus':'depth');if(workspace==='auto')focusView(false)
-  fit();ready=true;
+  fit();setWindow(1);ready=true;
   if(warning)notify(warning);
   reportStatus('Проявляю…')
  }catch(e){notify(e.message);reportStatus('')}
@@ -4085,14 +4174,9 @@ $('open').onclick=()=>$('photo').click();
 $('photo').onchange=e=>{if(e.target.files[0])openImage(e.target.files[0]);e.target.value=''};
 $('about').onclick=()=>$('help').showModal();
 $('demo').onclick=()=>{$('help').close();if(gallery.length)openImage(null);else $('photo').click()};
-function restore(s){
- S=s;initLab();three=pinning=marks=showMap=false;picking=[];manualMap();updateMap();showMap=!!map&&tab==='depth';display();refresh()
-}
-$('undo').onclick=()=>{if(historyList.length)restore(JSON.parse(historyList.pop()))};
-$('reset').onclick=()=>{remember();restore({...defaults(initial),stereo:sources.oppo?0:65})};
 $('compare').onclick=()=>{before=!before;sync();display()};
 $('finish').onclick=()=>$('resultView').click();
-$('grid').onclick=()=>{zoomed=geometryVisible=false;expandedView();marks=pivotDiff||!marks||before;pivotDiff=false;showMap=before=false;sync();display()};
+$('grid').onclick=()=>{geometryVisible=false;marks=pivotDiff||!marks||before;pivotDiff=false;showMap=before=false;sync();display()};
 $('showMap').onclick=()=>{geometryVisible=false;if(showMap&&!before)focusView(false);else {mode='solo';chosen='final';viewMap()}};
 $('planeA').onclick=()=>{resetTools();S.active='A';three=false;sync();overlay()};
 $('planeB').onclick=()=>{resetTools();remember();S.active='B';
@@ -4126,15 +4210,7 @@ let styleTool='single',selection=null,choice=null,rectStart=null,rectEnd=null;
 let lab=null,labKey='',labMap=null,labImage=null;
 const titles={photo:'Фото',final:'Итог',oppo:'OPPO',stereo:'Точки',filled:'Гибрид ИИ',sgm:'SGM',agree:'Согласие',safe:'Коррекция',mean:'Среднее',external:'Своя',ai:'V2 Q8',ai3:'V3',aif:'V2 FP32',stack:'Серия',manual:'Опоры'};
 const fmt=v=>(v*100).toFixed(1)+'%';
-let effectJob=0,pairOutput=null,zoomed=false;
-function expandedView(){
- const frame=$('frame'),a=zoomed?3:1,pt=pickPos||active().pos;
- const origin=(pt[0]*100)+'% '+(pt[1]*100)+'%';
- for(let k of ['screen','overlay']){
-  $(k).style.transformOrigin=origin;$(k).style.transform='scale('+a+')'
- }
- press('zoom',zoomed)
-}
+let effectJob=0,pairOutput=null;
 function forRender(id){
  const m=mapAt(id);if(!m?.conf)return m;
  if(id==='sgm'&&!sources.oppo)return {w:m.w,h:m.h,data:m.data};
@@ -4165,11 +4241,9 @@ async function pairPreview(){
  finally{if(token===effectJob)$('pairStatus').textContent=''}
 }
 $('effects').onclick=()=>pairPreview();
-$('zoom').onclick=()=>{zoomed=!zoomed;expandedView()};
-
 function initLab(){
  loadAnchors();$('measureBox').open=false;
- effectJob++;pairOutput=null;zoomed=false;expandedView();$('pairStatus').textContent='';
+ effectJob++;pairOutput=null;$('pairStatus').textContent='';
  mode='wipe';left='photo';right=chosen='final';pickPos=null;divider=.45;lab=null;moving=false;
  resetTools();$('split').value=45;
 }
@@ -4401,9 +4475,7 @@ $$('[data-next]').forEach(b=>b.onclick=()=>{
  selectTab(b.dataset.next)
 });
 $('last').onclick=()=>$('save').click();
-$('frame').onpointerdown=e=>{
- if(!img||loading||!e.isPrimary)return;
- const pt=coords(e);
+function commitPhotoPoint(pt){
  if(before)return
  if(workspace==='auto'){
   if(!map||showMap||cityJob)return
@@ -4414,10 +4486,7 @@ $('frame').onpointerdown=e=>{
  if(pinning){if(S.pins.length>=80){notify('До 80 опор на кадр');return}remember();S.pins.push([...pt,S.pinZ]);S.manual=75;manualMap();updateMap();showMap=true;chosen=right='final';mode='solo';marks=false;refresh();return}
  if(!map){selectTab('depth');notify('Сначала добавь карту или опоры глубины');return}
  if(showMap&&!before){
-  if((mode==='wipe'||mode==='bokeh')&&Math.abs(pt[0]-divider)*$('frame').clientWidth<24){
-   moving=true;$('frame').setPointerCapture(e.pointerId);return
-  }
-  pickPos=pt;expandedView();readPoint();overlay();return
+  pickPos=pt;readPoint();overlay();return
  }
  if(tab!=='focus'||workspace==='lab'&&rooms.focus!=='place')return
  if(styleTool==='single'&&pivotPicking<0&&($('zonePanel').open||$('pivotPanel').open&&active().pins&&!hand)){
@@ -4428,33 +4497,13 @@ $('frame').onpointerdown=e=>{
   picking.push(pt);
   if(picking.length===(styleTool==='two'?2:3)){
    try{const pins=picking.slice(),fitted=styleTool==='two'?throughTwo(pins,map):solve(pins,map);
-    remember();S[S.active]={...fitted,pins};resetTools();$('pivotPanel').open=true;marks=true;showMap=false;refresh();notify('Плоскость '+S.active+' построена')}
+    remember();S[S.active]={...fitted,pins,rule:pins.length===3?'three':'turn'};resetTools();$('pivotPanel').open=true;marks=true;showMap=false;refresh();notify('Плоскость '+S.active+' построена')}
    catch(e){picking.pop();notify(e.message)}
   }
   sync();overlay();return
  }
- if(styleTool==='region'||styleTool.startsWith('zone')){
-  rectStart=rectEnd=pt;$('frame').setPointerCapture(e.pointerId);overlay();return
- }
- resetTools();remember();active().pos=pt;active().shift=0;delete active().pins;dragging=true;$('frame').setPointerCapture(e.pointerId);refresh(true)
-};
-$('frame').onpointermove=e=>{
- if(!e.isPrimary)return;
- if(moving)setDivider(coords(e)[0]);
- else if(rectStart){rectEnd=coords(e);overlay()}
- else if(dragging){active().pos=coords(e);refresh(true)}
-};
-$('frame').onpointercancel=$('frame').onpointerup=$('frame').onlostpointercapture=e=>{
- if(moving){moving=false;return}
- if(rectStart){
-  let [x,y]=rectStart,[x2,y2]=rectEnd;rectStart=rectEnd=null;
-  if(e.type==='pointercancel'){overlay();return}
-  if(styleTool.startsWith('zone')){zoneFinish([x,y],[x2,y2]);return}
-  if(Math.abs(x-x2)<.024||Math.abs(y-y2)<.024){notify('Протяни рамку от угла до угла');overlay();return}
-  bindSuggest([Math.min(x,x2),Math.min(y,y2),Math.max(x,x2),Math.max(y,y2)]);return
- }
- if(dragging){dragging=false;refresh()}
-};
+ resetTools();remember();active().pos=pt;active().shift=0;delete active().pins;delete active().rule;delete active().goal;S.lesson=null;refresh()
+}
 function addSource(key,m){
  sources[key]=m;S[key]=defaults()[key];historyList=[];updateMap();three=pinning=false;
  chosen=right='final';mode='wipe';left=sources.oppo?'oppo':'photo';showMap=true;marks=false;refresh();notify(mixNames[key]+' · добавлено')
@@ -4982,7 +5031,7 @@ function measureUI(){
 }
 function pickAnchor(i){
  targetAnchor=targetAnchor===i?-1:i;
- zoomed=showMap=before=marks=pinning=false;expandedView();display();measureUI();workflowUI();
+ showMap=before=marks=pinning=false;display();measureUI();workflowUI();
  if(targetAnchor>=0)notify($('anchorHelp').textContent)
 }
 function placeAnchor(pt){
@@ -5137,6 +5186,8 @@ function pivotControls(){
  $('pivotFit3').disabled=pins.length<3
  $('pivotTarget').hidden=!physical||pins.length<3
  $('pivotSeparate').disabled=!physical||pins.length<3
+ if(p.rule==='exclude'&&p.goal!==undefined&&$('pivotGoal').dataset.applied!==String(p.goal))$('pivotGoal').value=p.goal
+ $('pivotGoal').dataset.applied=p.rule==='exclude'?String(p.goal):''
  $('pivotGoal').oninput()
  for(let j=0;j<3;j++){
   const el=$('pivotPin'+j)
@@ -5145,9 +5196,14 @@ function pivotControls(){
   el.setAttribute('aria-label',j>=pins.length?'Добавить точку 3':'Переставить точку '+(j+1)+', радиус '+pivotFormat(radii[j]))
   press(el.id,j===pivotPicking)
  }
- $('pivotHint').textContent=pivotPicking>=0?'Коснись фото для точки '+(pivotPicking+1)+'. Повторное нажатие на номер отменяет выбор.':
+ $('pivotHint').textContent=pivotPicking>=0?'Коснись фото для точки '+(pivotPicking+1)+'. '+(pivotPicking===2?'Точка 3 станет замером без поворота плоскости.':'Повторное нажатие отменяет выбор.'):
   pivotDiff?'Бирюза появилась в резкости, розовый вышел. Сравнение с плоскостью через 1 без наклона.':
-  (!physical?'Для авторазмытия включи «Физическую оптику» в оптике. ':'')+'Радиус в px / 1000. Нажми номер и коснись фото, чтобы заменить точку.'+(pins.length<3?' Добавь третью на фоне.':'')
+  (pins.length<3?'Добавь точку 3, чтобы измерить размытие фона.':
+   p.rule==='three'?'Все три точки задают плоскость. Тяни любую из них.':
+   p.rule==='exclude'?'Опоры 1 и 2 в фокусе. При переносе подберу наклон для размытия точки 3.':
+   p.rule==='flat'?'Плоскость параллельна матрице. Фокус задаёт точка 1.':
+   p.rule==='fixed'?'Наклон зафиксирован. Фокус задаёт точка 1.':
+   'Опоры 1 и 2 задают плоскость. Белая точка 3 измеряет размытие.')+' Радиусы в px на 1000.'
  if(pivotDiff){
   $('legend').className='pivot';$('leftKey').textContent='Ушло';$('rightKey').textContent='Добавилось'
  }
@@ -5166,7 +5222,7 @@ function pivotAction(fn){
  try{pivotSet(fn(active().pins))}
  catch(e){notify(e.message);pivotControls()}
 }
-$('pivotZero').onclick=()=>pivotAction(pins=>({...flatPlane(pins[0]),pins}))
+$('pivotZero').onclick=()=>pivotAction(pins=>({...flatPlane(pins[0]),pins,rule:'flat'}))
 $('pivotX').onclick=()=>pivotAction(pins=>pivotAxis(map,pins,0))
 $('pivotY').onclick=()=>pivotAction(pins=>pivotAxis(map,pins,1))
 $('pivotFit2').onclick=()=>pivotAction(pins=>pivotAt(map,pins,0))
@@ -5192,8 +5248,10 @@ function pivotPlace(pt){
  const pins=active().pins.slice()
  pins[pivotPicking]=pt
  // The third point doubles as a probe. Measuring it does not rotate the plane.
- if(pivotPicking===2)pivotAction(()=>({...active(),pins}))
- else pivotAction(()=>pivotAt(map,pins,0))
+ if(pivotPicking===2){
+  const p=active(),release=['exclude','three'].includes(p.rule)
+  pivotAction(()=>release?{...p,pins,rule:'turn',goal:undefined}:{...p,pins})
+ }else pivotAction(()=>movedPlane(active(),pivotPicking,pt))
 }
 $('pivotPanel').ontoggle=()=>{if($('pivotPanel').open)$('zonePanel').open=false;pivotPicking=-1;if(!$('pivotPanel').open&&pivotDiff){pivotDiff=false;focusView(true)}else{pivotControls();overlay()}}
 $('pivotStart').onclick=()=>{$('two').click();notify('Поставь две точки на разных дистанциях')}
@@ -5261,12 +5319,13 @@ function paintZones(g,w,h){
  if(!marks&&!styleTool.startsWith('zone'))return
  g.save()
  g.font='bold 26px system-ui';g.textAlign='center';g.textBaseline='middle'
- S.zones.forEach(({box:[a,b,c,d],blur},i)=>{
+ S.zones.forEach(({box,blur},i)=>{
+  const [a,b,c,d]=gesture?.kind==='zone'&&gesture.index===i&&gesture.moved||box
   const color=blur?'#ff81ae':'#72ffe0'
   g.strokeStyle=g.fillStyle=color;g.lineWidth=3
   if(a===c&&b===d){g.beginPath();g.arc(a*w,b*h,10,0,7);g.stroke()}
   else g.strokeRect(a*w,b*h,(c-a)*w,(d-b)*h)
-  const x=Math.max(20,a*w-20),y=Math.max(20,b*h-20)
+  const x=(a+c)*w/2,y=(b+d)*h/2
   g.beginPath();g.arc(x,y,18,0,7);g.fill()
   g.fillStyle='#13171a';g.fillText(String(i+1),x,y)
  })
@@ -5394,7 +5453,7 @@ $('autoStrength').oninput=e=>autoChange(()=>{S.scale=+e.target.value;S.scaleSet=
 $('autoStrength').onchange=()=>{autoEditing=false;refresh()}
 $('autoResetScale').onclick=()=>autoChange(()=>{S.scale=tuneScale(S,map);S.scaleSet=true})
 $('autoPaint').onclick=()=>autoChange(()=>{S.paint=S.paint?0:65})
-$('resultView').onclick=()=>{zoomed=geometryVisible=false;expandedView();pivotDiff=false;focusView(false)}
+$('resultView').onclick=()=>{geometryVisible=false;pivotDiff=false;focusView(false)}
 function setHand(v){
  resetTools();hand=v
  $('zonePanel').open=$('pivotPanel').open=false
@@ -5455,7 +5514,7 @@ function workFocus(labMode){
  }
  if(group||pins){
   press('single',false)
-  if(pins)press(active().pins.length===2?'two':'three',true)
+  if(pins)press(active().rule==='three'?'three':'two',true)
  }
 
 }
@@ -5497,6 +5556,7 @@ function workLens(labMode){
  showPart('radiusNote',bokeh)
 }
 function intentText(){
+ if(view.pan)return 'Чтобы вернуться к правке, выключи «Двигать»'
  if(before)return 'Исходник · нажми «Фото», чтобы вернуться'
  if(pinning)return 'Касание добавит опору глубины'
  if(!map)return 'Для фокусировки нужна карта глубины'
@@ -5510,8 +5570,9 @@ function intentText(){
  if(styleTool==='region')return 'Обведи объект рамкой'
  if(styleTool.startsWith('zone'))return (styleTool==='zoneBlur'?'Размыть':'В фокус')+' · коснись детали или протяни рамку'
  if(pivotPicking>=0)return 'Укажи новое положение точки '+(pivotPicking+1)
+ if($('zonePanel').open&&S.zones.length)return marks?'Тяни номер области, затем нажми «Подобрать»':'Нажми «Резкость», чтобы двигать области'
  if($('zonePanel').open)return 'Выбери «В фокус» или «Размыть»'
- if($('pivotPanel').open&&active().pins&&!hand)return 'Выбери номер опоры, чтобы её переместить'
+ if($('pivotPanel').open&&active().pins&&!hand)return marks?'Тяни опору или выбери её номер и коснись фото':'Нажми «Резкость», чтобы двигать опоры'
  return 'Касание переместит фокус на выбранную деталь'
 }
 function workflowUI(){
@@ -5558,6 +5619,327 @@ function setupWorkflow(){
  paintMode()
 }
 setupWorkflow()
+
+const pointers=new Map()
+let gesture=null,pinch=null,gestureFrame=0
+const frameNode=$('frame')
+const distance=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)
+function pair(){
+ const [a,b]=pointers.values()
+ return {gap:Math.max(1,distance(a,b)),center:framePoint({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2})}
+}
+function startPinch(){
+ cancelDraft()
+ const {gap,center}=pair()
+ pinch={gap,scale:view.scale,anchor:imagePoint(center)}
+}
+function cancelDraft(){
+ cancelAnimationFrame(gestureFrame);gestureFrame=0
+ const item=gesture
+ gesture=null;dragging=false;rectStart=rectEnd=null;$('precision').hidden=true
+ if(!item)return
+ if(item.kind==='divider'&&item.changed)setDivider(item.divider)
+ if(item.previewed){S[item.key]=item.original;refresh()}
+ else overlay()
+}
+function clearPointers(){
+ pointers.clear();pinch=null;cancelDraft()
+}
+function nearHandle(pt,r,points,threshold){
+ const dist=([x,y])=>Math.hypot((x-pt[0])*r.width,(y-pt[1])*r.height)*view.scale
+ let hit=-1,best=threshold
+ points.forEach((p,i)=>{const d=dist(p);if(d<best){best=d;hit=i}})
+ return hit
+}
+function hitKind(pt,e){
+ const r=frameNode.getBoundingClientRect(),limit=e.pointerType==='mouse'?14:23
+ if(view.pan||e.button===1)return {kind:'pan'}
+ if(before)return {kind:'look'}
+ if(showMap&&!pinning&&workspace!=='auto'&&(mode==='wipe'||mode==='bokeh')&&Math.abs(pt[0]-divider)*r.width*view.scale<limit)return {kind:'divider',divider}
+ if(workspace==='auto'||showMap||tab!=='focus'||!map||pinning||workspace==='lab'&&rooms.focus!=='place')return {kind:'tap'}
+ if(three||pivotPicking>=0)return {kind:'tap',precise:true}
+ if(styleTool==='region'||styleTool.startsWith('zone'))return {kind:'box'}
+ if(marks&&zoneActive()){
+  const centers=S.zones.map(({box:[a,b,c,d]})=>[(a+c)/2,(b+d)/2])
+  const index=nearHandle(pt,r,centers,limit)
+  if(index>=0)return {kind:'zone',index,box:S.zones[index].box}
+ }
+ const p=active()
+ if(marks&&p.pins&&$('pivotPanel').open&&!hand){
+  const index=nearHandle(pt,r,p.pins,limit)
+  if(index>=0)return {kind:'anchor',index,original:p,key:S.active}
+ }
+ if($('zonePanel').open||p.pins&&$('pivotPanel').open&&!hand)return {kind:'look'}
+ return {kind:'focus',original:p,key:S.active}
+}
+// A solved plane keeps its constraint when a pin moves. A probe is free
+// unless the user explicitly fitted all three. Older planes have no rule.
+function movedPlane(p,index,pt){
+ const pins=p.pins.slice();pins[index]=pt
+ const rule=p.rule||'turn'
+ let plane
+ if(rule==='three')plane=pivotFit(map,pins)
+ else if(rule==='exclude')plane=pivotExclude(map,S,pins,p.goal)
+ else if(index===2)return {...p,pins}
+ else if(rule==='fixed')plane={...p,pos:pins[0],pins}
+ else if(rule==='flat')plane={...flatPlane(pins[0]),pins}
+ else if(rule==='x'||rule==='y')plane=pivotAxis(map,pins,rule==='x'?0:1)
+ else plane=pivotAt(map,pins,pivotBasis(map,p.pins).project(p))
+ return {...plane,rule,goal:p.goal}
+}
+function shiftedBox(box,dx,dy){
+ let [a,b,c,d]=box
+ const x=bound(dx,-a,1-c),y=bound(dy,-b,1-d)
+ return [a+x,b+y,c+x,d+y]
+}
+function dragPoint(item,pt){
+ const [x,y]=item.original.pins[item.index]
+ return [bound(x+pt[0]-item.pt[0]),bound(y+pt[1]-item.pt[1])]
+}
+function loupe(pt){
+ const c=$('precision'),ctx=c.getContext('2d'),src=img,r=frameNode.getBoundingClientRect()
+ const [x,y]=screenPoint(pt)
+ const stage=$('stage').getBoundingClientRect()
+ const d=Math.min(114,stage.width*.32,stage.height*.57)
+ c.style.width=c.style.height=d+'px'
+ c.style.left=(x<.5?stage.width-d-9:9)+'px'
+ c.style.top=(y>.55?9:stage.height-d-9)+'px'
+ ctx.fillStyle='#151619';ctx.fillRect(0,0,240,240)
+ const size=d*src.naturalWidth/r.width/view.scale/2.8
+ ctx.drawImage(src,src.naturalWidth*pt[0]-size/2,src.naturalHeight*pt[1]-size/2,size,size,0,0,240,240)
+ ctx.beginPath()
+ for(let j=0;j<4;j++){
+  const a=j*Math.PI/2
+  ctx.moveTo(120+Math.cos(a)*11,120+Math.sin(a)*11)
+  ctx.lineTo(120+Math.cos(a)*38,120+Math.sin(a)*38)
+ }
+ ctx.lineWidth=7;ctx.strokeStyle='#101010';ctx.stroke()
+ ctx.lineWidth=3;ctx.strokeStyle='#ffcf70';ctx.stroke()
+ c.hidden=false
+}
+function gesturePreview(){
+ gestureFrame=0
+ const item=gesture
+ if(!item||pinch||!item.changed)return
+ const pt=imagePoint(framePoint(item.last)),kind=item.kind
+ if(kind==='divider'){setDivider(pt[0]);return}
+ if(kind==='pan'||kind==='look'||item.pan){
+  if(item.scale>1)setWindow(item.scale,item.pt,framePoint(item.last))
+  return
+ }
+ if(kind==='box'){rectStart=item.pt;rectEnd=pt;overlay();return}
+ if(kind==='zone'){item.moved=shiftedBox(item.box,pt[0]-item.pt[0],pt[1]-item.pt[1]);overlay();return}
+ let aim=pt
+ if(kind==='focus'||kind==='anchor'){
+  // Separation searches are expensive. During their drag show a precise
+  // destination and do the constrained search once, on release.
+  if(kind==='anchor')aim=dragPoint(item,pt)
+  if(item.original.rule!=='exclude'||kind==='focus'){
+   try{
+    S[item.key]=kind==='anchor'?movedPlane(item.original,item.index,aim):{...item.original,pos:pt,shift:0,pins:undefined}
+    item.previewed=true;dragging=true
+    if(marks){display();pivotControls()}else refresh(true)
+   }catch{ /* Reject the placement on release if it is still degenerate. */ }
+  }
+ }
+ if(item.touch||item.original?.rule==='exclude')loupe(aim)
+}
+function endDraft(item,e){
+ let pt=imagePoint(framePoint(e))
+ const {kind,original,index}=item
+ if(item.previewed)S[item.key]=original
+ if(kind==='divider'){setDivider(pt[0]);return}
+ if(kind==='pan'||item.pan||kind==='look'&&item.changed){
+  if(item.scale>1)setWindow(item.scale,item.pt,framePoint(e))
+  return
+ }
+ if(kind==='look'){if(!before)notify(intentText());return}
+ if(kind==='zone'){
+  if(!item.changed)return
+  remember();S.zones[index].box=shiftedBox(item.box,pt[0]-item.pt[0],pt[1]-item.pt[1])
+  sync();overlay();notify('Область перемещена. Нажми «Подобрать» для пересчёта.');return
+ }
+ if(kind==='anchor'){
+  if(!item.changed)return
+  try{pivotSet(movedPlane(original,index,dragPoint(item,pt)))}
+  catch(err){refresh();notify(err.message)}
+  return
+ }
+ if(kind==='box'){
+  const [x,y]=item.pt,[x2,y2]=pt
+  if(styleTool.startsWith('zone')){zoneFinish(item.pt,item.changed?pt:item.pt);return}
+  if(Math.abs(x-x2)*view.scale<.024||Math.abs(y-y2)*view.scale<.024){notify('Протяни рамку от угла до угла');overlay();return}
+  bindSuggest([Math.min(x,x2),Math.min(y,y2),Math.max(x,x2),Math.max(y,y2)]);return
+ }
+ commitPhotoPoint(pt)
+}
+frameNode.onpointerdown=e=>{
+ if(!img||loading||e.button>1||pointers.has(e.pointerId))return
+ if(e.isTrusted)frameNode.setPointerCapture(e.pointerId)
+ pointers.set(e.pointerId,e)
+ if(pointers.size>1){startPinch();return}
+ const pt=imagePoint(framePoint(e))
+ gesture={...hitKind(pt,e),pt,first:e,last:e,scale:view.scale,touch:e.pointerType!=='mouse',key:S.active}
+}
+frameNode.onpointermove=e=>{
+ if(!pointers.has(e.pointerId))return
+ pointers.set(e.pointerId,e)
+ if(pinch){
+  if(pointers.size>=2){
+   const {gap,center}=pair()
+   setWindow(pinch.scale*gap/pinch.gap,pinch.anchor,center)
+  }
+  return
+ }
+ const item=gesture
+ if(!item)return
+ if(!item.changed&&distance(e,item.first)<(item.touch?5:2))return
+ item.changed=true;item.last=e
+ if(item.kind==='tap'&&item.scale>1&&!item.precise)item.pan=true
+ if(!gestureFrame)gestureFrame=requestAnimationFrame(gesturePreview)
+}
+function finishGesture(e){
+ if(!pointers.delete(e.pointerId))return
+ if(pinch){
+  if(pointers.size>=2)startPinch()
+  else if(!pointers.size)pinch=null
+  return
+ }
+ const item=gesture
+ if(e.type!=='pointerup'||!item||item.key!==S.active){cancelDraft();return}
+ cancelAnimationFrame(gestureFrame);gestureFrame=0
+ gesture=null;dragging=false;rectStart=rectEnd=null;$('precision').hidden=true
+ endDraft(item,e)
+}
+frameNode.onpointerup=frameNode.onpointercancel=frameNode.onlostpointercapture=finishGesture
+frameNode.addEventListener('wheel',e=>{
+ if(!e.ctrlKey&&!e.metaKey&&view.scale===1)return
+ e.preventDefault()
+ if(!pointers.size)zoomAround(view.scale*Math.exp(-e.deltaY*.003),framePoint(e))
+},{passive:false})
+window.addEventListener('blur',clearPointers)
+window.addEventListener('orientationchange',clearPointers)
+$('zoomStep').onclick=()=>zoomAround(view.scale<2?2:view.scale<4?4:view.scale<8?8:1)
+$('zoomHome').onclick=()=>setWindow(1)
+$('panMode').onclick=()=>{view.pan=!view.pan;zoomAround(view.scale)}
+$('zoom').onclick=()=>setWindow(view.scale>1?1:3,pickPos||active().pos)
+
+// Each source set owns its undo stack. Replacing it also forgets its redo branch.
+const futureByStack=new WeakMap()
+function redoSteps(){
+ if(!futureByStack.has(historyList))futureByStack.set(historyList,[])
+ return futureByStack.get(historyList)
+}
+function historyButtons(){
+ $('undo').disabled=!historyList.length&&!(three&&picking.length)
+ $('redo').disabled=!redoSteps().length||!!(three&&picking.length)
+}
+function snapshot(state=JSON.stringify(S)){
+ if(!map)return {state,depth:null}
+ // No full-size image or full-size map per step.
+ const k=Math.min(1,160/Math.max(map.w,map.h))
+ const w=Math.max(1,Math.round(k*map.w)),h=Math.max(1,Math.round(k*map.h))
+ const data=new Uint8Array(w*h)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)data[y*w+x]=Math.round(255*bilinear(map,(x+.5)/w,(y+.5)/h))
+ return {state,depth:{w,h,data}}
+}
+function remember(){
+ const state=JSON.stringify(S)
+ if(historyList.at(-1)?.state!==state)historyList.push(snapshot(state))
+ if(historyList.length>35)historyList.shift()
+ redoSteps().length=0
+ historyButtons()
+}
+function restore(s){
+ cityJob?.abort();autoPending=null;autoEditing=false
+ const mask=marks&&!before&&!showMap,group=$('zonePanel').open
+ S=s;initLab();three=pinning=before=false;picking=[];manualMap();updateMap()
+ marks=mask&&!!map;showMap=!!map&&tab==='depth'&&workspace!=='auto'
+ if(tab==='focus'&&workspace!=='auto'&&(workspace!=='lab'||rooms.focus==='place')){
+  if(active().pins)hand=false
+  $('pivotPanel').open=!!active().pins&&!group
+  $('zonePanel').open=group
+ }
+ display();refresh()
+}
+function jumpStep(offset){
+ clearPointers()
+ const future=redoSteps(),target=historyList.length+offset
+ if(!offset||target<0||target>historyList.length+future.length)return
+ const all=[...historyList,snapshot(),...future.slice().reverse()]
+ historyList.splice(0,historyList.length,...all.slice(0,target))
+ future.splice(0,future.length,...all.slice(target+1).reverse())
+ restore(JSON.parse(all[target].state))
+}
+$('undo').onclick=()=>{
+ if(three&&picking.length){clearPointers();picking.pop();sync();overlay();return}
+ jumpStep(-1)
+}
+$('redo').onclick=()=>jumpStep(1)
+$('reset').onclick=()=>{
+ $('timeline').close();clearPointers();remember()
+ restore({...defaults(initial),stereo:sources.oppo?0:65})
+}
+function historyKey(e){
+ if(!(e.ctrlKey||e.metaKey)||e.altKey||e.target.isContentEditable||e.target.matches?.('textarea,input:not([type=range]),select')||document.querySelector('dialog[open]'))return
+ const k=e.key.toLowerCase()
+ if(k!=='z'&&k!=='y'&&e.code!=='KeyZ'&&e.code!=='KeyY')return
+ e.preventDefault()
+ $(e.shiftKey||k==='y'||e.code==='KeyY'?'redo':'undo').click()
+}
+function stepName(s,prev){
+ if(!prev)return 'Начало истории'
+ const changed=(...keys)=>keys.some(k=>JSON.stringify(s[k])!==JSON.stringify(prev[k]))
+ if(changed('zones'))return 'Области фокуса'
+ if(changed('pins','reverse','strict','agreement',...Object.keys(mixNames)))return 'Карта глубины'
+ if(changed('A','B','dual','active')){
+  const p=s[s.active]
+  return p.rule==='three'?'Плоскость по трём точкам':p.rule==='exclude'?'Отделение фона':p.pins?'Опоры и наклон':'Положение фокуса'
+ }
+ if(changed('paint','sat','contrast','warm','lights'))return 'Цвет и свет'
+ if(changed('scale','anchors','front','rear'))return 'Масштаб и дистанции'
+ return 'Оптика и боке'
+}
+let timelineRun=0
+$('timeline').onclose=()=>{
+ // A queued close can arrive after a new showModal() in the same frame.
+ if($('timeline').open)return
+ timelineRun++;$('steps').replaceChildren()
+}
+$('historyBtn').onclick=async()=>{
+ clearPointers()
+ const run=++timelineRun,here=historyList.length,list=$('steps')
+ const entries=[...historyList,snapshot(),...redoSteps().slice().reverse()]
+ const states=entries.map(row=>JSON.parse(row.state))
+ const pic=readPixels(160),w=pic.width,h=pic.height,queue=[]
+ list.replaceChildren()
+ for(let i=entries.length-1;i>=0;i--){
+  const s=states[i],b=document.createElement('button'),c=document.createElement('canvas')
+  c.width=w;c.height=h;c.setAttribute('aria-hidden','true')
+  const text=document.createElement('span'),info=document.createElement('small')
+  text.textContent=(i===here?'Сейчас · ':i+' · ')+stepName(s,states[i-1])
+  info.textContent=!entries[i].depth?'Без карты глубины':(s.mini?s.focal+' мм · ƒ/'+s.aperture+' · 1∶'+s.scale:'Свободная кривая · '+s.blur+' px')
+  if(entries[i].depth){
+   const [x,y]=s[s.active].pos
+   info.textContent+=' · '+Math.round(100*x)+'%, '+Math.round(100*y)+'%'
+  }
+  text.append(info);b.append(c,text)
+  b.setAttribute('aria-current',String(i===here))
+  b.onclick=()=>{$('timeline').close();jumpStep(i-here)}
+  list.append(b);queue.push({i,c})
+ }
+ $('timeline').showModal()
+ list.querySelector('[aria-current=true]').scrollIntoView({block:'nearest'})
+ queue.sort((a,b)=>Math.abs(a.i-here)-Math.abs(b.i-here))
+ for(const {i,c} of queue){
+  if(run!==timelineRun||!$('timeline').open)break
+  try{
+   const {out}=await compute({type:'render',src:pic.data,w,h,map:entries[i].depth,state:states[i]})
+   c.getContext('2d').putImageData(new ImageData(out,w,h),0,0)
+   c.dataset.ready='1'
+  }catch{c.replaceWith('—')}
+ }
+}
 
 // Object coordinates in the vertical section: Z normal to the sensor,
 // Y down along the sensor. The centre ray remains focused through B.

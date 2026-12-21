@@ -1,0 +1,53 @@
+#precision{inset:auto;pointer-events:none;z-index:2;border-radius:50%;border:2px solid #fff;box-shadow:0 3px 15px #0009}
+#frame.panning{cursor:grab}
+#frame.panning:active{cursor:grabbing}
+.viewRow{display:flex;width:min(100%,600px);align-items:center;gap:5px;justify-content:center;flex:none;padding:0 6px 3px}
+#intent{min-width:0;padding:3px 0}
+#zoomBar{display:flex;flex-shrink:0;align-items:center;background:#26282e;border-radius:11px}
+#zoomBar button{font-size:12px;min-height:39px;min-width:43px;padding:0 9px;color:white;font-variant-numeric:tabular-nums}
+#zoomBar button[aria-pressed=true]{color:#191a1e;background:var(--gold)}
+body.big #zoomBar{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));right:12px;z-index:6;background:#14161be0}
+body.big .studio:has(#precision:not([hidden])) #zoomBar{opacity:0;pointer-events:none}
+@media(max-width:1010px){
+ .viewRow{justify-content:space-between}
+ #intent{font-size:12px;padding-left:4px;text-align:left;line-height:1.22}
+ #zoomBar button{padding:0 7px;min-width:38px}
+}
+@media(max-width:360px){
+ #zoomBar button{font-size:11px;padding-inline:5px}
+ #intent{font-size:11px}
+}
+#timeline{width:min(92vw,450px);max-height:90dvh;padding:18px}
+#timeline[open]{display:flex;flex-direction:column}
+#timeline h2{margin:0}
+#timeline .sub{margin:5px 0 12px;line-height:1.4}
+#steps{display:grid;gap:5px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#steps button{color:var(--text);background:#282a2f;text-align:left;justify-content:flex-start;min-height:70px;padding:6px;border:1px solid transparent;line-height:1.3}
+#steps [aria-current=true]{border-color:var(--gold);background:#322c23;color:var(--gold)}
+#steps small{display:block;margin-top:4px;color:#bcc2cc;font-weight:400}
+#steps canvas{position:static;flex:none;width:76px;height:58px;object-fit:contain;border-radius:6px;background:#101113}
+#timeline #reset{margin-top:12px;flex:none}
+@media(max-width:1010px),(max-height:520px){
+ .studio .tools{display:grid;grid-template-columns:repeat(3,1fr) 1.22fr 1.85fr 1.35fr 1fr 1fr;width:min(100%,465px);gap:0;padding:3px}
+ .studio .tools button{min-width:0;width:100%;padding:0;min-height:41px;font-size:clamp(11px,3.1vw,13px)}
+ .studio .tools .sep{display:none}
+ .studio .tools .icon svg{width:18px;height:18px}
+}
+@media(max-height:520px) and (min-width:620px){
+ header{height:50px;padding-inline:12px}
+ header button{min-height:38px}
+ #workbench{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,40vw,360px);height:calc(100dvh - 50px);min-height:0}
+ #workbench .studio{position:relative;min-height:0;height:100%;padding:0 3px}
+ #workbench aside{min-width:0;min-height:0;overflow:auto;padding-inline:10px}
+ #workHead{padding-top:4px;position:sticky;top:0}
+ #workbench .tabs button,#workModes button{min-height:34px;height:34px;font-size:12px}
+ #workbench .meta,#strip{display:none}
+ #stage{flex:1;min-height:0}
+ .studio .tools{margin:0}
+ .studio .tools button{min-height:37px;font-size:12px}
+ #intent{min-height:21px;padding:2px}
+ #zoomBar button{min-height:35px}
+ .viewRow{padding-inline:3px}
+ #timeline{padding:8px 14px}
+ #timeline .sub{font-size:12px;margin:0 0 5px}
+}

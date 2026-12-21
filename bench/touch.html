@@ -1,0 +1,99 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Проверка жестов Tiltlab</title>
+<style>body{background:#191b20;color:white;font:16px system-ui}iframe{border:0;display:block}pre{white-space:pre-wrap}</style>
+<div id="progress" role="status"></div><pre id="log"></pre><iframe title="Редактор"></iframe>
+<script>
+const progress=s=>document.querySelector('#progress').textContent=s
+const frame=document.querySelector('iframe')
+const log=s=>document.querySelector('#log').textContent+=s+'\n'
+const assert=(v,s)=>{if(!v)throw Error(s)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+async function until(f){for(let i=0;i<240;i++){if(f())return;await wait(60)}throw Error('Timeout '+f)}
+async function run(width,height){
+ progress(width+' · загрузка');frame.width=width;frame.height=height
+ const ready=new Promise(ok=>frame.onload=ok)
+ frame.src='../?example=street&case=cars&variant=0&screen='+width
+ await ready
+ const w=frame.contentWindow,d=w.document,$=id=>d.getElementById(id),click=id=>$(id).click()
+ const errors=[]
+ w.addEventListener('error',e=>errors.push(e.message))
+ w.addEventListener('unhandledrejection',e=>errors.push(String(e.reason)))
+ const pressed=id=>$(id).getAttribute('aria-pressed')==='true'
+ const plane=()=>['valsx','valsy','pivotPin0','pivotPin1','pivotPin2'].map(id=>$(id).textContent).join('|')
+ const locked=()=>assert([0,1].every(i=>$('pivotPin'+i).textContent.endsWith('0,00')),'Опора вне фокуса '+plane())
+ const fire=(event,id,x,y)=>{
+  const r=$('frame').getBoundingClientRect()
+  $('frame').dispatchEvent(new w.PointerEvent('pointer'+event,{pointerType:'touch',pointerId:id,isPrimary:id===1,clientX:r.left+x*r.width,clientY:r.top+y*r.height,bubbles:true}))
+ }
+ const a=[144/1120,605/840],b=[.225,.64]
+ const drag=async(from,to,end='up')=>{
+  fire('down',1,...from);fire('move',1,...to)
+  await until(()=>!$('precision').hidden)
+  fire(end,1,...to);assert($('precision').hidden,'Лупа осталась на кадре')
+ }
+ const history=async()=>{
+  click('historyBtn')
+  const rows=[...$('steps').children]
+  await until(()=>rows.length&&rows.every(b=>b.querySelector('canvas[data-ready]')))
+  assert($('timeline').scrollWidth<=$('timeline').clientWidth+1,'История шире экрана')
+  $('timeline').querySelector('.close').click()
+  await until(()=>!$('steps').children.length)
+  return rows.length
+ }
+ await until(()=>$('pivotPanel').open&&!$('pivotTools').hidden&&$('loading').hidden)
+ assert(pressed('two')&&!pressed('three'),'Замер принят за третью опору')
+ const fits=()=>{
+  for(const el of [d.documentElement,d.querySelector('aside'),d.querySelector('.tools'),d.querySelector('.viewRow'),...d.querySelectorAll('.tools button')])
+   assert(el.scrollWidth<=el.clientWidth+1,el.id+' '+el.tagName+' overflow '+el.scrollWidth+' > '+el.clientWidth)
+  const r=$('frame').getBoundingClientRect()
+  assert(r.height>120&&r.width>155,'Нет места для фото '+r.width+'×'+r.height)
+ }
+ progress(width+' · размер кадра');click('grid');fits()
+ progress(width+' · история');const original=plane(),n=await history()
+ progress(width+' · отмена');await drag(a,b,'cancel');assert(plane()===original,'Отмена касания')
+ progress(width+' · два пальца');fire('down',1,...a);fire('move',1,...b)
+ await until(()=>!$('precision').hidden)
+ fire('down',2,.525,.64);fire('move',2,.825,.64);fire('up',1,...b);fire('up',2,.825,.64)
+ assert(plane()===original&&$('zoomStep').textContent==='2×','Два пальца изменили фокус')
+ const transform=()=>$('screen').style.transform
+ fits();const t=transform();click('panMode')
+ fire('down',1,.45,.4);fire('move',1,.3,.5);fire('up',1,.3,.5)
+ assert(transform()!==t&&plane()===original,'Сдвиг кадра')
+ click('panMode');click('zoomHome')
+ assert(await history()===n,'Просмотр попал в историю')
+ progress(width+' · опора при 2×');click('zoomStep')
+ const btn=$('zoomStep').getBoundingClientRect(),pic=$('frame').getBoundingClientRect()
+ assert(btn.top>=pic.bottom,'Масштаб закрывает снимок')
+ await drag([2*496/1120-.5,2*429/840-.5],[.48,.435])
+ locked();assert(original!==plane(),'Перенос при 2×')
+ click('undo');click('zoomHome')
+ assert(plane()===original,'Отмена переноса на увеличенном кадре')
+ progress(width+' · опора при 1×');await drag(a,b);const moved=plane();locked()
+ assert(moved!==original,'Опора осталась на месте')
+ click('zoomStep');const zoom=transform();click('undo')
+ assert(plane()===original&&transform()===zoom&&pressed('grid'),'Отмена и масштаб')
+ click('redo');assert(plane()===moved&&transform()===zoom,'Повтор')
+ assert(await history()===n+1,'Больше одного шага на жест')
+ click('zoomHome');click('undo');click('pivotFit3')
+ assert(pressed('three')&&$('redo').disabled,'Старая ветка после новой правки')
+ await drag([344/1120,283/840],[.34,.39]);locked()
+ assert($('pivotPin2').textContent.endsWith('0,00'),'Третья опора откреплена')
+ click('historyBtn');$('steps').children[2].click()
+ assert(plane()===original&&!$('redo').disabled,'Переход по миниатюре')
+ click('two');fire('down',1,.28,.42);fire('up',1,.28,.42)
+ assert($('intent').textContent.includes('2 из 2'),'Первая точка')
+ click('undo');assert($('intent').textContent.includes('1 из 2'),'Отмена незаконченной пары')
+ progress(width+' · группа');click('many');click('zoneFocus')
+ fire('down',1,.12,.63);fire('move',1,.26,.77);fire('up',1,.26,.77)
+ click('zoneFocus')
+ const count=await history()
+ fire('down',1,.19,.7);fire('move',1,.8,.9);fire('up',1,.8,.9)
+ assert(await history()===count+1&&$('zoneList').children.length===1,'Перенос области')
+ fits()
+ d.querySelector('[data-work="auto"]').click()
+ fire('down',1,.3,.6);fire('down',2,.55,.6);fire('move',2,.8,.6);fire('up',2,.8,.6);fire('up',1,.3,.6)
+ assert($('cityWait').hidden&&$('zoomStep').textContent==='2×','Случайный автоподбор')
+ assert(!errors.length,errors.join(', '))
+ log(width+' × '+height+' · OK')
+}
+;(async()=>{for(const size of [[393,852],[320,568],[667,375],[844,390],[1360,870]])await run(...size);progress('ALL OK')})().catch(e=>progress(frame.width+' ERROR '+e+' '+e.stack))
+</script></html>

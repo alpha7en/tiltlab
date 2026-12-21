@@ -1,11 +1,12 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><title>Тесты практикума и автоподбора</title>
 <style>body{background:#191b20;color:white;font:16px system-ui}iframe{border:0;display:block}pre{white-space:pre-wrap}</style>
-<pre id="log"></pre><iframe id="case" width="393" height="852"></iframe>
+<div id="progress" role="status"></div><pre id="log"></pre><iframe id="case" width="393" height="852"></iframe>
 <script>
+const progress=s=>document.querySelector('#progress').textContent=s
 const el=document.querySelector('iframe'),log=t=>{document.querySelector('#log').textContent+=t+'\n'}
 const pause=ms=>new Promise(r=>setTimeout(r,ms))
 async function test(width,height,query){
- el.width=width;el.height=height;
+ progress(width+' · '+query);el.width=width;el.height=height;
  const load=new Promise(done=>el.onload=done)
  el.src='../?'+query
  await load
@@ -155,7 +156,7 @@ async function test(width,height,query){
   click('grid');fits()
   function place(x,y){
    const r=$('frame').getBoundingClientRect()
-   $('frame').dispatchEvent(new w.PointerEvent('pointerdown',{isPrimary:true,clientX:r.left+x*r.width,clientY:r.top+y*r.height,bubbles:true}))
+   for(const type of ['pointerdown','pointerup'])$('frame').dispatchEvent(new w.PointerEvent(type,{isPrimary:true,clientX:r.left+x*r.width,clientY:r.top+y*r.height,bubbles:true}))
   }
   click('two');place(.13,.72);place(.44,.51)
   assert(!$('pivotTools').hidden&&$('pivotFit3').disabled,'new pair')
@@ -196,7 +197,7 @@ async function test(width,height,query){
  click('autoManual');assert(visible('focusMethods')&&state()===tuned,'auto to manual')
  work('auto')
  const cr=$('frame').getBoundingClientRect()
- $('frame').dispatchEvent(new w.PointerEvent('pointerdown',{isPrimary:true,clientX:cr.left+.48*cr.width,clientY:cr.top+.44*cr.height,bubbles:true}))
+ for(const type of ['pointerdown','pointerup'])$('frame').dispatchEvent(new w.PointerEvent(type,{isPrimary:true,clientX:cr.left+.48*cr.width,clientY:cr.top+.44*cr.height,bubbles:true}))
  assert(!$('cityWait').hidden,'auto tap')
  await until(()=>$('cityWait').hidden)
  fits();assert(!$('cityPlan').hidden,'lock')
@@ -209,5 +210,5 @@ async function test(width,height,query){
  const pic=new w.Image();pic.src=$('download').href;await pic.decode()
  log('JPEG '+pic.naturalWidth+' × '+pic.naturalHeight+' OK')
 }
-(async()=>{if(location.search.includes('model=1'))await test(393,852,'modelcheck=1');else for(let [w,h] of [[393,852],[1360,870]]){await test(w,h,'example=facade');await test(w,h,'example=street&zones=1');await test(w,h,'example=street&case=cars&variant=2');await test(w,h,'guide=1')}log('ALL OK')})().catch(e=>log('Ошибка '+e+' '+e.stack))
+(async()=>{if(location.search.includes('model=1'))await test(393,852,'modelcheck=1');else for(let [w,h] of [[393,852],[1360,870]]){await test(w,h,'example=facade');await test(w,h,'example=street&zones=1');await test(w,h,'example=street&case=cars&variant=2');await test(w,h,'guide=1')}progress('ALL OK');log('ALL OK')})().catch(e=>progress('Ошибка '+e+' '+e.stack))
 </script>

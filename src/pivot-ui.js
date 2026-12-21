@@ -33,6 +33,8 @@ function pivotControls(){
  $('pivotFit3').disabled=pins.length<3
  $('pivotTarget').hidden=!physical||pins.length<3
  $('pivotSeparate').disabled=!physical||pins.length<3
+ if(p.rule==='exclude'&&p.goal!==undefined&&$('pivotGoal').dataset.applied!==String(p.goal))$('pivotGoal').value=p.goal
+ $('pivotGoal').dataset.applied=p.rule==='exclude'?String(p.goal):''
  $('pivotGoal').oninput()
  for(let j=0;j<3;j++){
   const el=$('pivotPin'+j)
@@ -41,9 +43,14 @@ function pivotControls(){
   el.setAttribute('aria-label',j>=pins.length?'Добавить точку 3':'Переставить точку '+(j+1)+', радиус '+pivotFormat(radii[j]))
   press(el.id,j===pivotPicking)
  }
- $('pivotHint').textContent=pivotPicking>=0?'Коснись фото для точки '+(pivotPicking+1)+'. Повторное нажатие на номер отменяет выбор.':
+ $('pivotHint').textContent=pivotPicking>=0?'Коснись фото для точки '+(pivotPicking+1)+'. '+(pivotPicking===2?'Точка 3 станет замером без поворота плоскости.':'Повторное нажатие отменяет выбор.'):
   pivotDiff?'Бирюза появилась в резкости, розовый вышел. Сравнение с плоскостью через 1 без наклона.':
-  (!physical?'Для авторазмытия включи «Физическую оптику» в оптике. ':'')+'Радиус в px / 1000. Нажми номер и коснись фото, чтобы заменить точку.'+(pins.length<3?' Добавь третью на фоне.':'')
+  (pins.length<3?'Добавь точку 3, чтобы измерить размытие фона.':
+   p.rule==='three'?'Все три точки задают плоскость. Тяни любую из них.':
+   p.rule==='exclude'?'Опоры 1 и 2 в фокусе. При переносе подберу наклон для размытия точки 3.':
+   p.rule==='flat'?'Плоскость параллельна матрице. Фокус задаёт точка 1.':
+   p.rule==='fixed'?'Наклон зафиксирован. Фокус задаёт точка 1.':
+   'Опоры 1 и 2 задают плоскость. Белая точка 3 измеряет размытие.')+' Радиусы в px на 1000.'
  if(pivotDiff){
   $('legend').className='pivot';$('leftKey').textContent='Ушло';$('rightKey').textContent='Добавилось'
  }
@@ -62,7 +69,7 @@ function pivotAction(fn){
  try{pivotSet(fn(active().pins))}
  catch(e){notify(e.message);pivotControls()}
 }
-$('pivotZero').onclick=()=>pivotAction(pins=>({...flatPlane(pins[0]),pins}))
+$('pivotZero').onclick=()=>pivotAction(pins=>({...flatPlane(pins[0]),pins,rule:'flat'}))
 $('pivotX').onclick=()=>pivotAction(pins=>pivotAxis(map,pins,0))
 $('pivotY').onclick=()=>pivotAction(pins=>pivotAxis(map,pins,1))
 $('pivotFit2').onclick=()=>pivotAction(pins=>pivotAt(map,pins,0))
@@ -88,8 +95,10 @@ function pivotPlace(pt){
  const pins=active().pins.slice()
  pins[pivotPicking]=pt
  // The third point doubles as a probe. Measuring it does not rotate the plane.
- if(pivotPicking===2)pivotAction(()=>({...active(),pins}))
- else pivotAction(()=>pivotAt(map,pins,0))
+ if(pivotPicking===2){
+  const p=active(),release=['exclude','three'].includes(p.rule)
+  pivotAction(()=>release?{...p,pins,rule:'turn',goal:undefined}:{...p,pins})
+ }else pivotAction(()=>movedPlane(active(),pivotPicking,pt))
 }
 $('pivotPanel').ontoggle=()=>{if($('pivotPanel').open)$('zonePanel').open=false;pivotPicking=-1;if(!$('pivotPanel').open&&pivotDiff){pivotDiff=false;focusView(true)}else{pivotControls();overlay()}}
 $('pivotStart').onclick=()=>{$('two').click();notify('Поставь две точки на разных дистанциях')}

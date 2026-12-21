@@ -60,17 +60,24 @@
 <canvas id="overlay" aria-hidden="true"></canvas>
 <div id="badge" hidden>До</div>
 </div>
+<canvas id="precision" width="240" height="240" hidden aria-hidden="true"></canvas>
 <button class="soft" id="finish" hidden>К результату</button><div id="loading" role="status">Готовим превью…</div>
 <button id="exitview" class="icon" aria-label="Выйти из просмотра"><svg><use href="#i-close"/></svg></button>
 </div>
 <nav class="tools">
 <button class="icon" aria-label="Отменить" title="Отменить" id="undo" disabled><svg><use href="#i-undo"/></svg></button>
-<button class="icon" aria-label="Сбросить" title="Сбросить" id="reset"><svg><use href="#i-reset"/></svg></button>
+<button class="icon" aria-label="Повторить" title="Повторить" id="redo" disabled><svg style="transform:scaleX(-1)"><use href="#i-undo"/></svg></button>
+<button class="icon" aria-label="История правок" title="История правок и сброс" id="historyBtn"><svg viewBox="0 0 24 24"><path d="M3 4v6h6m-6 0a9 9 0 1 1 1 7M12 7v5l3 2"/></svg></button>
 <span class="sep"></span>
 <button id="resultView" title="Результат обработки">Фото</button><button id="grid">Резкость</button><button id="showMap">Карта</button><button id="compare" title="Показать исходник">До</button><button id="expand" class="icon" aria-label="На весь экран" title="На весь экран"><svg><use href="#i-view"/></svg></button>
 </nav>
 <div id="legend" hidden><span id="leftKey">Дальше</span><i></i><span id="rightKey">Ближе</span></div>
-<div id="intent" role="status"></div><div id="strip"></div><div class="meta"><span id="name"></span><span id="size"></span></div>
+<div class="viewRow"><div id="intent" role="status"></div><div id="zoomBar" role="group" aria-label="Масштаб просмотра">
+<button id="panMode" aria-pressed="false" hidden>Двигать</button>
+<button id="zoomStep" aria-label="Изменить масштаб просмотра" title="Увеличить вдвое, после 8× вернуть кадр целиком">1×</button>
+<button id="zoomHome" hidden>Вписать</button>
+</div>
+</div><div id="strip"></div><div class="meta"><span id="name"></span><span id="size"></span></div>
 </section>
 <aside>
 <div id="workHead">
@@ -302,6 +309,10 @@
 </div>
 <div id="cityWait" hidden role="status">Ищу опоры на фото… <button id="cancelCity">Отменить</button></div>
 <div id="toast" role="status" hidden></div>
+<dialog id="timeline"><div class="title"><h2>История правок</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
+<p class="sub">Выбери шаг, чтобы вернуться к нему. Следующие шаги останутся доступны до новой правки. Новая карта глубины начинает историю заново.</p>
+<div id="steps"></div>
+<button id="reset" class="soft full"><svg><use href="#i-reset"/></svg>Сбросить настройки фото</button></dialog>
 <dialog id="help"><div class="title"><h2>Как пользоваться</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
 <a class="courseLink" href="?guide=1" target="_blank" rel="noopener">Практикум по оптике ↗</a><p>Открой оригинал или демонстрационную фотографию. Все расчёты выполняются на устройстве. Файлы моделей кэшируются браузером. <a href="./LICENSES.txt" target="_blank" rel="noopener">Лицензии</a></p>
 <p><b>Авто.</b> Нажми «Подобрать миниатюру». Если карта уже есть, коснись детали на фото для привязки к ней. Сравни варианты. Подбор меняет плоскость и масштаб, его можно отменить.</p>
@@ -312,6 +323,8 @@
 <p>Глубина относительная. Плоскости заданы в координатах изображения и относительной близости. Рендер приближённый, скрытые фрагменты сцены не восстанавливаются. Фон за контуром оценивается по видимым соседям. Вторая плоскость имитирует совмещение фокусировок.</p>
 <p>Двойной щелчок по значению сбрасывает параметр. Перед сменой своего файла экспортируй результат. Экспорт сохраняет SDR-копию без исходного EXIF.</p>
 <button id="demo" class="soft full">Открыть фотографию</button>
+<p>Разведи два пальца на снимке или нажми «1×». Двумя пальцами можно сдвигать кадр. Для перемещения одним пальцем включи «Двигать». «Вписать» возвращает общий вид. Масштаб просмотра не влияет на экспорт.</p>
+<p>В режиме «Резкость» тяни пронумерованные опоры. Нажми на часы под фото, чтобы посмотреть историю или сбросить настройки.</p>
 <p class="sub">Tiltlab Studio @@RELEASE@@ · Zstd — fzstd, MIT</p></dialog>
 <dialog id="export"><div class="title"><h2>Экспорт</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
 <label>Размер<select id="resolution"></select></label><label>Формат<select id="format"><option value="jpeg">JPEG · 95%</option><option value="png">PNG</option></select></label>
