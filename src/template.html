@@ -30,7 +30,28 @@
 <button id="open" class="soft"><svg><use href="#i-open"/></svg>Открыть</button>
 <button id="save" class="gold" disabled><svg><use href="#i-save"/></svg>Экспорт</button>
 </header>
-<section id="intro" hidden><div class="welcome"><svg><use href="#i-depth"/></svg><h1>Выбери кадр</h1><p>Открой оригинал портрета OPPO или обычное фото. Снимки обрабатываются на устройстве.</p><button id="choose" class="gold full">Выбрать фотографию</button><button id="cityDemo" class="soft full">Примеры фокуса на Праге</button><a class="courseLink" href="?guide=1" target="_blank" rel="noopener">Практикум по оптике ↗</a><small>Фото © Carlos Delgado · CC BY-SA 3.0</small><p id="installInfo" role="status"></p><button class="soft full" id="install" hidden>Установить Tiltlab</button></div></section>
+<section id="intro" hidden>
+ <div class="welcome">
+  <div class="landingCopy">
+   <div class="overline">TILTLAB　/　ФОТОРЕДАКТОР</div>
+   <h1>Фокус и масштаб</h1>
+   <p>Выбери, с чего начать. Режим можно сменить в любой момент, сохранив правки.</p>
+   <div class="startModes" role="group" aria-label="Режим для нового кадра">
+    <button data-start="auto"><b>Авто</b><span>Получить варианты миниатюры</span></button>
+    <button data-start="manual"><b>Вручную</b><span>Провести фокус и настроить объектив</span></button>
+    <button data-start="lab"><b>Лаборатория</b><span>Сравнить карты и проверить оптику</span></button>
+   </div>
+   <button id="choose" class="gold full">Открыть своё фото</button>
+   <small>Обработка на устройстве</small>
+   <p id="installInfo" role="status"></p><button class="soft full" id="install" hidden>Установить Tiltlab</button>
+  </div>
+  <div class="landingDemo">
+   <button id="cityDemo"><img id="landingPhoto" alt="Площадь в Праге с высоты"><span>Попробовать на Праге　→</span></button>
+   <small>Фото © Carlos Delgado · CC BY-SA 3.0</small>
+   <div class="startLinks"><a href="?guide=1" target="_blank" rel="noopener">Практикум по оптике ↗</a><a href="?guide=16" target="_blank" rel="noopener">Почему город кажется макетом ↗</a></div>
+  </div>
+ </div>
+</section>
 <main id="workbench" hidden>
 <section class="studio">
 <div id="stage">
@@ -46,28 +67,65 @@
 <button class="icon" aria-label="Отменить" title="Отменить" id="undo" disabled><svg><use href="#i-undo"/></svg></button>
 <button class="icon" aria-label="Сбросить" title="Сбросить" id="reset"><svg><use href="#i-reset"/></svg></button>
 <span class="sep"></span>
-<button id="grid" aria-pressed="false"><svg><use href="#i-focus"/></svg>Резкость</button>
-<button id="compare" aria-pressed="false"><svg><use href="#i-compare"/></svg>Исходник</button>
-<button id="showMap">Глубина</button><button id="expand" class="icon" aria-label="На весь экран" title="На весь экран"><svg><use href="#i-view"/></svg></button>
+<button id="resultView" title="Результат обработки">Фото</button><button id="grid">Резкость</button><button id="showMap">Карта</button><button id="compare" title="Показать исходник">До</button><button id="expand" class="icon" aria-label="На весь экран" title="На весь экран"><svg><use href="#i-view"/></svg></button>
 </nav>
 <div id="legend" hidden><span id="leftKey">Дальше</span><i></i><span id="rightKey">Ближе</span></div>
-<div id="strip"></div><div class="meta"><span id="name"></span><span id="size"></span></div>
+<div id="intent" role="status"></div><div id="strip"></div><div class="meta"><span id="name"></span><span id="size"></span></div>
 </section>
 <aside>
-<button class="gold full" id="needDepth" hidden>Добавить глубину</button><div id="signal"><span id="depthLabel"></span><span id="quality"></span></div>
-<div class="tabs">
-<button data-tab="depth">1　Карта</button><button data-tab="focus">2　Фокус</button><button data-tab="lens">3　Оптика</button><button data-tab="color">4　Цвет</button></div>
+<div id="workHead">
+ <div id="workModes" role="group" aria-label="Режим редактирования">
+  <button data-work="auto">Авто</button><button data-work="manual">Вручную</button><button data-work="lab">Лаборатория</button>
+ </div>
+ <div class="tabs">
+  <button data-tab="depth">Глубина</button><button data-tab="focus">Фокус</button><button data-tab="lens">Оптика</button><button data-tab="color">Цвет</button>
+ </div>
+</div>
+<div id="workInfo"><strong id="workTitle"></strong><span id="workSettings"></span></div>
+<div id="autoPane" hidden>
+ <p id="autoExplain"></p>
+ <button class="gold full" id="autoRun">Подобрать миниатюру</button>
+ <p id="autoStatus" role="status"></p><button class="soft full" id="autoCancel" hidden>Отменить расчёт</button>
+ <div class="pair" id="autoOptions"><button id="lockCity">Через мой фокус</button><button id="quickMini">Без наклона</button></div>
+ <div id="autoChoices"></div>
+ <div id="autoFinish">
+  <div class="sliderHead"><label for="autoStrength">Масштаб макета</label><output id="autoValue" for="autoStrength"></output></div>
+  <input id="autoStrength" type="range" min="1" max="250" step="1">
+  <div class="pair"><button id="autoResetScale">Автомасштаб</button><button id="autoPaint">Окраска макета</button></div>
+ </div>
+ <button id="autoManual" class="soft full">Уточнить фокус вручную →</button>
+</div>
+<div id="labNav" role="group" aria-label="Инструменты лаборатории" hidden></div>
+<div id="mapNotice" hidden></div>
+<button class="gold full" id="needDepth" hidden>Создать карту глубины →</button>
+<div id="signal"><span id="depthLabel"></span><span id="quality"></span></div>
 <section id="focus" class="panel">
-<div class="pair cityStart"><button class="gold" id="scanCity">Авто · город</button><button id="lockCity">Через мою точку</button></div>
+
 <div id="cityPlan" hidden>
 <div id="cityCards"></div><p class="hint" id="cityWhy"></p>
-<div class="methods"><button id="cityLines">Геометрия</button><button id="cityMask">Резкость</button><button id="cityResult">Результат</button></div>
+<div class="methods"><button id="cityLines">Показать геометрию</button></div>
 <p class="hint" id="cityEvidence" hidden></p>
 </div><a class="courseLink" href="?guide=1" target="_blank" rel="noopener">Практикум по оптике ↗</a>
-<div class="pair"><button id="planeA">Плоскость A</button><button id="planeB">+ Плоскость B</button><button id="dropB" hidden title="Убрать вторую плоскость">×</button></div>
-<div class="methods">
-<button id="single">Точка</button><button id="two">2 точки</button><button id="three">3 точки</button><button id="region">Область</button></div>
+<div class="pair" id="planes"><button id="planeA">Плоскость A</button><button id="planeB">+ Плоскость B</button><button id="dropB" hidden title="Убрать вторую плоскость">×</button></div>
+<div class="methods" id="focusMethods">
+<button id="single">Точка</button><button id="two">2 точки</button><button id="three">3 точки</button><button id="region">Рамка</button><button id="many">Группа</button><button id="byHand">Наклон X/Y</button></div>
 <p class="hint" id="probe"></p>
+<details class="inspect" id="zonePanel">
+ <summary>Фокус по нескольким областям</summary>
+ <p id="zoneNote"></p>
+ <div id="zoneBody">
+  <div class="pair"><button id="zoneFocus">+ В фокус</button><button id="zoneBlur">+ Размыть</button></div>
+  <div id="zoneList"></div>
+  <p id="zoneQuality" role="status"></p>
+  <div class="pair"><button id="zoneFlat">Параллельно</button><button id="zoneApply" class="gold">Подобрать</button></div>
+
+  <details><summary>Что означают проценты</summary>
+   <p>Доля замеров с выполненной целью. Для фокуса радиус меньше 0,6, для фона от 3 px на 1000. В каждой рамке 11 × 11 замеров, в точке один по медиане карты. В рамку попадает и всё вокруг объекта. Подбор ищет компромисс, возможны промахи.</p>
+   <p>«Параллельно» ищет общую дистанцию. «Подобрать» разрешает наклон объектива до 15°. Масштаб и диафрагма сохраняются. После правки рамок или весов повтори подбор.</p>
+  </details>
+ </div>
+ <a class="courseLink" href="?example=street&amp;zones=1" target="_blank" rel="noopener">Три машины и окно · пример ↗</a>
+</details>
 <details id="pivotPanel" class="inspect">
  <summary>Наклон вокруг двух точек</summary>
  <div id="pivotIntro">
@@ -87,19 +145,19 @@
    <input type="range" id="pivotGoal" min="1" max="12" step="0.5" value="4">
   </div>
   <button id="pivotSeparate" class="gold full">Оставить 1 и 2, размыть 3</button>
-  <div class="methods"><button id="pivotPhoto">Фото</button><button id="pivotMask">Резкость</button><button id="pivotDiff">Изменения</button></div>
+  <div class="methods"><button id="pivotDiff">Изменения к параллельной</button></div>
   <details><summary>Как управлять наклоном</summary>
-   <p>«По двум» выбирает минимальный градиент обратной глубины. Ползунок вращает плоскость вокруг этих опор. Его значение — поперечный перепад близости на длинную сторону кадра. Углы показаны выше для оптики «Миниатюра».</p>
+   <p>«По двум» выбирает минимальный градиент обратной глубины. Ползунок вращает плоскость вокруг этих опор. Его значение — поперечный перепад близости на длинную сторону кадра. Углы показаны выше для физической оптики.</p>
    <p>«Боковой» меняет фокус только слева направо, «Вертикальный» — сверху вниз. «Параллельно» оставляет точку 1. Ползунок снова фиксирует обе опоры. Замена первой или второй точки сбрасывает поворот, третья служит для замера до нажатия кнопки.</p>
    <p>Авторазмытие ищет заданный радиус или больше (по умолчанию 4 px / 1000) в точке 3 при наклоне объектива до 15°. Оценивается активная плоскость. Вторая плоскость может снова сделать фон резким.</p>
   </details>
  </div>
- <a class="courseLink" target="_blank" rel="noopener" href="?guide=12">Когда и зачем наклонять · 4 разбора ↗</a>
+ <a class="courseLink" target="_blank" rel="noopener" href="?guide=16">Зачем наклонять и что видит глаз ↗</a>
 </details>
 
-<div class="pair"><button id="smartFocus">Подобрать фокус</button><button id="flat">Выровнять</button></div>
+<div class="pair"><button id="smartFocus">Подобрать у точки</button><button id="flat">Сбросить наклон</button></div>
 <div id="variants" hidden><div class="pair"><button id="tryFlat">Без наклона</button><button id="tryTilt">С наклоном</button></div><p id="stats" class="hint"></p></div>
-<div class="pair"><button id="focusMask">Резкость</button><button id="focusResult">Результат</button></div>
+
 <p class="hint" id="focusCriterion"></p>
 <details class="inspect" id="guides"><summary>Как провести фокус · примеры</summary>
 <div id="lessonList" class="pair"></div>
@@ -116,20 +174,20 @@
 <button class="gold full" data-next="lens">К оптике →</button>
 </section>
 <section id="lens" class="panel" hidden>
-<div class="pair modes27"><button id="classic">Свободная</button><button id="mini">Миниатюра</button></div>
+<p id="lensIntro" class="hint"></p><div class="pair modes27"><button id="classic">Свободная кривая</button><button id="mini">Физическая оптика</button></div>
 <div id="stop"></div>
 <details class="inspect" id="inspectBlur"><summary>Проверить размытие по фото</summary>
 <p class="hint">Коснись любой точки для замера. Фокус останется на месте. График показывает радиус по линии через эту точку в пикселях на 1000 пикселей кадра.</p>
 <select id="traceAxis" aria-label="Направление замера"><option value="y">Сверху вниз</option><option value="x">Слева направо</option></select>
 <canvas id="trace" width="600" height="142" aria-label="Радиус рассеяния вдоль сечения"></canvas>
-<p class="hint" id="blurValue" role="status"></p><button class="soft full" id="endTrace">Вернуться к фокусировке</button></details>
+<p class="hint" id="blurValue" role="status"></p><button class="soft full" id="endTrace">Вернуться к фокусу</button></details>
 <div id="miniInfo" hidden>
 <div class="panel27">
 <strong id="lensRead"></strong>
 <p class="hint" id="dof"></p>
 <canvas id="curvePlot" width="600" height="134" aria-label="Радиус размытия в точке активного фокуса по глубине и распределение пикселей"></canvas>
 <p class="hint" id="miniNote"></p>
-<div class="pair"><button id="miniAuto">Автомасштаб</button><button id="miniMask">Маска резкости</button></div>
+<div class="pair"><button id="miniAuto">Автомасштаб</button></div>
 </div>
 <details class="inspect" id="measureBox"><summary>Калибровка по двум расстояниям</summary>
 <p class="hint">Отметь на фото два объекта и введи их расстояния вдоль оси камеры в метрах. Лучше выбирать ровные поверхности на разных планах.</p>
@@ -150,7 +208,7 @@
 <div id="lensSliders"></div><p class="hint">«Фон за контуром» оценивает скрытый цвет по соседним участкам за размытым передним планом. Если появились цветные полосы, снизь значение до нуля.</p>
 <p class="hint">«Световые блики» усиливают яркие источники до размытия. Ноль сохраняет энергию исходного сигнала. Это художественная компенсация пересвета JPEG.</p><label>Форма боке<select id="iris"><option value="disk">Круг</option><option value="hex">Шестиугольник</option><option value="square">Квадрат</option></select></label>
 <button class="gold full" data-next="color">К цвету →</button><p id="radiusNote"></p>
-<p class="hint" id="legacyInfo">«Маска» показывает резкость бирюзовым, ближнее размытие оранжевым, дальнее синим. Свободный режим задаёт художественную кривую. Для расчёта через фокусное расстояние и диафрагму выбери «Миниатюра». Радиус указан на 1000 пикселей длинной стороны.</p>
+<p class="hint" id="legacyInfo">«Резкость» показывает зону фокуса бирюзовым, ближнее размытие оранжевым, дальнее синим. Свободный режим задаёт художественную кривую. Для расчёта через фокусное расстояние и диафрагму выбери «Физическая оптика». Радиус указан на 1000 пикселей длинной стороны.</p>
 </section>
 <section id="color" class="panel" hidden>
 <h2>Цвет и свет</h2>
@@ -160,14 +218,14 @@
 <p>Двойное касание значения возвращает исходную настройку.</p>
 </section>
 <section id="depth" class="panel" hidden>
-<div id="mapBar" hidden><small>Карта для следующего шага</small>
-<select id="pickDepth" aria-label="Карта для следующего шага"></select>
-<div class="pair"><button id="quickFocus">К фокусу →</button><button class="gold" id="quickMini">Миниатюра · авто</button></div>
-<button class="soft full" id="quickCity">Авто · геометрия города</button>
+<div id="mapBar" hidden><small>Просмотр карты</small>
+<select id="pickDepth" aria-label="Просмотр карты"></select>
+
+
 <small id="mapTip"></small></div>
 <details class="inspect"><summary>Сцены с готовой глубиной</summary>
 <div class="methods"><button data-scene="prague">Прага</button><button data-scene="tokyo">Токио</button><button data-scene="moscow">Москва</button></div>
-<!--PAIRDEMO--><p class="hint">Открытие примера заменит текущий кадр. Для города выбери «Миниатюра · авто».</p></details>
+<!--PAIRDEMO--><p class="hint">Открытие примера заменит текущий кадр. В «Авто» редактор подберёт варианты фокуса.</p></details>
 
 <div class="panel27" id="models">
 <div class="title"><h2>Локальный ИИ</h2><small>ONNX · CPU</small></div>
@@ -199,12 +257,12 @@
 <button class="soft full" id="showLaser">Показать ошибки LiDAR</button>
 <small>Интерполяция → гибрид. Измерения LiDAR используются только для проверки. Ширина пары 720 px.</small></div></div>
 <div id="lab">
-<div class="title"><h2>Карты глубины</h2><button id="palette">Цвет</button></div>
+<div class="title"><h2>Сравнение</h2><button id="palette">Цвет</button></div>
 <div id="cards"></div>
 <div class="methods" id="modes"><button id="solo">Карта</button><button id="wipe">Сравнить</button><button id="delta">Разница</button><button id="conf">Опора</button></div>
 <div class="pair" id="ef"><button id="effects">Сравнить боке</button><button id="zoom">Лупа ×3</button></div><div id="pairStatus" role="status"></div><div id="cross" hidden><div class="pair"><select aria-label="Слева" id="lhs"></select><span> / </span><select aria-label="Справа" id="rhs"></select></div><input aria-label="Разделитель" id="split" type="range" min="0" max="100" value="45"></div>
 <p class="hint" id="diag"></p><div id="reading"></div>
-<div class="pair"><button id="adopt">Взять карту</button><button id="autoMix">Автосмесь</button></div>
+<div class="pair"><button id="adopt">Применить карту</button><button id="autoMix">Автосмесь</button></div>
 <button class="gold full" data-next="focus">К фокусу →</button>
 </div>
 <p id="depthInfo"></p>
@@ -232,6 +290,7 @@
 <p id="running" role="status"></p><div id="results"></div>
 <button id="report" class="soft full" hidden>Скачать отчёт JSON</button></details>
 </section>
+<div id="workMore"><button id="goLab">Дополнительные инструменты →</button><a href="?guide=1" target="_blank" rel="noopener">Практикум ↗</a></div>
 <div class="foot"><svg><use href="#i-lock"/></svg>Фото остаются на устройстве</div>
 </aside>
 </main>
@@ -245,9 +304,10 @@
 <div id="toast" role="status" hidden></div>
 <dialog id="help"><div class="title"><h2>Как пользоваться</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
 <a class="courseLink" href="?guide=1" target="_blank" rel="noopener">Практикум по оптике ↗</a><p>Открой оригинал или демонстрационную фотографию. Все расчёты выполняются на устройстве. Файлы моделей кэшируются браузером. <a href="./LICENSES.txt" target="_blank" rel="noopener">Лицензии</a></p>
-<p>1. Выбери карту. «Сравнить» даёт подвижную границу, «Разница» показывает расхождения на общей шкале, «Опора» — где есть данные для локального уточнения. Тапни по фото, чтобы сравнить числа. Для выбора отдельной карты нажми «Взять карту». «Автосмесь» снижает вклад сильно расходящихся оценок.</p>
-<p>В «Авто · город» редактор ищет участок земли, линии перспективы и локальные плоскости. Сравни карточки, проверь опоры кнопкой «Геометрия». Для привязки к детали сначала коснись фото, затем выбери «Через мою точку». Подбор включит одну плоскость A и подберёт масштаб. Для быстрого результата открой «Карта» → «Миниатюра · авто». При отсутствии глубины нажми «Построить карту». Автомасштаб подбирает размытие вокруг выбранного объекта. Коснись фото для перефокусировки.</p><p>2. Укажи объект одним касанием и нажми «Подобрать фокус» или обведи область. Две точки задают минимальный наклон через обе глубины, три определяют плоскость. «Резкость» показывает эффект в ориентации кадра. Зона бирюзового цвета соответствует радиусу меньше 0,6 пикселя на 1000 пикселей длинной стороны. Порог используется только для оценки. Чтобы расширить резкость в «Миниатюре», увеличь число f или уменьши масштаб.</p>
-<p>Щёлкни по объекту. Настрой наклон и сдвиг или укажи три точки на разных частях объекта. Наклон X и Y задаёт изменение близости на ширину и высоту кадра в процентных пунктах. Карту можно посмотреть кнопкой под фото.</p>
+<p><b>Авто.</b> Нажми «Подобрать миниатюру». Если карта уже есть, коснись детали на фото для привязки к ней. Сравни варианты. Подбор меняет плоскость и масштаб, его можно отменить.</p>
+<p><b>Вручную.</b> Пройди от глубины к фокусу, оптике и цвету. В «Фокусе» выбери способ работы. «Группа» позволяет указать несколько целей и фон. «Наклон» открывает точные регулировки. Ползунки X и Y меняют близость в процентных пунктах на ширину и высоту кадра.</p>
+<p><b>Лаборатория.</b> Здесь доступны источники глубины, сравнение и смешивание карт, вторая плоскость, облако точек, калибровка и замеры. Просмотр другой карты сам по себе не меняет выбранную глубину. Для замены нажми «Применить карту».</p>
+<p>Переключение режима сохраняет применённые правки. Кнопки под кадром меняют просмотр. «До» показывает исходник, «Фото» возвращает результат. Подсказка под ними объясняет действие на снимке.</p>
 <p>Для совместимого портрета задней камеры OPPO редактор извлечёт JPEG до боке и сопоставит два служебных изображения. Неизвестные форматы HEIC зависят от поддержки браузера. Для обычного фото добавь карту, серию, ручные опоры или запусти нейросеть.</p>
 <p>Глубина относительная. Плоскости заданы в координатах изображения и относительной близости. Рендер приближённый, скрытые фрагменты сцены не восстанавливаются. Фон за контуром оценивается по видимым соседям. Вторая плоскость имитирует совмещение фокусировок.</p>
 <p>Двойной щелчок по значению сбрасывает параметр. Перед сменой своего файла экспортируй результат. Экспорт сохраняет SDR-копию без исходного EXIF.</p>

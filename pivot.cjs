@@ -1,7 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
-const {pivotAt,pivotBasis,pivotFit,pivotReport,pivotExclude,pivotAxis,plane,focusCases,focusCasePlane}=Function(
+const {pivotAt,pivotBasis,pivotFit,pivotReport,pivotExclude,pivotAxis,plane,caseOptics,focusCases,focusCasePlane}=Function(
  ['engine','geometry','pivot'].map(n=>fs.readFileSync('src/'+n+'.js','utf8')).join('\n')+
- ';return {pivotAt,pivotBasis,pivotFit,pivotReport,pivotExclude,pivotAxis,plane,focusCases,focusCasePlane}')()
+ ';return {pivotAt,pivotBasis,pivotFit,pivotReport,pivotExclude,pivotAxis,plane,caseOptics,focusCases,focusCasePlane}')()
 const s={focal:40,aperture:2.8,front:12,rear:180,scale:28}
 const near=(x,y,tol=1e-8)=>assert(Math.abs(x-y)<tol,x+' vs '+y)
 const pins=[[.14,.71],[.55,.48],[.38,.19]]
@@ -45,14 +45,16 @@ sys.stdout.buffer.write(Image.open(io.BytesIO(base64.b64decode(png))).convert('L
   assert.equal(data.length,1120*h)
   maps[scene]={w:1120,h,data}
  }
- const expected={avenue:[1.58,.53,2.06],windows:[1.14,.46,0],zebra:[1.53,.75,0],cars:[.40,0,4.01]}
+ const expected={avenue:[1.58,.53,2.06],windows:[1.14,.46,0],zebra:[1.53,.75,0],cars:[.40,0,4.01],scale:[.69,3.49,.69]}
  for(const item of focusCases){
   const m=item.scene==='crossing'?maps.tokyo:maps.prague,opt={...s,scale:item.scale}
   for(let i=0;i<3;i++){
+   Object.assign(opt,caseOptics(item,i))
    const p=focusCasePlane(item,i,m,opt),r=pivotReport(m,opt,p)
    assert(r.valid)
    const [a,b,c]=p.pins.map(r.r)
    near(a,0);near(c,expected[item.id][i],.01)
+   if(item.id==='scale'){near(b,i?3.30:.65,.01);near(r.lens.angle,i===2?3.14:0,.01);continue}
    if(item.id==='cars'||(i&&!(i===2&&item.id==='avenue')))near(b,0)
    if(item.id==='cars'&&i===2){
     near(r.lens.angle,7.72,.01);near(r.angle,74.02,.01)
@@ -61,5 +63,5 @@ sys.stdout.buffer.write(Image.open(io.BytesIO(base64.b64decode(png))).convert('L
    }
   }
  }
- console.log('All 12 Prague and Tokyo variants OK')
+ console.log('All 15 Prague and Tokyo variants OK')
 }

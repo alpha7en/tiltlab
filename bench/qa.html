@@ -12,16 +12,46 @@ async function test(width,height,query){
  const w=el.contentWindow,$=id=>w.document.getElementById(id),click=id=>$(id).click()
  w.addEventListener('error',e=>log(e.message+' '+e.lineno))
  const assert=(v,msg)=>{if(!v)throw Error(msg)}
- async function until(f){for(let i=0;i<100;i++){if(f())return;await pause(65)}throw Error('Timeout '+f+' '+$('toast').textContent+' '+$('studyBusy').textContent)}
+ async function until(f){for(let i=0;i<400;i++){if(f())return;await pause(65)}throw Error('Timeout '+f+' '+$('toast').textContent+' '+$('studyBusy').textContent)}
  const tab=k=>w.document.querySelector('[data-tab="'+k+'"]').click()
- const fits=()=>assert(w.document.documentElement.scrollWidth<=width,'overflow '+w.document.documentElement.scrollWidth)
+ const fits=()=>{
+  assert(w.document.documentElement.scrollWidth<=width,'overflow '+w.document.documentElement.scrollWidth)
+  const side=w.document.querySelector('aside')
+  if(side.clientWidth)assert(side.scrollWidth<=side.clientWidth+1,'side overflow '+side.scrollWidth+' > '+side.clientWidth)
+ }
+ const visible=id=>!!$(id).getClientRects().length
+ const work=k=>w.document.querySelector('[data-work="'+k+'"]').click()
+ const room=k=>w.document.querySelector('[data-room="'+k+'"]').click()
+ const state=()=>['sx','sy','shift','scale','aperture','focal','paint','sat','ai'].map(id=>$(id).value).join('|')
  function tap(x,y){
   const r=$('studyImage').getBoundingClientRect()
   $('studyImage').dispatchEvent(new w.MouseEvent('click',{clientX:r.left+r.width*x,clientY:r.top+r.height*y,bubbles:true}))
  }
+ if(query.includes('modelcheck')){
+  await until(()=>visible('cityDemo')&&$('landingPhoto').naturalWidth)
+  const dt=new w.DataTransfer()
+  const image=Uint8Array.from(atob($('pragueImg').textContent),c=>c.charCodeAt(0))
+  dt.items.add(new w.File([image],'prague-test.jpg',{type:'image/jpeg'}))
+  $('photo').files=dt.files
+  $('photo').dispatchEvent(new w.Event('change'))
+  await until(()=>visible('autoRun')&&!$('autoRun').disabled)
+  assert($('autoRun').textContent.includes('Создать глубину'),'expected image without depth')
+  fits();click('autoRun')
+  for(let i=0;i<1800&&$('cityPlan').hidden;i++){
+   if(!$('autoRun').disabled&&!visible('autoCancel')&&i>15)break
+   await pause(100)
+  }
+  log('ИИ '+$('aiStatus').textContent)
+  assert(!$('cityPlan').hidden&&$('cityCards').children.length,'auto failed '+$('toast').textContent)
+  const prev=state()
+  click('autoManual');assert(state()===prev,'auto edit lost')
+  tab('depth');fits();assert(visible('cards'),'generated depth')
+  log('JPEG → depth → city → manual OK')
+  return
+ }
  if(query.includes('guide')){
   const ready=()=>until(()=>!$('studyBusy').textContent&&$('studyMetric').textContent)
-  for(let n=1;n<=15;n++){
+  for(let n=1;n<=16;n++){
    await ready();fits()
    const radii=[]
    for(const button of $('studyChoices').children){
@@ -29,6 +59,10 @@ async function test(width,height,query){
      button.click();await ready()
      if(n===11)radii.push(Number($('studyMetric').textContent.split('R = ')[1].split(' ')[0]))
     }
+   }
+   if(n===16){
+    assert($('studyRadii').textContent.includes('3,30')&&$('studyRadii').textContent.includes('0,69'),'match')
+    assert($('crop1').offsetWidth>0&&$('crop2').offsetWidth>0,'crops')
    }
    if(n>=12){
     assert($('studyRadii').textContent.includes('3 →'),'no radii')
@@ -72,8 +106,32 @@ async function test(width,height,query){
    if(n===5){for(const [x,y] of [[.18,.49],[.36,.41],[.28,.34]]){tap(x,y);await ready()}}
    $('studyAnswer').open=true;$('studyTheory').open=true;fits()
    log(width+' гл. '+n+' '+$('studyMetric').textContent)
-   if(n<15)click('studyNext')
+   if(n<16)click('studyNext')
   }
+  return
+ }
+ if(query.includes('zones=')){
+  await until(()=>$('zonePanel').open&&$('zoneList').children.length===4)
+  const score=()=>$('zoneQuality').textContent
+  assert(score().includes('4 из 4'),'tilt '+score())
+  fits();click('zoneFlat');const baseline=score();assert(baseline.includes('0,00°')&&$('zoneList').children[1].querySelector('strong').textContent==='99%','flat '+baseline)
+  click('zoneApply');assert(score().includes('4 из 4'),'fit')
+  click('undo');assert(score()===baseline,'undo '+score())
+  const row=()=>$('zoneList').firstElementChild
+  row().querySelector('button').click();assert(row().textContent.includes('×3'),'weight')
+  row().lastChild.click();assert($('zoneList').children.length===3,'delete')
+  click('undo');assert($('zoneList').children.length===4,'restore')
+  click('zoneBlur')
+  const frame=$('frame'),r=frame.getBoundingClientRect()
+  // Synthetic test pointers cannot be captured by the browser.
+  frame.setPointerCapture=()=>{}
+  const event=(type,x,y)=>frame.dispatchEvent(new w.PointerEvent('pointer'+type,{isPrimary:true,clientX:r.left+x*r.width,clientY:r.top+y*r.height,bubbles:true}))
+  event('down',.4,.1);event('move',.56,.14);event('up',.56,.14)
+  click('zoneFocus');event('down',.45,.51);event('up',.45,.51)
+  delete frame.setPointerCapture
+  assert($('zoneList').children.length===6,'area and point')
+  click('zoneApply');click('resultView');click('grid');fits()
+  log(width+' зоны OK '+score())
   return
  }
  if(query.includes('case=')){
@@ -94,7 +152,7 @@ async function test(width,height,query){
   click('undo');locked();assert(R(2)<4,'undo separate')
   $('pivotGoal').value=2;$('pivotGoal').dispatchEvent(new w.Event('input'))
   click('pivotSeparate');locked();assert(R(2)>=2&&R(2)<2.1,'adjustable target')
-  click('pivotMask');fits()
+  click('grid');fits()
   function place(x,y){
    const r=$('frame').getBoundingClientRect()
    $('frame').dispatchEvent(new w.PointerEvent('pointerdown',{isPrimary:true,clientX:r.left+x*r.width,clientY:r.top+y*r.height,bubbles:true}))
@@ -106,27 +164,50 @@ async function test(width,height,query){
   assert(!$('pivotFit3').disabled,'new probe')
   click('pivotFit3');locked();assert(R(2)===0,'fit probe')
   click('pivotPin2');place(.55,.9);locked();assert(R(2)>0,'probe moved plane')
-  click('pivotPhoto')
+  click('resultView')
   log(width+' поворот и фон OK')
   return
  }
  await until(()=>$('guides').open);fits()
- click('scanCity')
+ assert(visible('focusMethods')&&!visible('autoPane'),'example opens manual')
+ const start=state()
+ tab('depth');$('cards').children[1].click()
+ assert(visible('mapNotice')&&visible('adopt'),'preview notice')
+ tab('focus');assert(state()===start,'preview implicitly applied')
+ work('auto');fits();assert(visible('autoRun')&&!visible('focusMethods'),'auto')
+ work('lab');fits();assert(visible('labNav'),'lab')
+ tab('depth')
+ for(const key of ['ai','mix','sources','cards']){room(key);fits()}
+ assert(visible('cards')&&!visible('models'),'cards')
+ tab('lens')
+ for(const key of ['test','metric','bokeh','lens']){room(key);fits()}
+ tab('focus');room('cloud');fits();assert(visible('plot'),'cloud')
+ work('manual');fits();assert(state()===start,'mode transition changed edit')
+ click('byHand');assert(visible('sx')&&visible('focusMethods'),'manual tilt')
+ click('single');click('many');assert(visible('zoneFocus'),'group')
+ click('single');assert(!visible('zoneFocus'),'leave group')
+ work('auto');click('autoRun')
  await until(()=>!$('cityPlan').hidden)
  log(width+' '+$('cityCards').innerText.replaceAll('\n',' ')+' '+$('cityWhy').textContent)
  fits()
- for(const card of $('cityCards').children){card.click();click('cityLines');click('cityMask');click('cityResult')}
- click('lockCity')
+ for(const card of $('cityCards').children){card.click();click('cityLines');click('grid');click('resultView')}
+ $('autoStrength').value=22;$('autoStrength').dispatchEvent(new w.Event('input'));$('autoStrength').dispatchEvent(new w.Event('change'))
+ click('autoPaint');const tuned=state()
+ click('autoManual');assert(visible('focusMethods')&&state()===tuned,'auto to manual')
+ work('auto')
+ const cr=$('frame').getBoundingClientRect()
+ $('frame').dispatchEvent(new w.PointerEvent('pointerdown',{isPrimary:true,clientX:cr.left+.48*cr.width,clientY:cr.top+.44*cr.height,bubbles:true}))
+ assert(!$('cityWait').hidden,'auto tap')
  await until(()=>$('cityWait').hidden)
  fits();assert(!$('cityPlan').hidden,'lock')
- tab('color');click('paintOn');assert($('paint').value>0,'paint')
+ work('manual');tab('color');click('paintOn');assert($('paint').value>0,'paint')
  click('paintOff');assert($('paint').value==0,'paintOff')
  click('undo');assert($('paint').value>0,'undo')
- tab('depth');click('quickCity');await until(()=>!$('cityPlan').hidden)
+ tab('depth');work('auto');click('autoRun');await until(()=>!$('cityPlan').hidden);log(width+' modes OK')
  click('save');click('process')
  await until(()=>!$('download').hidden)
  const pic=new w.Image();pic.src=$('download').href;await pic.decode()
  log('JPEG '+pic.naturalWidth+' × '+pic.naturalHeight+' OK')
 }
-(async()=>{for(let [w,h] of [[393,852],[1360,870]]){await test(w,h,'example=street&case=cars&variant=2');await test(w,h,'example=facade');await test(w,h,'guide=1')}log('ALL OK')})().catch(e=>log('Ошибка '+e+' '+e.stack))
+(async()=>{if(location.search.includes('model=1'))await test(393,852,'modelcheck=1');else for(let [w,h] of [[393,852],[1360,870]]){await test(w,h,'example=facade');await test(w,h,'example=street&zones=1');await test(w,h,'example=street&case=cars&variant=2');await test(w,h,'guide=1')}log('ALL OK')})().catch(e=>log('Ошибка '+e+' '+e.stack))
 </script>

@@ -54,11 +54,28 @@ const focusCases=[
  {id:'avenue',scene:'street',name:'Улица',scale:25,pixels:[[522,474],[562,326],[537,524]],labels:['Без наклона','Вдоль улицы','Поперёк']},
  {id:'windows',scene:'facade',name:'Фасад',scale:34,pixels:[[197,412],[400,344],[310,283]],labels:['Без наклона','Боковой','По стене']},
  {id:'zebra',scene:'crossing',name:'Переход',scale:32,pixels:[[702,558],[647,429],[779,477]],labels:['Без наклона','Две опоры','Три опоры']},
- {id:'cars',scene:'street',name:'Ряд машин',scale:28,pixels:[[144,605],[496,429],[344,283]],labels:['Две машины','Вместе с окном','Отделить фон']}
+ {id:'cars',scene:'street',name:'Ряд машин',scale:28,pixels:[[144,605],[496,429],[344,283]],labels:['Две машины','Вместе с окном','Отделить фон']},
+ {id:'scale',scene:'street',name:'Масштаб',scale:5,pixels:[[501,429],[555,126],[95,429]],labels:['Город · 0°','Макет · 0°','Город · наклон']}
 ]
+function caseOptics(item,k){
+ return item.id==='scale'?{scale:k===1?item.scale:1,focal:90}:{scale:item.scale}
+}
 function focusCasePlane(item,k,m,s){
  const pins=item.pixels.map(([x,y])=>[x/1120,y/(item.scene==='crossing'?630:840)])
  const [a,b]=pins,flat={pos:a,sx:0,sy:0,shift:0,pins}
+ if(item.id==='scale'){
+  if(k!==2)return flat
+  // Match only the distant roof, keeping the car in focus and the city at 1:1.
+  const target=pivotReport(m,{...s,scale:item.scale},flat).r(b)
+  const trial=v=>({...flat,sy:-v})
+  let lo=0,hi=300
+  if(pivotReport(m,s,trial(hi)).r(b)<target)throw Error('Слишком большой наклон для этого сравнения.')
+  for(let n=0;n<28;n++){
+   const mid=(lo+hi)/2
+   if(pivotReport(m,s,trial(mid)).r(b)<target)lo=mid;else hi=mid
+  }
+  return trial(hi)
+ }
  if(item.id==='cars')return k===2?pivotExclude(m,s,pins):k===1?pivotFit(m,pins):pivotAt(m,pins,0)
  if(!k)return flat
  if(item.id==='avenue'){

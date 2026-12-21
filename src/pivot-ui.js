@@ -7,8 +7,6 @@ function pivotControls(){
  $('pivotIntro').hidden=!!ok
  if(!ok||!marks||before||showMap)pivotDiff=false
  if(!ok||!marks||showMap)pivotPicking=-1
- press('pivotMask',marks&&!pivotDiff&&!before)
- press('pivotPhoto',!marks&&!before&&!showMap)
  press('pivotDiff',pivotDiff)
  if(!ok)return
  const physical=S.mini,report=physical?pivotReport(map,S,p):null
@@ -16,7 +14,7 @@ function pivotControls(){
  const radii=pins.map(r)
  $('pivotSummary').textContent=physical?(report.valid?
   'Объектив '+pivotFormat(report.lens.angle)+'° · плоскость '+pivotFormat(report.angle)+'° к матрице':
-  'Угол вне модели. Включено приближение.'):'Свободная кривая · для углов выбери «Миниатюра»'
+  'Угол вне модели. Включено приближение.'):'Свободная кривая · для углов выбери «Физическая оптика»'
  $('pivotSummary').textContent+=S.dual?' · только '+S.active:''
  let basis
  try{basis=pivotBasis(map,pins)}
@@ -45,7 +43,7 @@ function pivotControls(){
  }
  $('pivotHint').textContent=pivotPicking>=0?'Коснись фото для точки '+(pivotPicking+1)+'. Повторное нажатие на номер отменяет выбор.':
   pivotDiff?'Бирюза появилась в резкости, розовый вышел. Сравнение с плоскостью через 1 без наклона.':
-  (!physical?'Для авторазмытия включи «Миниатюру» в оптике. ':'')+'Радиус в px / 1000. Нажми номер и коснись фото, чтобы заменить точку.'+(pins.length<3?' Добавь третью на фоне.':'')
+  (!physical?'Для авторазмытия включи «Физическую оптику» в оптике. ':'')+'Радиус в px / 1000. Нажми номер и коснись фото, чтобы заменить точку.'+(pins.length<3?' Добавь третью на фоне.':'')
  if(pivotDiff){
   $('legend').className='pivot';$('leftKey').textContent='Ушло';$('rightKey').textContent='Добавилось'
  }
@@ -82,8 +80,6 @@ $('pivotTurn').oninput=e=>{
 }
 $('pivotTurn').onchange=()=>{pivotEditing=false;refresh()}
 $('pivotDiff').onclick=()=>{pivotDiff=!pivotDiff;focusView(true)}
-$('pivotPhoto').onclick=()=>{pivotDiff=false;focusView(false)}
-$('pivotMask').onclick=()=>{pivotDiff=false;focusView(true)}
 for(let j=0;j<3;j++)$('pivotPin'+j).onclick=()=>{
  pivotPicking=pivotPicking===j?-1:j
  focusView(true)
@@ -95,12 +91,12 @@ function pivotPlace(pt){
  if(pivotPicking===2)pivotAction(()=>({...active(),pins}))
  else pivotAction(()=>pivotAt(map,pins,0))
 }
-$('pivotPanel').ontoggle=()=>{pivotPicking=-1;if(!$('pivotPanel').open&&pivotDiff){pivotDiff=false;focusView(true)}else{pivotControls();overlay()}}
+$('pivotPanel').ontoggle=()=>{if($('pivotPanel').open)$('zonePanel').open=false;pivotPicking=-1;if(!$('pivotPanel').open&&pivotDiff){pivotDiff=false;focusView(true)}else{pivotControls();overlay()}}
 $('pivotStart').onclick=()=>{$('two').click();notify('Поставь две точки на разных дистанциях')}
 function pivotDemo(id,k){
  const item=focusCases.find(t=>t.id===id)
  if(!item||demoScene!==lessons[item.scene][0]||!Number.isInteger(k)||k<0||k>2)return
- const s={...defaults(),scale:item.scale,sat:0,contrast:0,scaleSet:true}
+ const s={...defaults(),...caseOptics(item,k),sat:0,contrast:0,scaleSet:true}
  const p=focusCasePlane(item,k,map,s)
  remember();Object.assign(S,{...s,A:p,ai:100,lesson:null})
  $('guides').open=false;$('pivotPanel').open=true

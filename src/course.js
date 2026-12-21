@@ -201,11 +201,16 @@ async function startCourse(){
   aim:'Нужно удержать в резкости ближнюю и дальнюю машину, а окно на верхнем этаже оставить размытым. Третья точка здесь служит контрольным замером. Что произойдёт, если автоматически включить её в плоскость?',
   task:'Сравни «Вместе с окном» и «Отделить фон». Проверь по цифрам, что изменилось в точке 3. В редакторе включи «Изменения», затем переставь точку 3 на другую часть стены и повтори подбор.',
   why:'Опоры 1 и 2 фиксируют машины. Поворот вокруг них меняет дефокус окна. Такой приём полезен, если вывеска или яркая линия конкурирует с главным сюжетом. Оцени весь ряд между опорами. Совпадение двух точек не гарантирует резкость на кривой дороге. На близких к оси участках фон может остаться резким.',
-  math:'На своём снимке выбери «2 точки», отметь обе машины. Нажми «+ Точка 3» и укажи фон. Кнопка «Оставить 1 и 2, размыть 3» ищет наименьшее изменение поперечного градиента от решения «По двум» на сетке с шагом 0,01. Цель — радиус от 4 px на 1000 при наклоне линзы до 15° и ограничении пятна максимум на 4% сетки. Это наши настройки. Доступный ход конкретного объектива может быть меньше.'}
+  math:'На своём снимке выбери «2 точки», отметь обе машины. Нажми «+ Точка 3» и укажи фон. Кнопка «Оставить 1 и 2, размыть 3» ищет наименьшее изменение поперечного градиента от решения «По двум» на сетке с шагом 0,01. Цель — радиус от 4 px на 1000 при наклоне линзы до 15° и ограничении пятна максимум на 4% сетки. Это наши настройки. Доступный ход конкретного объектива может быть меньше.'},
+ {title:'Что узнаёт глаз, когда город кажется игрушечным?',scene:'street',choices:focusCases[4].labels,
+  aim:'Представь, что площадь воспроизвели на столе вместе с домами и машинами. Камеру приблизили во столько же раз, во сколько уменьшили город. Выбери «Макет». Что изменилось, если наклон объектива остался нулевым?',
+  task:'Фокус на белой машине 1. Сравни «Макет» и «Город · наклон». Сначала смотри на дальнюю крышу 2, затем на окно 3 слева, на высоте машины. На увеличениях особенно хорошо видны переплёты. Попробуй угадать, какой снимок мог бы получиться при съёмке настоящей модели обычным объективом.',
+  why:'Узнаваемые дома и машины подсказывают пропорции. Быстрая потеря резкости с глубиной напоминает съёмку вблизи. При тех же угловых размерах близкая сцена должна быть маленькой. Поэтому обычный объектив над макетом уже даёт характерный рисунок. На настоящей улице обратный наклон может его отчасти повторить. Наклон вдоль мостовой, наоборот, помогает сделать резкими и ближние, и дальние участки. В пейзаже зритель может вообще не заметить приём.',
+  math:'По принципу Шаймпфлюга при наклоне продолжения плоскостей матрицы, тонкой линзы и резкого объекта пересекаются по одной прямой. Здесь линза повёрнута вокруг горизонтальной оси. Для точек 1 и 3 с одной высотой в кадре задана одна осевая глубина фокуса. Поэтому наклон почти не меняет размытие окна. Уменьшение всех дистанций увеличивает разность обратных глубин и для окна. Мы численно подбираем наклон для совпадения радиуса только на крыше. Масштаб 1∶5 выбран для сравнения. Это имитация дефокуса по оценочной карте с фиксированной проекцией, без пересъёмки, изменения поля зрения и восстановления уже утраченных деталей.'}
  ]
  let i=0,mode=0,view='',token=0,custom=[],selected=null,scene=null,plan=null
  const menu=$('lessonMenu'),canvas=$('studyImage')
- const order=[8,9,10,3,4,5,6,7,0,1,2,11,12,13,14]
+ const order=[8,9,10,3,4,5,6,7,0,1,2,11,12,13,14,15]
  let tilt=0,timer,labScale=56
  for(const [id,size] of [['lifeSize',1],['modelSize',56]])$(id).onclick=()=>{
   clearTimeout(timer);labScale=size;if(view==='source')view='';update()
@@ -322,6 +327,7 @@ async function startCourse(){
   menu.value=n
   if(i===12)axis.value='x'
   $('studyRadii').hidden=i<11
+  $('scaleCrops').hidden=i!==15
   for(const a of document.querySelectorAll('.angleChapters a')){
    if(a.getAttribute('href')==='?guide='+(n+1))a.setAttribute('aria-current','page')
    else a.removeAttribute('aria-current')
@@ -338,7 +344,7 @@ async function startCourse(){
   $('studyMetric').textContent='';$('studyTip').textContent=''
   $('lessonCount').textContent=(n+1)+' / '+chapters.length
   for(const [id,key] of Object.entries({Title:'title',Aim:'aim',Do:'task',Why:'why',Math:'math'}))$('study'+id).textContent=c[key]
-  $('studyAnswer').open=$('studyTheory').open=false
+  $('studyAnswer').open=i===15;$('studyTheory').open=false
   $('studyOpen').href='?example='+c.scene
   $('studyOpen').textContent=i>=11?'Открыть эти опоры в редакторе ↗':'Открыть сцену в редакторе ↗'
   $('studyNext').textContent=n===order.length-1?'К началу':'Дальше →'
@@ -401,12 +407,13 @@ async function startCourse(){
   }
   if(i>=11){
    const item=focusCases[i-11]
-   s.scale=item.scale
+   Object.assign(s,caseOptics(item,mode))
    s.A=focusCasePlane(item,mode,m,s)
    pins=s.A.pins
    const photo=pivotReport(m,s,s.A)
    $('studyRadii').textContent='Радиусы · '+pins.map((pt,j)=>(j+1)+' → '+pivotFormat(photo.r(pt))).join('    ')+' px / 1000'
    tip=photo.valid?'Плоскость повёрнута на '+pivotFormat(photo.angle)+'° от матрицы.':'Геометрия приближённая'
+   if(i===15)tip=['Город в натуральную величину. Фокус параллелен матрице.','Все дистанции уменьшены в 5 раз. Фокус по-прежнему параллелен матрице.','Подобран обратный наклон. Сравни окно 3 с макетом при том же размытии крыши.'][mode]
    $('studyOpen').href='?example='+item.scene+'&case='+item.id+'&variant='+mode
   }
   if(i===6){s.paint=mode?80:0;s.chromaOnly=mode===1}
@@ -433,12 +440,18 @@ async function startCourse(){
    g.fillStyle=color;g.strokeStyle='#141721';g.lineWidth=2;g.beginPath();g.arc(w*x,h*y,11,0,7);g.fill();g.stroke()
    g.fillStyle='#15151a';g.font='bold 14px system-ui';g.textAlign='center';g.fillText(label,w*x,h*y+5)
   }
-  if(i>=11&&!sourceView){
+  if(i===15){
+   for(const j of [1,2]){
+    const crop=$('crop'+j),ctx=crop.getContext('2d')
+    ctx.drawImage(canvas,pins[j][0]*w-38,pins[j][1]*h-19,76,38,0,0,crop.width,crop.height)
+   }
+  }
+  if(i>=11&&i!==15&&!sourceView){
    g.save();g.setLineDash([7,5]);g.strokeStyle='#fffc';g.lineWidth=1.5;g.beginPath()
    g.moveTo(w*pins[0][0],h*pins[0][1]);g.lineTo(w*pins[1][0],h*pins[1][1]);g.stroke();g.restore()
   }
   if(!screen&&!zView&&!sourceView&&i!==6)pins.forEach((p,k)=>dot(p,i===8?'B':String(k+1),'#ffbd55'))
-  let metric=screen?'Учебная полоса · радиус от 0 до 9 px / 1000':'40 мм · ƒ/'+s.aperture+' · 1∶'+opt.K+' · наклон '+(opt.A.approx?'вне модели':labNum(opt.A.angle*(s.A.sy<0&&i===8?-1:1),i===8?2:1)+'°')
+  let metric=screen?'Учебная полоса · радиус от 0 до 9 px / 1000':s.focal+' мм · ƒ/'+s.aperture+' · 1∶'+opt.K+' · наклон '+(opt.A.approx?'вне модели':labNum(opt.A.angle*(s.A.sy<0&&i===8?-1:1),i===8?2:1)+'°')
   if(i===2){const pt=[.502,.704];if(view!=='source')dot(pt,'R','#8cf2df');metric+=' · R = '+Math.abs(test(...pt)).toFixed(2)+' px / 1000'}
   if(view==='mask')tip='Бирюза — резкость, синий — за фокусом, оранжевый — перед ним.'
   current=opt?{m,s,opt,frame:g.getImageData(0,0,w,h)}:null

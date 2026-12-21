@@ -7,14 +7,10 @@ function cityControls(){
  const valid=cityPlan&&cityPlan.map===map&&cityPlan.key===cityKey()
  if(!valid){cityPlan=null;geometryVisible=false}
  $('cityPlan').hidden=!valid
- $('focusMask').parentElement.hidden=!!valid
- press('cityMask',marks&&!before)
- press('cityResult',!marks&&!before&&!showMap&&!geometryVisible)
- for(const k of ['quickCity','scanCity','lockCity'])$(k).disabled=!!cityJob||!map
- $('quickCity').hidden=!map
+ for(const k of ['lockCity'])$(k).disabled=!!cityJob||!map
  $('cityWait').hidden=!cityJob
- $('scanCity').textContent=cityJob?'Анализ…':'Авто · город'
- $('quickCity').textContent=cityJob?'Ищу плоскости…':'Авто · геометрия города'
+ $('cityLines').textContent=geometryVisible?'Скрыть геометрию':'Показать геометрию'
+ $('cityEvidence').hidden=!geometryVisible
  press('cityLines',geometryVisible)
  press('paintOff',S.paint===0)
  press('paintOn',S.paint>0)
@@ -45,19 +41,19 @@ function citySelect(index,initial=false){
  if(initial)marks=false
  before=showMap=false;refresh()
 }
-async function scanCity(locked=false){
+async function scanCity(locked=false,point=null){
  if(!map||cityJob||loading||exporting)return
  if(tab==='depth'&&chosen!=='final'&&chosen!=='photo')applyMap(chosen)
  const source=map,photo=img,config=JSON.stringify(S),start=tab,abort=new AbortController()
- cityJob=abort;cityControls()
+ cityJob=abort;cityControls();workflowUI()
  try{
-  const plan=await compute({type:'city',map,pic:readPixels(800),state:S,anchor:locked?active().pos:null},[],abort.signal)
-  if(map!==source||img!==photo||JSON.stringify(S)!==config||tab!==start)return
+  const plan=await compute({type:'city',map,pic:readPixels(800),state:S,anchor:locked?(point||active().pos):null},[],abort.signal)
+  if(abort.signal.aborted||map!==source||img!==photo||JSON.stringify(S)!==config||tab!==start)return
   if(plan.problem){notify(plan.problem);return}
   cityPlan={...plan,map}
   citySelect(0,true)
  }catch(e){if(!abort.signal.aborted)notify(e.message)}
- finally{cityJob=null;cityControls()}
+ finally{cityJob=null;cityControls();workflowUI()}
 }
 function drawCity(g,w,h){
  if(!geometryVisible||!cityPlan||tab!=='focus'||!cityPlan.ground)return
@@ -83,11 +79,8 @@ $('cityLines').onclick=()=>{
  geometryVisible=!geometryVisible;$('cityEvidence').hidden=!geometryVisible
  marks=showMap=before=false;sync();display()
 }
-$('quickCity').onclick=$('scanCity').onclick=()=>scanCity()
 $('lockCity').onclick=()=>scanCity(true)
 $('cancelCity').onclick=()=>cityJob?.abort()
 let paintStrength=65
 $('paintOff').onclick=()=>{if(S.paint){remember();paintStrength=S.paint;S.paint=0;refresh()}}
 $('paintOn').onclick=()=>{if(!S.paint){remember();S.paint=paintStrength;refresh()}}
-$('cityMask').onclick=()=>{geometryVisible=false;$('cityEvidence').hidden=true;focusView(true)}
-$('cityResult').onclick=()=>{geometryVisible=false;$('cityEvidence').hidden=true;focusView(false)}
