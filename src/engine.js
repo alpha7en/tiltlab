@@ -126,8 +126,9 @@ function radiusAt(s,m){
 function miniStats(s,m){
  const p=miniOptics(s,m),vals=[]
  let near=0,far=0,sharp=0,clip=0
- for(let j=0;j<48;j++)for(let i=0;i<64;i++){
-  const x=(i+.5)/64,y=(j+.5)/48,v=p.raw(x,y,bilinear(m,x,y))
+ const W=m.h>m.w?48:64,H=m.h>m.w?64:48
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  const x=(i+.5)/W,y=(j+.5)/H,v=p.raw(x,y,bilinear(m,x,y))
   vals.push(Math.abs(v))
   if(isSharp(v))sharp++;else if(v>0)near++;else far++
   if(Math.abs(v)>42)clip++

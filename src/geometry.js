@@ -48,8 +48,9 @@ function suggest(m,box,anchor=null){
 function chooseOptics(m,s){
  let all=[],front=[],back=[];
  const [a,b,c]=plane(s[s.active],m);
- for(let j=0;j<60;j++)for(let i=0;i<80;i++){
-  let x=(i+.5)/80,y=(j+.5)/60,d=sample(m,x,y)-a-b*x-c*y;
+ const W=m.h>m.w?60:80,H=m.h>m.w?80:60
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  let x=(i+.5)/W,y=(j+.5)/H,d=sample(m,x,y)-a-b*x-c*y;
   if(Math.abs(d)>0){all.push(Math.abs(d));(d>0?front:back).push(Math.abs(d))}
  }
  let fade=Math.max(4,Math.min(95,Math.round(quantile(all,.88)*100)));

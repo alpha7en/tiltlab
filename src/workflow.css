@@ -92,3 +92,15 @@
 #workbench[data-work=manual] #depth #cards button{min-height:84px}
 #workbench .tabs button,#workModes button,#labNav button{line-height:1.15}
 #workbench .pair #smartFocus{font-size:13px}
+
+#workbench.vertical #cityCards canvas{height:clamp(95px,15dvh,150px);aspect-ratio:auto;object-fit:contain}
+#workbench.vertical #cards canvas{height:clamp(84px,13dvh,125px)}
+#workbench.vertical #cityCards button{grid-template-rows:auto auto auto}
+#netShape{font-variant-numeric:tabular-nums}
+@media(max-width:760px) and (max-height:700px){
+ #workbench.vertical #workHead{position:static}
+}
+
+#volume #plot{width:100%;height:auto}
+
+#workbench.vertical #cityCards:has(>button:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}

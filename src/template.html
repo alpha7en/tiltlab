@@ -48,7 +48,7 @@
   <div class="landingDemo">
    <button id="cityDemo"><img id="landingPhoto" alt="Площадь в Праге с высоты"><span>Попробовать на Праге　→</span></button>
    <small>Фото © Carlos Delgado · CC BY-SA 3.0</small>
-   <div class="startLinks"><a href="?guide=1" target="_blank" rel="noopener">Практикум по оптике ↗</a><a href="?guide=16" target="_blank" rel="noopener">Почему город кажется макетом ↗</a></div>
+   <div class="startLinks"><a href="?example=vertical" target="_blank" rel="noopener">Москва · вертикальный 4K ↗</a><a href="?guide=1" target="_blank" rel="noopener">Практикум по оптике ↗</a><a href="?guide=16" target="_blank" rel="noopener">Почему город кажется макетом ↗</a></div>
   </div>
  </div>
 </section>
@@ -181,9 +181,10 @@
 </details>
 <div id="focusSliders"></div>
 <details class="inspect" id="volume"><summary>Облако точек и наклон</summary>
+<div class="pair modes27" role="group" aria-label="Ось профиля"><button id="plotX" aria-pressed="true">По ширине</button><button id="plotY" aria-pressed="false">По высоте</button></div>
 <canvas id="plot" width="720" height="308" aria-label="Облако точек. Перетащи сетку для наклона"></canvas>
 <label class="sliderHead">Поворот вида<output id="viewLabel">35°</output></label><input id="angleView" aria-label="Поворот вида" type="range" min="0" max="90" value="35">
-<p class="hint">0° — как на фото. 90° — профиль. Тяни сетку для ручного наклона. Бирюзовые точки остаются резкими.</p></details>
+<p class="hint">При 0° видны пропорции кадра. При 90° виден профиль глубины. «По высоте» поворачивает вид на четверть оборота, верх кадра слева. Бирюзовые точки в фокусе. Тяни сетку для наклона.</p></details>
 <button class="gold full" data-next="lens">К оптике →</button>
 </section>
 <section id="lens" class="panel" hidden>
@@ -246,12 +247,14 @@
 <small id="mapTip"></small></div>
 <details class="inspect"><summary>Сцены с готовой глубиной</summary>
 <div class="methods"><button data-scene="prague">Прага</button><button data-scene="tokyo">Токио</button><button data-scene="moscow">Москва</button></div>
+<a class="courseLink" href="?example=vertical" target="_blank" rel="noopener">Москва · вертикальный 4K ↗</a>
 <!--PAIRDEMO--><p class="hint">Открытие примера заменит текущий кадр. В «Авто» редактор подберёт варианты фокуса.</p></details>
 
 <div class="panel27" id="models">
 <div class="title"><h2>Локальный ИИ</h2><small>ONNX · CPU</small></div>
 <label>Модель<select id="modelChoice"><option value="v2">Depth Anything V2 · Q8</option><option value="v4">Depth Anything V2 · FP32</option><option value="v3">Depth Anything V3 · FP32</option></select></label>
 <label>Длинная сторона<select id="netSize"><option value="364">364 px · экономно</option><option value="518" selected>518 px · стандарт</option><option value="770">770 px · детально</option></select></label>
+<p class="hint" id="netShape"></p>
 <button class="gold full" id="aiRun">Построить карту</button>
 <button class="soft full" id="aiCancel" hidden>Отменить расчёт</button>
 <div id="modelShelf"><p class="hint" id="modelLocal"></p><button class="soft full" id="saveModel">Сохранить модель без сети</button></div>

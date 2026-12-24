@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru" data-build="43e355244a7b"><head>
+<html lang="ru" data-build="21eba37957a3"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#131416">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: 'self'; worker-src blob: 'self'; img-src data: blob: 'self'; style-src 'unsafe-inline'; manifest-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
-<title>Tiltlab Studio · 2.16</title>
+<title>Tiltlab Studio · 2.17</title>
 <link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./mark.svg">
 <style>*{box-sizing:border-box} [hidden]{display:none!important}
 :root{color-scheme:dark;--bg:#101113;--panel:#191a1e;--line:#303136;--muted:#a5a6ad;--gold:#ffbf50;--text:#f5f4f1;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -373,6 +373,18 @@ body.big #stage{height:100dvh!important}
 #workbench .tabs button,#workModes button,#labNav button{line-height:1.15}
 #workbench .pair #smartFocus{font-size:13px}
 
+#workbench.vertical #cityCards canvas{height:clamp(95px,15dvh,150px);aspect-ratio:auto;object-fit:contain}
+#workbench.vertical #cards canvas{height:clamp(84px,13dvh,125px)}
+#workbench.vertical #cityCards button{grid-template-rows:auto auto auto}
+#netShape{font-variant-numeric:tabular-nums}
+@media(max-width:760px) and (max-height:700px){
+ #workbench.vertical #workHead{position:static}
+}
+
+#volume #plot{width:100%;height:auto}
+
+#workbench.vertical #cityCards:has(>button:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+
 #precision{inset:auto;pointer-events:none;z-index:2;border-radius:50%;border:2px solid #fff;box-shadow:0 3px 15px #0009}
 #frame.panning{cursor:grab}
 #frame.panning:active{cursor:grabbing}
@@ -503,7 +515,7 @@ body.big .studio:has(#precision:not([hidden])) #zoomBar{opacity:0;pointer-events
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
 </svg>
 <header>
-<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.16</small></div>
+<div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path d="M4 12 28 4M4 20 28 12M4 28 28 20"/></svg>Tiltlab <small>2.17</small></div>
 <button id="about" aria-label="Справка" class="icon"><svg><use href="#i-info"/></svg></button>
 <div class="spacer"></div>
 <input id="photo" type="file" accept="image/*,.heic,.heif" hidden>
@@ -528,7 +540,7 @@ body.big .studio:has(#precision:not([hidden])) #zoomBar{opacity:0;pointer-events
   <div class="landingDemo">
    <button id="cityDemo"><img id="landingPhoto" alt="Площадь в Праге с высоты"><span>Попробовать на Праге　→</span></button>
    <small>Фото © Carlos Delgado · CC BY-SA 3.0</small>
-   <div class="startLinks"><a href="?guide=1" target="_blank" rel="noopener">Практикум по оптике ↗</a><a href="?guide=16" target="_blank" rel="noopener">Почему город кажется макетом ↗</a></div>
+   <div class="startLinks"><a href="?example=vertical" target="_blank" rel="noopener">Москва · вертикальный 4K ↗</a><a href="?guide=1" target="_blank" rel="noopener">Практикум по оптике ↗</a><a href="?guide=16" target="_blank" rel="noopener">Почему город кажется макетом ↗</a></div>
   </div>
  </div>
 </section>
@@ -661,9 +673,10 @@ body.big .studio:has(#precision:not([hidden])) #zoomBar{opacity:0;pointer-events
 </details>
 <div id="focusSliders"></div>
 <details class="inspect" id="volume"><summary>Облако точек и наклон</summary>
+<div class="pair modes27" role="group" aria-label="Ось профиля"><button id="plotX" aria-pressed="true">По ширине</button><button id="plotY" aria-pressed="false">По высоте</button></div>
 <canvas id="plot" width="720" height="308" aria-label="Облако точек. Перетащи сетку для наклона"></canvas>
 <label class="sliderHead">Поворот вида<output id="viewLabel">35°</output></label><input id="angleView" aria-label="Поворот вида" type="range" min="0" max="90" value="35">
-<p class="hint">0° — как на фото. 90° — профиль. Тяни сетку для ручного наклона. Бирюзовые точки остаются резкими.</p></details>
+<p class="hint">При 0° видны пропорции кадра. При 90° виден профиль глубины. «По высоте» поворачивает вид на четверть оборота, верх кадра слева. Бирюзовые точки в фокусе. Тяни сетку для наклона.</p></details>
 <button class="gold full" data-next="lens">К оптике →</button>
 </section>
 <section id="lens" class="panel" hidden>
@@ -726,12 +739,14 @@ body.big .studio:has(#precision:not([hidden])) #zoomBar{opacity:0;pointer-events
 <small id="mapTip"></small></div>
 <details class="inspect"><summary>Сцены с готовой глубиной</summary>
 <div class="methods"><button data-scene="prague">Прага</button><button data-scene="tokyo">Токио</button><button data-scene="moscow">Москва</button></div>
+<a class="courseLink" href="?example=vertical" target="_blank" rel="noopener">Москва · вертикальный 4K ↗</a>
 <!--PAIRDEMO--><p class="hint">Открытие примера заменит текущий кадр. В «Авто» редактор подберёт варианты фокуса.</p></details>
 
 <div class="panel27" id="models">
 <div class="title"><h2>Локальный ИИ</h2><small>ONNX · CPU</small></div>
 <label>Модель<select id="modelChoice"><option value="v2">Depth Anything V2 · Q8</option><option value="v4">Depth Anything V2 · FP32</option><option value="v3">Depth Anything V3 · FP32</option></select></label>
 <label>Длинная сторона<select id="netSize"><option value="364">364 px · экономно</option><option value="518" selected>518 px · стандарт</option><option value="770">770 px · детально</option></select></label>
+<p class="hint" id="netShape"></p>
 <button class="gold full" id="aiRun">Построить карту</button>
 <button class="soft full" id="aiCancel" hidden>Отменить расчёт</button>
 <div id="modelShelf"><p class="hint" id="modelLocal"></p><button class="soft full" id="saveModel">Сохранить модель без сети</button></div>
@@ -930,7 +945,7 @@ body.big .studio:has(#precision:not([hidden])) #zoomBar{opacity:0;pointer-events
 <button id="demo" class="soft full">Открыть фотографию</button>
 <p>Разведи два пальца на снимке или нажми «1×». Двумя пальцами можно сдвигать кадр. Для перемещения одним пальцем включи «Двигать». «Вписать» возвращает общий вид. Масштаб просмотра не влияет на экспорт.</p>
 <p>В режиме «Резкость» тяни пронумерованные опоры. Нажми на часы под фото, чтобы посмотреть историю или сбросить настройки.</p>
-<p class="sub">Tiltlab Studio 2.16 · Zstd — fzstd, MIT</p></dialog>
+<p class="sub">Tiltlab Studio 2.17 · Zstd — fzstd, MIT</p></dialog>
 <dialog id="export"><div class="title"><h2>Экспорт</h2><button class="icon close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
 <label>Размер<select id="resolution"></select></label><label>Формат<select id="format"><option value="jpeg">JPEG · 95%</option><option value="png">PNG</option></select></label>
 <p id="exportNote">Копия в sRGB без меток фокуса и координат съёмки.</p>
@@ -1868,8 +1883,9 @@ function radiusAt(s,m){
 function miniStats(s,m){
  const p=miniOptics(s,m),vals=[]
  let near=0,far=0,sharp=0,clip=0
- for(let j=0;j<48;j++)for(let i=0;i<64;i++){
-  const x=(i+.5)/64,y=(j+.5)/48,v=p.raw(x,y,bilinear(m,x,y))
+ const W=m.h>m.w?48:64,H=m.h>m.w?64:48
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  const x=(i+.5)/W,y=(j+.5)/H,v=p.raw(x,y,bilinear(m,x,y))
   vals.push(Math.abs(v))
   if(isSharp(v))sharp++;else if(v>0)near++;else far++
   if(Math.abs(v)>42)clip++
@@ -2267,8 +2283,9 @@ function suggest(m,box,anchor=null){
 function chooseOptics(m,s){
  let all=[],front=[],back=[];
  const [a,b,c]=plane(s[s.active],m);
- for(let j=0;j<60;j++)for(let i=0;i<80;i++){
-  let x=(i+.5)/80,y=(j+.5)/60,d=sample(m,x,y)-a-b*x-c*y;
+ const W=m.h>m.w?60:80,H=m.h>m.w?80:60
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  let x=(i+.5)/W,y=(j+.5)/H,d=sample(m,x,y)-a-b*x-c*y;
   if(Math.abs(d)>0){all.push(Math.abs(d));(d>0?front:back).push(Math.abs(d))}
  }
  let fade=Math.max(4,Math.min(95,Math.round(quantile(all,.88)*100)));
@@ -2302,7 +2319,11 @@ function propose(m,box,anchor,s){
 // City focus proposals. All fits use normalized image coordinates and
 // relative inverse depth. No EXIF, metric camera pose or semantic labels.
 function citySamples(m,pic){
- const W=60,H=40,grid=[],{width:w,height:h,data:d}=pic;
+ // Keep fine lateral sampling in very narrow street crops. The perspective
+ // fit below uses pixel aspect in either case, independent of this stencil.
+ const portrait=m.h>m.w&&m.w/m.h>=2/3,W=portrait?Math.max(24,Math.round(Math.sqrt(2400*m.w/m.h))):60
+ const H=portrait?Math.round(2400/W):40,du=portrait?.15/W:.0025,dv=portrait?.15/H:.0035
+ const grid=[],{width:w,height:h,data:d}=pic;
  const luma=(x,y)=>{
   const k=4*(Math.max(0,Math.min(w-1,Math.floor(x*w)))+w*Math.max(0,Math.min(h-1,Math.floor(y*h))));
   return .299*d[k]+.587*d[k+1]+.114*d[k+2]
@@ -2311,8 +2332,8 @@ function citySamples(m,pic){
   const x=(i+.5)/W,y=(j+.5)/H,z=bilinear(m,x,y)
   let xx=0,xy=0,yy=0,total=0,vert=0,delta=0
   for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){
-   const u=x+a/240,v=y+b/160
-   const dx=luma(u+.0025,v)-luma(u-.0025,v),dy=luma(u,v+.0035)-luma(u,v-.0035)
+   const u=x+a/(4*W),v=y+b/(4*H)
+   const dx=luma(u+du,v)-luma(u-du,v),dy=luma(u,v+dv)-luma(u,v-dv)
    xx+=dx*dx;xy+=dx*dy;yy+=dy*dy
    total+=Math.min(90,Math.hypot(dx,dy))
    if(Math.abs(dx)>2.8*Math.abs(dy))vert+=Math.min(90,Math.abs(dx))
@@ -2326,7 +2347,7 @@ function citySamples(m,pic){
 }
 // Deterministic consensus fit, followed by weighted least squares.
 // Only a spatially extended rising surface can be called a ground estimate.
-function cityGround(grid){
+function cityGround(grid,ratio=1){
  const pool=grid.filter(t=>t.y>.43&&t.y<.98&&Math.abs(t.x-.5)<.43&&t.noise<.045)
  if(pool.length<140)return null
  let seed=191,top=0,best
@@ -2335,7 +2356,7 @@ function cityGround(grid){
   const t=pick(),p=pick(),q=pick(),x=p.x-t.x,y=p.y-t.y,u=q.x-t.x,v=q.y-t.y,det=x*v-y*u
   if(Math.abs(det)<.025)continue
   const b=((p.z-t.z)*v-(q.z-t.z)*y)/det,c=((q.z-t.z)*x-(p.z-t.z)*u)/det
-  if(c<.16||c>3.5||Math.abs(b)>.65*c)continue
+  if(c<.16||c>3.5||Math.abs(b)>.65*c*ratio)continue
   const a=t.z-b*t.x-c*t.y
   let score=0
   for(const r of pool){
@@ -2362,7 +2383,7 @@ function cityGround(grid){
  }
  const support=pool.filter(p=>Math.abs(a+b*p.x+c*p.y-p.z)<.04)
  const span=k=>Math.max(...support.map(p=>p[k]))-Math.min(...support.map(p=>p[k]))
- if(c<.15||Math.abs(b)>.7*c||support.length<160||span('x')<.38||span('y')<.27)return null
+ if(c<.15||Math.abs(b)>.7*c*ratio||support.length<160||span('x')<.38||span('y')<.27)return null
  return {a,b,c,coverage:support.length/pool.length}
 }
 // A restricted Hough transform for oblique edges. Opposing families must
@@ -2370,7 +2391,10 @@ function cityGround(grid){
 // for a vanishing point on their own.
 function cityConvergence(luma,ground,map){
  if(!ground)return null
- const w=192,h=128,edges=[]
+ const ratio=Math.min(1,map.w/map.h)
+ const w=ratio<1?Math.max(72,Math.round(Math.sqrt(24576*ratio))):192,h=Math.round(24576/w),edges=[]
+ // Slopes dx/dy in normalised coordinates grow on a narrow canvas.
+ const factor=1/Math.max(.25,ratio),bins=2*Math.ceil(320*factor)
  for(let j=2;j<h-2;j++)for(let i=2;i<w-2;i++){
   const x=i/w,y=j/h
   const dx=luma(x+1/w,y)-luma(x-1/w,y),dy=luma(x,y+1/h)-luma(x,y-1/h)
@@ -2380,23 +2404,23 @@ function cityConvergence(luma,ground,map){
  }
  const lines=[]
  for(const sign of [-1,1])for(let it=0;it<53;it++){
-  const m=sign*(.14+it*.045),votes=new Float32Array(640),lo=new Float32Array(640).fill(1),hi=new Float32Array(640),rows=new Int32Array(640)
+  const m=sign*(.14+it*.045)*factor,votes=new Float32Array(bins),lo=new Float32Array(bins).fill(1),hi=new Float32Array(bins),rows=new Int32Array(bins)
   for(const p of edges){
-   if(p.y<.35||Math.abs(p.m-m)>.13+.25*Math.abs(m))continue
-   const bin=Math.round(160*(2+p.x-m*p.y))
-   if(bin<0||bin>=640)continue
+   if(p.y<.35||Math.abs(p.m-m)>.13*factor+.25*Math.abs(m))continue
+   const bin=Math.round(bins/2+160*(p.x-m*p.y))
+   if(bin<0||bin>=bins)continue
    votes[bin]++;rows[bin]|=1<<(p.y*32|0);lo[bin]=Math.min(lo[bin],p.y);hi[bin]=Math.max(hi[bin],p.y)
   }
-  for(let k=1;k<639;k++){
+  for(let k=1;k<bins-1;k++){
    let runs=0,n=rows[k]
    while(n){runs++;n&=n-1}
    if(runs<5||votes[k]<8||votes[k]<votes[k-1]||votes[k]<votes[k+1]||hi[k]-lo[k]<.12)continue
-   lines.push({m,b:k/160-2,lo:lo[k],hi:hi[k],w:votes[k]+.35*(votes[k-1]+votes[k+1])})
+   lines.push({m,b:(k-bins/2)/160,lo:lo[k],hi:hi[k],w:votes[k]+.35*(votes[k-1]+votes[k+1])})
   }
  }
  const list=[]
  for(const p of lines.sort((a,b)=>b.w-a.w)){
-  if(!list.some(q=>Math.abs(q.m-p.m)<.14&&Math.abs(q.b-p.b+.65*(q.m-p.m))<.04))list.push(p)
+  if(!list.some(q=>Math.abs(q.m-p.m)<.14*factor&&Math.abs(q.b-p.b+.65*(q.m-p.m))<.04))list.push(p)
   if(list.length>=32)break
  }
  let best=null,score=0
@@ -2404,7 +2428,7 @@ function cityConvergence(luma,ground,map){
   if(p.m>0||q.m<0)continue
   const y=(q.b-p.b)/(p.m-q.m),x=p.b+p.m*y
   if(x<.05||x>.95||y<-.42||y>.6)continue
-  const group=list.filter(r=>r.lo>y-.065&&r.hi>y+.17&&Math.abs(r.b+r.m*y-x)/Math.hypot(1,r.m)<.034)
+  const group=list.filter(r=>r.lo>y-.065&&r.hi>y+.17&&Math.abs(r.b+r.m*y-x)/Math.hypot(1,r.m*ratio)<.034)
   const left=group.filter(r=>r.m<0).length
   if(!left||left===group.length||group.length<3||group.every(r=>r.w<18)||group.every(r=>r.m<0||r.w<13)||group.every(r=>r.m>0||r.w<13))continue
   const weight=group.reduce((s,p)=>s+p.w,0)
@@ -2414,8 +2438,8 @@ function cityConvergence(luma,ground,map){
 }
 function cityFocus(m,pic,s,anchor=null){
  const {grid,luma}=citySamples(m,pic)
- const ground=cityGround(grid),vp=cityConvergence(luma,ground,m)
- const sorted=grid.map(p=>p.z).sort((a,b)=>a-b),span=sorted[2351]-sorted[48]
+ const ratio=Math.min(1,m.w/m.h),ground=cityGround(grid,ratio),vp=cityConvergence(luma,ground,m)
+ const sorted=grid.map(p=>p.z).sort((a,b)=>a-b),span=sorted.at(-49)-sorted[48]
  if(span<.065||grid.reduce((v,t)=>v+t.detail,0)<20)return {problem:'Мало перепадов глубины. Попробуй другую карту или поставь фокус вручную.'}
  const road=p=>ground?Math.abs(p.z-ground.a-ground.b*p.x-ground.c*p.y):1
  for(const t of grid){
@@ -2433,8 +2457,8 @@ function cityFocus(m,pic,s,anchor=null){
   if(anchor)return [{x:anchor[0],y:anchor[1],z:median(m,...anchor)}]
   const points=[]
   for(const p of grid.slice().sort((a,b)=>b[key]-a[key])){
-   if(p.x<.11||p.x>.89||p.y<.19||p.y>.86||p.z<=sorted[48]||p.z>=sorted[2351])continue
-   if(points.every(t=>Math.hypot(t.x-p.x,t.y-p.y)>.094))points.push(p)
+   if(p.x<.11||p.x>.89||p.y<.19||p.y>.86||p.z<=sorted[48]||p.z>=sorted.at(-49))continue
+   if(points.every(t=>Math.hypot((t.x-p.x)*ratio,t.y-p.y)>.094*Math.sqrt(ratio)))points.push(p)
    if(points.length===10)break
   }
   return points
@@ -2455,7 +2479,7 @@ function cityFocus(m,pic,s,anchor=null){
    if(isSharp(d))sharp++
    if(r>1.5)near++;if(r< -1.5)far++
    const dx=t.x-p.x,dy=t.y-p.y
-   if(dx*dx+dy*dy<.006){local+=k;nd++}
+   if(dx*dx*ratio*ratio+dy*dy<.006*ratio){local+=k;nd++}
    mass+=k;details+=k*t.detail
    interest+=k*(key==='wall'?t.wall:key==='road' ? .9*t.object+.1*t.salience:.65*t.object+.35*t.salience)
   }
@@ -2484,27 +2508,32 @@ function cityFocus(m,pic,s,anchor=null){
   for(const f of [.22,.45,.68])score('road',p,u*f,v*f,.2*t)
   // Also evaluate a weak tilt across the street. This retains the depth
   // progression of the ground instead of putting the entire road in focus.
-  for(const f of [-.18,.18])score('road',p,ground.c*f,ground.c*.13-ground.b*f,.2*t)
+  for(const f of [-.18,.18])score('road',p,ground.c*f*ratio,ground.c*.13-ground.b*f/ratio,.2*t)
  }
  for(const p of walls){
   const {x,y}=p
   const fit=suggest(m,[x-.19,y-.22,x+.19,y+.22],[x,y])
   const {sx,sy}=fit.p
-  if(fit.ratio<.2||Math.abs(sx)<7||Math.abs(sy)>Math.abs(sx)*1.35)continue
+  if(fit.ratio<.2||Math.abs(sx)<7*ratio||Math.abs(sy)*ratio>Math.abs(sx)*1.35)continue
   const support=grid.filter(t=>Math.abs(t.x-x)<.18&&Math.abs(t.y-y)<.21&&Math.abs(t.z-p.z-(t.x-x)*sx*.01-(t.y-y)*sy*.01)<.04)
   if(support.length<110||support.reduce((n,t)=>n+t.vertical,0)<7||ground&&support.filter(t=>road(t)>.08).length<support.length*.6)continue
   score('wall',p,sx/100,sy/100,.001*support.length)
+ }
+ function refineChoice(c){
+  const cfg={...state,A:c.A}
+  cfg.scale=tuneScale(cfg,m)
+  const stats=miniStats(cfg,m),lens=miniOptics(cfg,m)
+  if(stats.approx||stats.clip>.04||lens.A.angle>15||lens.A.at<=0||stats.p85<.75)return null
+  return {...c,scale:cfg.scale,angle:lens.A.angle,stats}
  }
  const variants=[]
  for(const list of Object.values(options)){
   // Retuning scale may push an otherwise valid tilt beyond the limit.
   // Try the next geometry before giving up on the whole family.
   for(const c of list.sort((a,b)=>b.score-a.score)){
-   const cfg={...state,A:c.A}
-   cfg.scale=tuneScale(cfg,m)
-   const stats=miniStats(cfg,m),lens=miniOptics(cfg,m)
-   if(stats.approx||stats.clip>.04||lens.A.angle>15||lens.A.at<=0||stats.p85<.75)continue
-   variants.push({...c,scale:cfg.scale,angle:lens.A.angle,stats})
+   const v=refineChoice(c)
+   if(!v)continue
+   variants.push(v)
    break
   }
  }
@@ -2513,6 +2542,19 @@ function cityFocus(m,pic,s,anchor=null){
  // Offer it separately from the miniature recommendation when there is ground.
  const rank=t=>t.score+(t.key==='wall'&&ground?-8:t.key==='road' ? .055:0)-Math.abs(t.stats.sharp-.095)
  variants.sort((a,b)=>rank(b)-rank(a))
+ // A second depth is useful when several groups of subjects are stacked
+ // vertically. Never move a user anchor and never auto-apply this backup.
+ if(!anchor&&ratio<1&&options.subject){
+  const lenses=variants.map(v=>miniOptics({...state,A:v.A,scale:v.scale},m))
+  for(const c of options.subject){
+   const p=c.A.pos,z=median(m,...p),r=lenses[0].raw(...p,z)
+   if(Math.abs(r)<1.5||lenses.some(o=>Math.abs(o.raw(...p,z))<1))continue
+   const v=refineChoice(c)
+   if(!v)continue
+   variants.push({...v,key:r>0?'nearer':'farther'})
+   break
+  }
+ }
  return {ground,vp,variants}
 }
 
@@ -3153,7 +3195,13 @@ self.onmessage=({data:m})=>{
  } catch(err){self.postMessage({error:err.message})}
 };
 </script>
-<script>// Disk splatting in linear light. A ring of row differences keeps the memory
+<script>// Same input, resampling and inference for the in-editor worker and the bench.
+function netShape(w,h,limit){
+ const fit=v=>Math.max(56,14*Math.round(v*limit/(14*Math.max(w,h))));
+ return [fit(w),fit(h)]
+}
+
+// Disk splatting in linear light. A ring of row differences keeps the memory
 // proportional to radius * width, independent of image height. Near layers
 // suppress contribution from objects behind them. Undersampled gaps normalize.
 function sample(map,x,y,inv=false){
@@ -3281,8 +3329,9 @@ function radiusAt(s,m){
 function miniStats(s,m){
  const p=miniOptics(s,m),vals=[]
  let near=0,far=0,sharp=0,clip=0
- for(let j=0;j<48;j++)for(let i=0;i<64;i++){
-  const x=(i+.5)/64,y=(j+.5)/48,v=p.raw(x,y,bilinear(m,x,y))
+ const W=m.h>m.w?48:64,H=m.h>m.w?64:48
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  const x=(i+.5)/W,y=(j+.5)/H,v=p.raw(x,y,bilinear(m,x,y))
   vals.push(Math.abs(v))
   if(isSharp(v))sharp++;else if(v>0)near++;else far++
   if(Math.abs(v)>42)clip++
@@ -3680,8 +3729,9 @@ function suggest(m,box,anchor=null){
 function chooseOptics(m,s){
  let all=[],front=[],back=[];
  const [a,b,c]=plane(s[s.active],m);
- for(let j=0;j<60;j++)for(let i=0;i<80;i++){
-  let x=(i+.5)/80,y=(j+.5)/60,d=sample(m,x,y)-a-b*x-c*y;
+ const W=m.h>m.w?60:80,H=m.h>m.w?80:60
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  let x=(i+.5)/W,y=(j+.5)/H,d=sample(m,x,y)-a-b*x-c*y;
   if(Math.abs(d)>0){all.push(Math.abs(d));(d>0?front:back).push(Math.abs(d))}
  }
  let fade=Math.max(4,Math.min(95,Math.round(quantile(all,.88)*100)));
@@ -4170,7 +4220,7 @@ async function registerEditor(){
  let dismissed='',last=Date.now()
  function dest(build){
   const u=new URL('index.html',location.href),q=new URL(location.href).searchParams
-  for(const k of ['example','guide','case','variant','zones','workspace'])if(q.has(k))u.searchParams.set(k,q.get(k))
+  for(const k of ['example','guide','case','variant','zones','workspace','experiment','grid'])if(q.has(k))u.searchParams.set(k,q.get(k))
   u.searchParams.set('v',build)
   return u.href
  }
@@ -4401,20 +4451,37 @@ function sync(){
  $('focusCriterion').textContent=S.mini?'Физическая оптика · ƒ/'+S.aperture+' · бирюза при радиусе < 0,6 px на 1000. Для большей глубины резкости увеличь число ƒ в «Оптике».':'Свободная кривая · бирюза при радиусе < 0,6 px на 1000. Порог влияет только на подсветку.'
  $('wrapaperture').querySelector('span').textContent=S.mini?'Диафрагма':'Переход · условная диафрагма'
 }
+let alongHeight=false
+function profileAxis(vertical){
+ alongHeight=vertical;press('plotX',!vertical);press('plotY',vertical);plot()
+}
+$('plotX').onclick=()=>profileAxis(false)
+$('plotY').onclick=()=>profileAxis(true)
 function plot(){
- const c=$('plot'),g=c.getContext('2d');g.clearRect(0,0,720,308);
- if(!map||tab!=='focus'||!$('volume').open)return;
- const rad=Number($('angleView').value)*Math.PI/180,co=Math.cos(rad),si=Math.sin(rad);
- const at=(x,y,z)=>[100+x*520,154+(y-.5)*229*co-(z-.5)*204*si];
- g.fillStyle='#c2c7d4';g.font='18px sans-serif';g.fillText('Ближе ↑',622,26);g.fillText('Дальше ↓',615,294);
- g.fillText('Верх фото',280,21);g.fillText('Низ фото',280,302);
+ const c=$('plot'),g=c.getContext('2d')
+ if(!map||tab!=='focus'||!$('volume').open)return
+ const H=map.h>map.w&&!alongHeight?580:410
+ if(c.height!==H)c.height=H
+ g.clearRect(0,0,720,H)
+ const rad=Number($('angleView').value)*Math.PI/180,co=Math.cos(rad),si=Math.sin(rad)
+ // Orthonormal rotation of the photo. Depth has a relative, non-metric scale.
+ const width=alongHeight?map.h:map.w,height=alongHeight?map.w:map.h
+ const depth=.56*Math.max(width,height)
+ const scale=Math.min(540/width,(H-96)/(height*co+depth*si))
+ const at=(x,y,z)=>[360+((alongHeight?y:x)-.5)*width*scale,H/2+(((alongHeight?1-x:y)-.5)*height*co-(z-.5)*depth*si)*scale]
+ g.fillStyle='#c2c7d4';g.font='22px sans-serif';g.textAlign='center'
+ g.fillText(alongHeight?'Верх':'Лево',46,H/2+7);g.fillText(alongHeight?'Низ':'Право',674,H/2+7)
+ g.fillText(rad>1.56?'Ближе':(alongHeight?'Справа':'Верх фото')+(rad?' · ближе':''),360,28)
+ g.fillText(rad>1.56?'Дальше':(alongHeight?'Слева':'Низ фото')+(rad?' · дальше':''),360,H-12)
+ g.textAlign='start'
  const ps=S.dual?['A','B']:['A'];
  const test=radiusAt(S,map);const coeff=ps.map(k=>plane(S[k],map));
- for(let y=0;y<1;y+=.024)for(let x=0;x<1;x+=.016){
+ const step=Math.max(map.w,map.h)/100
+ for(let y=.5*step/map.h;y<1;y+=step/map.h)for(let x=.5*step/map.w;x<1;x+=step/map.w){
   let z=bilinear(map,x,y),[i,j]=at(x,y,z);
   const focused=isSharp(test(x,y,z));
   const k=4*(Math.floor(y*preview.height)*preview.width+Math.floor(x*preview.width)),px=preview.data;
-  g.fillStyle=focused?'#8be8ce':'rgb('+px[k]+','+px[k+1]+','+px[k+2]+')';g.fillRect(i,j,7,5)
+  g.fillStyle=focused?'#8be8ce':'rgb('+px[k]+','+px[k+1]+','+px[k+2]+')';g.fillRect(i-2,j-2,4,4)
  }
  ps.forEach((key,k)=>{
   let [a,b,c]=coeff[k],p=(x,y)=>at(x,y,a+b*x+c*y);
@@ -4433,7 +4500,8 @@ $('plot').onpointerdown=e=>{if(!map)return;remember();tiltDrag=[e.clientX,e.clie
 $('plot').onpointermove=e=>{
  if(!tiltDrag)return;
  const [x,y,b,c]=tiltDrag,limit=v=>Math.min(300,Math.max(-300,Math.round(v*2)/2));
- active().sx=limit(b+(e.clientX-x)*.45);active().sy=limit(c-(e.clientY-y)*.6);refresh(true)
+ const dx=(e.clientX-x)*.45,dy=(e.clientY-y)*.6
+ active().sx=limit(b+(alongHeight?dy:dx));active().sy=limit(c+(alongHeight?dx:-dy));refresh(true)
 };
 $('plot').onpointerup=$('plot').onpointercancel=$('plot').onlostpointercapture=()=>{if(tiltDrag){tiltDrag=null;delete active().pins;delete active().rule;delete active().goal;resetTools();refresh()}};
 function overlay(){
@@ -4514,13 +4582,13 @@ function display(){
  }
  $('badge').hidden=!before&&!showMap&&!marks;$('badge').textContent=before?'До':showMap?'Глубина':pivotDiff?'Изменения к параллельной':'Бирюзовый · в резкости';overlay()
 }
-function dimensions(limit){
- const w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,limit/Math.max(w,h),Math.sqrt((limit>4096?24000000:13000000)/(w*h)));
+function dimensions(limit,source=img){
+ const w=source.naturalWidth,h=source.naturalHeight,k=Math.min(1,limit/Math.max(w,h),Math.sqrt((limit>4096?24000000:13000000)/(w*h)));
  return [Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))]
 }
 function readPixels(limit,source=img){
- const w=source.naturalWidth,h=source.naturalHeight,k=Math.min(1,limit/Math.max(w,h),Math.sqrt((limit>4096?24000000:13000000)/(w*h)));
- const cn=document.createElement('canvas');cn.width=Math.max(1,Math.round(w*k));cn.height=Math.max(1,Math.round(h*k));
+ const [w,h]=dimensions(limit,source)
+ const cn=document.createElement('canvas');cn.width=w;cn.height=h;
  const ctx=cn.getContext('2d',{willReadFrequently:true});
  ctx.drawImage(source,0,0,cn.width,cn.height);const data=ctx.getImageData(0,0,cn.width,cn.height);
  cn.width=cn.height=1;return data
@@ -4529,7 +4597,8 @@ function fit(){
  if(!img)return;
  const stage=$('stage'),box=$('frame'),r=img.naturalWidth/img.naturalHeight;
  if(innerWidth<=760&&!document.body.classList.contains('big')&&innerHeight>520){
-  stage.style.height=Math.min(innerWidth/r,Math.max(150,innerHeight*(innerHeight<650?.29:.36)))+'px';
+  const target=r<1?Math.min(innerHeight*.48,innerHeight-378):innerHeight*(innerHeight<650?.29:.36)
+  stage.style.height=Math.min(innerWidth/r,Math.max(150,target))+'px';
  }else stage.style.removeProperty('height');
  const w=Math.min(stage.clientWidth,stage.clientHeight*r);
  box.style.width=w+'px';box.style.height=w/r+'px';
@@ -4682,6 +4751,7 @@ async function openImage(file,index=0){
   demoScene='';listenGuide();sampleId=file?-1:index;
   $$('#strip button').forEach((b,i)=>b.setAttribute('aria-pressed',i===sampleId));
   fileName=file?file.name:'X9s Pro · '+match.time.replace(/(..)(..)(..)/,'$1:$2:$3')+' · превью';
+  $('workbench').classList.toggle('vertical',photo.naturalHeight>photo.naturalWidth)
   $('name').textContent=fileName;$('size').textContent=photo.naturalWidth+' × '+photo.naturalHeight;
   initial=depth?.focus||[.5,.5];const resume=sessions.get(sampleId);
   if(resume)sources=resume.sources;
@@ -5072,7 +5142,16 @@ async function checkModels(){
  }
 }
 const required=id=>id==='v3'?['v3.bin','v3-weights.bin']:[id==='v4'?'v2-fp.bin':'v2-q.bin']
+function showNetShape(){
+ if(!img)return ''
+ const shape=netShape(...dimensions(1120),+$('netSize').value).join(' × ')
+ const label='Вход ИИ '+shape+' · фото '+img.naturalWidth+' × '+img.naturalHeight
+ $('netShape').textContent=label
+ return label
+}
+$('netSize').onchange=showNetShape
 function describeModel(){
+ showNetShape()
  checkModels();
  const id=$('modelChoice').value||'v2',parts=required(id),ready=parts.every(n=>localWeights[n])&&(embedded||localWeights['runtime.bin']||!standalone)||embedded&&id==='v2'
  if(standalone&&!embedded&&!localWeights['runtime.bin'])parts.unshift('runtime.bin');
@@ -5261,12 +5340,13 @@ $('save').onclick=()=>{
  resetExport();
  const options=$('resolution');options.replaceChildren();
  let last='';
- for(const limit of [6144,4096,2560,1600,1080]){
+ for(const limit of [6144,4096,3840,2560,1600,1080]){
   const [w,h]=dimensions(limit),name=w+' × '+h;if(name===last)continue;
-  options.add(new Option(name+(last?'':' · максимум'),limit));last=name
+  const tag=w===img.naturalWidth&&h===img.naturalHeight?' · исходный размер':!last?' · максимум':Math.max(w,h)===3840?' · 4K':''
+  options.add(new Option(name+tag,limit));last=name
  }
  options.selectedIndex=innerWidth<760&&Math.max(img.naturalWidth,img.naturalHeight)>4096?1:0;
- if(+options.value>4096)$('exportNote').textContent='Максимум 24 Мп. Для экономии памяти выбери 4096 px или меньше.';
+ if(Math.max(...dimensions(+options.value))>4096)$('exportNote').textContent='Максимум 24 Мп. Для экономии памяти выбери 4096 px или меньше.';
  $('export').showModal()
 };
 $$('.close').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
@@ -5598,8 +5678,30 @@ if(new URL(location.href).searchParams.has('guide')&&!new URL(location.href).sea
 const exampleID=new URL(location.href).searchParams.get('example')
 if(!new URL(location.href).searchParams.has('guide')&&Object.hasOwn(lessons,exampleID)&&!new URL(location.href).searchParams.has('incoming'))window.addEventListener('DOMContentLoaded',()=>sceneDemo(lessons[exampleID][0],exampleID))
 
+// The full example is loaded only on demand. Never replace a photo
+// the user has opened while its assets were in flight.
+async function verticalDemo(){
+ try{
+  const [response,depth]=await Promise.all([fetch('./examples/moscow-vertical.jpg'),decodeImage('./examples/moscow-vertical.png')])
+  if(!response.ok)throw Error('Снимок недоступен')
+  const file=new File([await response.blob()],'Moscow-2160x3840.jpg',{type:'image/jpeg'})
+  if(img||loading)return
+  workspace='auto';paintMode()
+  await openImage(file)
+  if(fileName!==file.name||!img)return
+  const src=readPixels(1120,depth)
+  if(src.width!==630||src.height!==1120||img.naturalWidth!==2160||img.naturalHeight!==3840)throw Error('Размер примера не совпал')
+  sources.ai={w:src.width,h:src.height,W:434,H:770,data:Uint8Array.from({length:src.width*src.height},(_,i)=>src.data[4*i])}
+  S.ai=100;S.ai_seen=true;updateMap();lab=null
+  $('aiStatus').textContent='Готовая карта V2 Q8 · вход 434 × 770. Фото © Andrey Filippov · CC BY 2.0.'
+  selectTab('focus');focusView(false);refresh()
+  await scanCity()
+ }catch(e){notify('Для загрузки примера 4K нужна сеть. '+e.message)}
+}
+if(exampleID==='vertical')window.addEventListener('DOMContentLoaded',()=>{if(!startQuery.has('incoming')&&!startQuery.has('guide'))verticalDemo()})
+
 let cityPlan=null,cityJob=null,geometryVisible=false
-const cityNames={road:'Улица',wall:'Фасад',subject:'Сюжет'}
+const cityNames={road:'Улица',wall:'Фасад',subject:'Сюжет',nearer:'Ближе',farther:'Дальше'}
 function cityKey(){
  return JSON.stringify([S.A,S.scale,S.active,S.mini,S.dual,S.aperture,S.focal,S.front,S.rear,S.anchors,S.sat,S.paint,S.warm,S.contrast,S.lights,S.reveal,S.occlusion,S.iris,S.catEye,S.blades,S.rotation,S.haze,S.glow,S.shadow,S.detail,S.inputBlur])
 }
@@ -5627,13 +5729,13 @@ function citySelect(index,initial=false){
   cityPlan.variants.forEach((choice,i)=>{
    const b=document.createElement('button'),c=document.createElement('canvas'),desc=document.createElement('small')
    c.width=choice.thumb.w;c.height=choice.thumb.h;c.getContext('2d').putImageData(new ImageData(choice.thumb.data,c.width,c.height),0,0)
-   b.append(c,cityNames[choice.key]);desc.textContent=i===0?'Выбор авто':choice.angle.toFixed(1).replace('.',',')+'°'
+   b.append(c,cityNames[choice.key]);desc.textContent=i===0?'Выбор авто':['nearer','farther'].includes(choice.key)?'Другой план':choice.angle.toFixed(1).replace('.',',')+'°'
    b.append(desc);b.onclick=()=>citySelect(i);$('cityCards').append(b)
   })
   if(tab!=='focus')selectTab('focus')
  }
  Array.from($('cityCards').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)))
- const note=v.key==='road'?'Неполный наклон сохраняет переход вдоль земли.':v.key==='wall'?'Наклон вдоль поверхности с вертикальными границами.':'Одна дистанция на весь кадр. Фокус на локальных деталях.'
+ const note=v.key==='nearer'?'В фокусе деталь перед основной плоскостью.':v.key==='farther'?'В фокусе деталь за основной плоскостью.':v.key==='road'?'Неполный наклон сохраняет переход вдоль земли.':v.key==='wall'?'Наклон вдоль поверхности с вертикальными границами.':'Одна дистанция на весь кадр. Фокус на локальных деталях.'
  $('cityWhy').textContent=note+' Наклон '+v.angle.toFixed(1).replace('.',',')+'° · в резкости ≈ '+fmt(v.stats.sharp)+' · 1∶'+v.scale
  $('cityEvidence').textContent=(cityPlan.ground?'Зелёные точки — опора предполагаемой земли. Белый пунктир — её пересечение с плоскостью фокуса. ':'Земля не определена. ')+(cityPlan.vp?'Жёлтые лучи — предполагаемое направление улицы.':'Устойчивого схода линий нет.')+' Проверь по фото.'
  $('cityLines').disabled=!cityPlan.ground
@@ -5985,7 +6087,7 @@ function autoState(){
  $('autoExplain').textContent=!map?'Глубина нужна для размытия. Модель запустится здесь, на устройстве.':cityPlan?'Выбери вариант. Коснись другой детали на фото, чтобы пересчитать фокус через неё.':'Подбор выберет одну плоскость и масштаб. Можно сразу коснуться нужной детали на фото.'
  $('autoCancel').hidden=!working
  $('autoOptions').hidden=!map||!!cityPlan
- $('autoStatus').textContent=working?$('aiStatus').textContent:!map?$('modelChoice').selectedOptions[0].textContent+' · '+$('netSize').value+' px. '+$('aiStatus').textContent:''
+ $('autoStatus').textContent=working?$('aiStatus').textContent:!map?$('modelChoice').selectedOptions[0].textContent+' · '+showNetShape()+'. '+$('aiStatus').textContent:''
  $('autoFinish').hidden=!map||!S.mini||S.dual
  $('autoManual').textContent=map?'Уточнить фокус вручную →':'Выбрать источник глубины →'
  if(!map)return

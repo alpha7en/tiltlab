@@ -3,3 +3,4 @@ val.zip
 vis/
 *.json
 __pycache__/
+vertical/

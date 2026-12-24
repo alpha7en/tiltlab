@@ -5,7 +5,7 @@ async function registerEditor(){
  let dismissed='',last=Date.now()
  function dest(build){
   const u=new URL('index.html',location.href),q=new URL(location.href).searchParams
-  for(const k of ['example','guide','case','variant','zones','workspace'])if(q.has(k))u.searchParams.set(k,q.get(k))
+  for(const k of ['example','guide','case','variant','zones','workspace','experiment','grid'])if(q.has(k))u.searchParams.set(k,q.get(k))
   u.searchParams.set('v',build)
   return u.href
  }

@@ -67,7 +67,7 @@ function autoState(){
  $('autoExplain').textContent=!map?'Глубина нужна для размытия. Модель запустится здесь, на устройстве.':cityPlan?'Выбери вариант. Коснись другой детали на фото, чтобы пересчитать фокус через неё.':'Подбор выберет одну плоскость и масштаб. Можно сразу коснуться нужной детали на фото.'
  $('autoCancel').hidden=!working
  $('autoOptions').hidden=!map||!!cityPlan
- $('autoStatus').textContent=working?$('aiStatus').textContent:!map?$('modelChoice').selectedOptions[0].textContent+' · '+$('netSize').value+' px. '+$('aiStatus').textContent:''
+ $('autoStatus').textContent=working?$('aiStatus').textContent:!map?$('modelChoice').selectedOptions[0].textContent+' · '+showNetShape()+'. '+$('aiStatus').textContent:''
  $('autoFinish').hidden=!map||!S.mini||S.dual
  $('autoManual').textContent=map?'Уточнить фокус вручную →':'Выбрать источник глубины →'
  if(!map)return

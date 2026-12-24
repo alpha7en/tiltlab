@@ -1,5 +1,5 @@
 let cityPlan=null,cityJob=null,geometryVisible=false
-const cityNames={road:'Улица',wall:'Фасад',subject:'Сюжет'}
+const cityNames={road:'Улица',wall:'Фасад',subject:'Сюжет',nearer:'Ближе',farther:'Дальше'}
 function cityKey(){
  return JSON.stringify([S.A,S.scale,S.active,S.mini,S.dual,S.aperture,S.focal,S.front,S.rear,S.anchors,S.sat,S.paint,S.warm,S.contrast,S.lights,S.reveal,S.occlusion,S.iris,S.catEye,S.blades,S.rotation,S.haze,S.glow,S.shadow,S.detail,S.inputBlur])
 }
@@ -27,13 +27,13 @@ function citySelect(index,initial=false){
   cityPlan.variants.forEach((choice,i)=>{
    const b=document.createElement('button'),c=document.createElement('canvas'),desc=document.createElement('small')
    c.width=choice.thumb.w;c.height=choice.thumb.h;c.getContext('2d').putImageData(new ImageData(choice.thumb.data,c.width,c.height),0,0)
-   b.append(c,cityNames[choice.key]);desc.textContent=i===0?'Выбор авто':choice.angle.toFixed(1).replace('.',',')+'°'
+   b.append(c,cityNames[choice.key]);desc.textContent=i===0?'Выбор авто':['nearer','farther'].includes(choice.key)?'Другой план':choice.angle.toFixed(1).replace('.',',')+'°'
    b.append(desc);b.onclick=()=>citySelect(i);$('cityCards').append(b)
   })
   if(tab!=='focus')selectTab('focus')
  }
  Array.from($('cityCards').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)))
- const note=v.key==='road'?'Неполный наклон сохраняет переход вдоль земли.':v.key==='wall'?'Наклон вдоль поверхности с вертикальными границами.':'Одна дистанция на весь кадр. Фокус на локальных деталях.'
+ const note=v.key==='nearer'?'В фокусе деталь перед основной плоскостью.':v.key==='farther'?'В фокусе деталь за основной плоскостью.':v.key==='road'?'Неполный наклон сохраняет переход вдоль земли.':v.key==='wall'?'Наклон вдоль поверхности с вертикальными границами.':'Одна дистанция на весь кадр. Фокус на локальных деталях.'
  $('cityWhy').textContent=note+' Наклон '+v.angle.toFixed(1).replace('.',',')+'° · в резкости ≈ '+fmt(v.stats.sharp)+' · 1∶'+v.scale
  $('cityEvidence').textContent=(cityPlan.ground?'Зелёные точки — опора предполагаемой земли. Белый пунктир — её пересечение с плоскостью фокуса. ':'Земля не определена. ')+(cityPlan.vp?'Жёлтые лучи — предполагаемое направление улицы.':'Устойчивого схода линий нет.')+' Проверь по фото.'
  $('cityLines').disabled=!cityPlan.ground

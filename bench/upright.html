@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><title>Tiltlab · вертикальный 4K</title>
+<style>body{background:#141517;color:white;font:15px system-ui}iframe{border:none;display:block}pre{white-space:pre-wrap}</style>
+<div role="status"></div><pre></pre><iframe title="Редактор" width="393" height="852"></iframe>
+<script>
+const frame=document.querySelector('iframe'),log=t=>document.querySelector('pre').textContent+=t+'\n'
+const state=t=>document.querySelector('[role=status]').textContent=t
+const assert=(v,t)=>{if(!v)throw Error(t)}
+const wait=n=>new Promise(done=>setTimeout(done,n))
+async function test(){
+ const load=new Promise(done=>frame.onload=done)
+ frame.src='../?example=vertical'
+ state('Вертикальный пример')
+ await load
+ const w=frame.contentWindow,d=w.document,$=id=>d.getElementById(id),click=id=>$(id).click()
+ const errors=[]
+ w.addEventListener('error',e=>errors.push(e.message))
+ w.addEventListener('unhandledrejection',e=>errors.push(String(e.reason)))
+ async function until(f,timeout=30000){
+  const end=performance.now()+timeout
+  do{
+   assert(!errors.length,errors.join(' / '))
+   if(f())return
+   await wait(100)
+  }while(performance.now()<end)
+  throw Error(f+' '+['toast','aiStatus','exportNote'].map(id=>$(id).textContent).join(' / '))
+ }
+ await until(()=>$('cityCards').children.length&&!$('autoRun').disabled)
+ const fits=()=>{
+  for(const el of [d.documentElement,$('workHead'),d.querySelector('aside'),$('cityCards')])assert(el.scrollWidth<=el.clientWidth+2,el.id+' overflow')
+  const r=$('frame').getBoundingClientRect()
+  assert(r.height>140&&Math.abs(r.width/r.height-9/16)<.004,'photo ratio '+r.width+' × '+r.height)
+  const c=$('cityCards').querySelector('canvas')
+  assert(w.getComputedStyle(c).objectFit==='contain','cropped card')
+  assert($('screen').height>$('screen').width,'orientation')
+ }
+ for(const [width,height] of [[320,568],[667,375],[844,390],[1360,870],[393,852]]){
+  frame.width=width;frame.height=height
+  await wait(350);fits()
+  log(width+' × '+height+' OK')
+ }
+ const choice=[...$('cityCards').children].find(b=>b.textContent.includes('Другой план'))
+ if(choice){
+  choice.click()
+  assert(choice.getAttribute('aria-pressed')==='true','alternative not selected')
+  log(choice.textContent)
+  $('cityCards').firstElementChild.click()
+ }
+ click('showMap');click('resultView')
+ const tap=s=>d.querySelector(s).click()
+ tap('[data-work=lab]');tap('[data-tab=focus]');tap('[data-room=cloud]')
+ click('plotX');assert($('plot').height===580,'upright cloud')
+ const tilt=[$('sx').value,$('sy').value].join()
+ click('plotY');assert($('plot').height===410&&tilt===[$('sx').value,$('sy').value].join(),'profile changed tilt')
+ click('plotX');tap('[data-work=auto]')
+ async function save(format){
+  state('Экспорт '+format)
+  click('save')
+  const opt=$('resolution').selectedOptions[0]
+  assert(opt.textContent.startsWith('2160 × 3840'),'resolution '+opt.textContent)
+  $('format').value=format;click('process')
+  await until(()=>!$('download').hidden||!$('process').hidden,250000)
+  assert(!$('download').hidden,$('exportNote').textContent)
+  const out=new w.Image();out.src=$('download').href;await out.decode()
+  assert(out.naturalWidth===2160&&out.naturalHeight===3840,'size')
+  const c=d.createElement('canvas');c.width=72;c.height=128
+  const ctx=c.getContext('2d');ctx.drawImage(out,0,0,72,128)
+  const buf=ctx.getImageData(0,0,72,128).data
+  assert(buf.some((v,i)=>i%4===0&&v>90)&&buf.some((v,i)=>i%4===0&&v<60),'empty export')
+  log(format+' '+$('exportNote').textContent)
+  $('export').close();await wait(100)
+ }
+ await save('jpeg')
+ state('Новая карта с нуля')
+ const blob=await (await fetch('../examples/moscow-vertical.jpg')).blob()
+ const dt=new w.DataTransfer()
+ dt.items.add(new w.File([blob],'portrait-check.jpg',{type:'image/jpeg'}))
+ $('photo').files=dt.files;$('photo').dispatchEvent(new w.Event('change'))
+ await until(()=>$('name').textContent==='portrait-check.jpg'&&!$('autoRun').disabled)
+ assert($('showMap').disabled,'old depth')
+ click('autoRun')
+ await until(()=>!$('showMap').disabled||!$('autoRun').disabled,190000)
+ assert(!$('showMap').disabled,$('aiStatus').textContent)
+ assert($('aiStatus').textContent.includes('294 × 518'),'shape '+$('aiStatus').textContent)
+ log($('aiStatus').textContent)
+ await until(()=>!$('autoRun').disabled&&!$('cityPlan').hidden)
+ fits();log($('cityWhy').textContent)
+ await save('png')
+ // Store the same landscape JPEG in each EXIF orientation. Check actual
+ // decoded corner values in the editor, including the two mirrored rotations.
+ const chart=d.createElement('canvas');chart.width=240;chart.height=160
+ const g=chart.getContext('2d')
+ for(let i=0;i<6;i++){
+  const v=20+i*40;g.fillStyle='rgb('+v+','+v+','+v+')';g.fillRect((i%3)*80,Math.floor(i/3)*80,80,80)
+ }
+ const jpeg=await new Promise(done=>chart.toBlob(done,'image/jpeg',.97))
+ const expected=['123456','321654','654321','456123','142536','415263','635241','362514']
+ state('Ориентации EXIF')
+ for(let tag=1;tag<=8;tag++){
+  const header=new Uint8Array([255,225,0,34,69,120,105,102,0,0,73,73,42,0,8,0,0,0,1,0,18,1,3,0,1,0,0,0,tag,0,0,0,0,0,0,0])
+  const dt=new w.DataTransfer(),name='orientation-'+tag+'.jpg'
+  dt.items.add(new w.File([jpeg.slice(0,2),header,jpeg.slice(2)],name,{type:'image/jpeg'}))
+  $('photo').files=dt.files;$('photo').dispatchEvent(new w.Event('change'))
+  const screen=$('screen'),W=tag>=5?160:240,H=tag>=5?240:160
+  await until(()=>$('name').textContent===name&&!$('save').disabled)
+  click('compare')
+  await until(()=>screen.width===W&&screen.height===H)
+  const ctx=screen.getContext('2d')
+  let code=''
+  for(let j=40;j<H;j+=80)for(let i=40;i<W;i+=80)code+=Math.round((ctx.getImageData(i,j,1,1).data[0]-20)/40)+1
+  assert(code===expected[tag-1],'EXIF '+tag+' '+code)
+ }
+ log('JPEG EXIF 1–8 OK')
+ state('ALL OK')
+}
+test().catch(e=>{state('ERROR');log(e+' '+e.stack)})
+</script></html>

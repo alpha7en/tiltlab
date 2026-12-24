@@ -1,7 +1,11 @@
 // City focus proposals. All fits use normalized image coordinates and
 // relative inverse depth. No EXIF, metric camera pose or semantic labels.
 function citySamples(m,pic){
- const W=60,H=40,grid=[],{width:w,height:h,data:d}=pic;
+ // Keep fine lateral sampling in very narrow street crops. The perspective
+ // fit below uses pixel aspect in either case, independent of this stencil.
+ const portrait=m.h>m.w&&m.w/m.h>=2/3,W=portrait?Math.max(24,Math.round(Math.sqrt(2400*m.w/m.h))):60
+ const H=portrait?Math.round(2400/W):40,du=portrait?.15/W:.0025,dv=portrait?.15/H:.0035
+ const grid=[],{width:w,height:h,data:d}=pic;
  const luma=(x,y)=>{
   const k=4*(Math.max(0,Math.min(w-1,Math.floor(x*w)))+w*Math.max(0,Math.min(h-1,Math.floor(y*h))));
   return .299*d[k]+.587*d[k+1]+.114*d[k+2]
@@ -10,8 +14,8 @@ function citySamples(m,pic){
   const x=(i+.5)/W,y=(j+.5)/H,z=bilinear(m,x,y)
   let xx=0,xy=0,yy=0,total=0,vert=0,delta=0
   for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){
-   const u=x+a/240,v=y+b/160
-   const dx=luma(u+.0025,v)-luma(u-.0025,v),dy=luma(u,v+.0035)-luma(u,v-.0035)
+   const u=x+a/(4*W),v=y+b/(4*H)
+   const dx=luma(u+du,v)-luma(u-du,v),dy=luma(u,v+dv)-luma(u,v-dv)
    xx+=dx*dx;xy+=dx*dy;yy+=dy*dy
    total+=Math.min(90,Math.hypot(dx,dy))
    if(Math.abs(dx)>2.8*Math.abs(dy))vert+=Math.min(90,Math.abs(dx))
@@ -25,7 +29,7 @@ function citySamples(m,pic){
 }
 // Deterministic consensus fit, followed by weighted least squares.
 // Only a spatially extended rising surface can be called a ground estimate.
-function cityGround(grid){
+function cityGround(grid,ratio=1){
  const pool=grid.filter(t=>t.y>.43&&t.y<.98&&Math.abs(t.x-.5)<.43&&t.noise<.045)
  if(pool.length<140)return null
  let seed=191,top=0,best
@@ -34,7 +38,7 @@ function cityGround(grid){
   const t=pick(),p=pick(),q=pick(),x=p.x-t.x,y=p.y-t.y,u=q.x-t.x,v=q.y-t.y,det=x*v-y*u
   if(Math.abs(det)<.025)continue
   const b=((p.z-t.z)*v-(q.z-t.z)*y)/det,c=((q.z-t.z)*x-(p.z-t.z)*u)/det
-  if(c<.16||c>3.5||Math.abs(b)>.65*c)continue
+  if(c<.16||c>3.5||Math.abs(b)>.65*c*ratio)continue
   const a=t.z-b*t.x-c*t.y
   let score=0
   for(const r of pool){
@@ -61,7 +65,7 @@ function cityGround(grid){
  }
  const support=pool.filter(p=>Math.abs(a+b*p.x+c*p.y-p.z)<.04)
  const span=k=>Math.max(...support.map(p=>p[k]))-Math.min(...support.map(p=>p[k]))
- if(c<.15||Math.abs(b)>.7*c||support.length<160||span('x')<.38||span('y')<.27)return null
+ if(c<.15||Math.abs(b)>.7*c*ratio||support.length<160||span('x')<.38||span('y')<.27)return null
  return {a,b,c,coverage:support.length/pool.length}
 }
 // A restricted Hough transform for oblique edges. Opposing families must
@@ -69,7 +73,10 @@ function cityGround(grid){
 // for a vanishing point on their own.
 function cityConvergence(luma,ground,map){
  if(!ground)return null
- const w=192,h=128,edges=[]
+ const ratio=Math.min(1,map.w/map.h)
+ const w=ratio<1?Math.max(72,Math.round(Math.sqrt(24576*ratio))):192,h=Math.round(24576/w),edges=[]
+ // Slopes dx/dy in normalised coordinates grow on a narrow canvas.
+ const factor=1/Math.max(.25,ratio),bins=2*Math.ceil(320*factor)
  for(let j=2;j<h-2;j++)for(let i=2;i<w-2;i++){
   const x=i/w,y=j/h
   const dx=luma(x+1/w,y)-luma(x-1/w,y),dy=luma(x,y+1/h)-luma(x,y-1/h)
@@ -79,23 +86,23 @@ function cityConvergence(luma,ground,map){
  }
  const lines=[]
  for(const sign of [-1,1])for(let it=0;it<53;it++){
-  const m=sign*(.14+it*.045),votes=new Float32Array(640),lo=new Float32Array(640).fill(1),hi=new Float32Array(640),rows=new Int32Array(640)
+  const m=sign*(.14+it*.045)*factor,votes=new Float32Array(bins),lo=new Float32Array(bins).fill(1),hi=new Float32Array(bins),rows=new Int32Array(bins)
   for(const p of edges){
-   if(p.y<.35||Math.abs(p.m-m)>.13+.25*Math.abs(m))continue
-   const bin=Math.round(160*(2+p.x-m*p.y))
-   if(bin<0||bin>=640)continue
+   if(p.y<.35||Math.abs(p.m-m)>.13*factor+.25*Math.abs(m))continue
+   const bin=Math.round(bins/2+160*(p.x-m*p.y))
+   if(bin<0||bin>=bins)continue
    votes[bin]++;rows[bin]|=1<<(p.y*32|0);lo[bin]=Math.min(lo[bin],p.y);hi[bin]=Math.max(hi[bin],p.y)
   }
-  for(let k=1;k<639;k++){
+  for(let k=1;k<bins-1;k++){
    let runs=0,n=rows[k]
    while(n){runs++;n&=n-1}
    if(runs<5||votes[k]<8||votes[k]<votes[k-1]||votes[k]<votes[k+1]||hi[k]-lo[k]<.12)continue
-   lines.push({m,b:k/160-2,lo:lo[k],hi:hi[k],w:votes[k]+.35*(votes[k-1]+votes[k+1])})
+   lines.push({m,b:(k-bins/2)/160,lo:lo[k],hi:hi[k],w:votes[k]+.35*(votes[k-1]+votes[k+1])})
   }
  }
  const list=[]
  for(const p of lines.sort((a,b)=>b.w-a.w)){
-  if(!list.some(q=>Math.abs(q.m-p.m)<.14&&Math.abs(q.b-p.b+.65*(q.m-p.m))<.04))list.push(p)
+  if(!list.some(q=>Math.abs(q.m-p.m)<.14*factor&&Math.abs(q.b-p.b+.65*(q.m-p.m))<.04))list.push(p)
   if(list.length>=32)break
  }
  let best=null,score=0
@@ -103,7 +110,7 @@ function cityConvergence(luma,ground,map){
   if(p.m>0||q.m<0)continue
   const y=(q.b-p.b)/(p.m-q.m),x=p.b+p.m*y
   if(x<.05||x>.95||y<-.42||y>.6)continue
-  const group=list.filter(r=>r.lo>y-.065&&r.hi>y+.17&&Math.abs(r.b+r.m*y-x)/Math.hypot(1,r.m)<.034)
+  const group=list.filter(r=>r.lo>y-.065&&r.hi>y+.17&&Math.abs(r.b+r.m*y-x)/Math.hypot(1,r.m*ratio)<.034)
   const left=group.filter(r=>r.m<0).length
   if(!left||left===group.length||group.length<3||group.every(r=>r.w<18)||group.every(r=>r.m<0||r.w<13)||group.every(r=>r.m>0||r.w<13))continue
   const weight=group.reduce((s,p)=>s+p.w,0)
@@ -113,8 +120,8 @@ function cityConvergence(luma,ground,map){
 }
 function cityFocus(m,pic,s,anchor=null){
  const {grid,luma}=citySamples(m,pic)
- const ground=cityGround(grid),vp=cityConvergence(luma,ground,m)
- const sorted=grid.map(p=>p.z).sort((a,b)=>a-b),span=sorted[2351]-sorted[48]
+ const ratio=Math.min(1,m.w/m.h),ground=cityGround(grid,ratio),vp=cityConvergence(luma,ground,m)
+ const sorted=grid.map(p=>p.z).sort((a,b)=>a-b),span=sorted.at(-49)-sorted[48]
  if(span<.065||grid.reduce((v,t)=>v+t.detail,0)<20)return {problem:'Мало перепадов глубины. Попробуй другую карту или поставь фокус вручную.'}
  const road=p=>ground?Math.abs(p.z-ground.a-ground.b*p.x-ground.c*p.y):1
  for(const t of grid){
@@ -132,8 +139,8 @@ function cityFocus(m,pic,s,anchor=null){
   if(anchor)return [{x:anchor[0],y:anchor[1],z:median(m,...anchor)}]
   const points=[]
   for(const p of grid.slice().sort((a,b)=>b[key]-a[key])){
-   if(p.x<.11||p.x>.89||p.y<.19||p.y>.86||p.z<=sorted[48]||p.z>=sorted[2351])continue
-   if(points.every(t=>Math.hypot(t.x-p.x,t.y-p.y)>.094))points.push(p)
+   if(p.x<.11||p.x>.89||p.y<.19||p.y>.86||p.z<=sorted[48]||p.z>=sorted.at(-49))continue
+   if(points.every(t=>Math.hypot((t.x-p.x)*ratio,t.y-p.y)>.094*Math.sqrt(ratio)))points.push(p)
    if(points.length===10)break
   }
   return points
@@ -154,7 +161,7 @@ function cityFocus(m,pic,s,anchor=null){
    if(isSharp(d))sharp++
    if(r>1.5)near++;if(r< -1.5)far++
    const dx=t.x-p.x,dy=t.y-p.y
-   if(dx*dx+dy*dy<.006){local+=k;nd++}
+   if(dx*dx*ratio*ratio+dy*dy<.006*ratio){local+=k;nd++}
    mass+=k;details+=k*t.detail
    interest+=k*(key==='wall'?t.wall:key==='road' ? .9*t.object+.1*t.salience:.65*t.object+.35*t.salience)
   }
@@ -183,27 +190,32 @@ function cityFocus(m,pic,s,anchor=null){
   for(const f of [.22,.45,.68])score('road',p,u*f,v*f,.2*t)
   // Also evaluate a weak tilt across the street. This retains the depth
   // progression of the ground instead of putting the entire road in focus.
-  for(const f of [-.18,.18])score('road',p,ground.c*f,ground.c*.13-ground.b*f,.2*t)
+  for(const f of [-.18,.18])score('road',p,ground.c*f*ratio,ground.c*.13-ground.b*f/ratio,.2*t)
  }
  for(const p of walls){
   const {x,y}=p
   const fit=suggest(m,[x-.19,y-.22,x+.19,y+.22],[x,y])
   const {sx,sy}=fit.p
-  if(fit.ratio<.2||Math.abs(sx)<7||Math.abs(sy)>Math.abs(sx)*1.35)continue
+  if(fit.ratio<.2||Math.abs(sx)<7*ratio||Math.abs(sy)*ratio>Math.abs(sx)*1.35)continue
   const support=grid.filter(t=>Math.abs(t.x-x)<.18&&Math.abs(t.y-y)<.21&&Math.abs(t.z-p.z-(t.x-x)*sx*.01-(t.y-y)*sy*.01)<.04)
   if(support.length<110||support.reduce((n,t)=>n+t.vertical,0)<7||ground&&support.filter(t=>road(t)>.08).length<support.length*.6)continue
   score('wall',p,sx/100,sy/100,.001*support.length)
+ }
+ function refineChoice(c){
+  const cfg={...state,A:c.A}
+  cfg.scale=tuneScale(cfg,m)
+  const stats=miniStats(cfg,m),lens=miniOptics(cfg,m)
+  if(stats.approx||stats.clip>.04||lens.A.angle>15||lens.A.at<=0||stats.p85<.75)return null
+  return {...c,scale:cfg.scale,angle:lens.A.angle,stats}
  }
  const variants=[]
  for(const list of Object.values(options)){
   // Retuning scale may push an otherwise valid tilt beyond the limit.
   // Try the next geometry before giving up on the whole family.
   for(const c of list.sort((a,b)=>b.score-a.score)){
-   const cfg={...state,A:c.A}
-   cfg.scale=tuneScale(cfg,m)
-   const stats=miniStats(cfg,m),lens=miniOptics(cfg,m)
-   if(stats.approx||stats.clip>.04||lens.A.angle>15||lens.A.at<=0||stats.p85<.75)continue
-   variants.push({...c,scale:cfg.scale,angle:lens.A.angle,stats})
+   const v=refineChoice(c)
+   if(!v)continue
+   variants.push(v)
    break
   }
  }
@@ -212,6 +224,19 @@ function cityFocus(m,pic,s,anchor=null){
  // Offer it separately from the miniature recommendation when there is ground.
  const rank=t=>t.score+(t.key==='wall'&&ground?-8:t.key==='road' ? .055:0)-Math.abs(t.stats.sharp-.095)
  variants.sort((a,b)=>rank(b)-rank(a))
+ // A second depth is useful when several groups of subjects are stacked
+ // vertically. Never move a user anchor and never auto-apply this backup.
+ if(!anchor&&ratio<1&&options.subject){
+  const lenses=variants.map(v=>miniOptics({...state,A:v.A,scale:v.scale},m))
+  for(const c of options.subject){
+   const p=c.A.pos,z=median(m,...p),r=lenses[0].raw(...p,z)
+   if(Math.abs(r)<1.5||lenses.some(o=>Math.abs(o.raw(...p,z))<1))continue
+   const v=refineChoice(c)
+   if(!v)continue
+   variants.push({...v,key:r>0?'nearer':'farther'})
+   break
+  }
+ }
  return {ground,vp,variants}
 }
 

@@ -1,4 +1,4 @@
-const CACHE='tiltlab-43e355244a7b', FILES=['./','./index.html','./app.webmanifest','./mark.svg','./mark192.png','./mark512.png'];
+const CACHE='tiltlab-21eba37957a3', FILES=['./','./index.html','./app.webmanifest','./mark.svg','./mark192.png','./mark512.png'];
 const MODEL_CACHE='tiltlab-models-95a238f349b749f7'
 async function migrateModels(){
  const next=await caches.open(MODEL_CACHE)
@@ -22,11 +22,11 @@ async function migrateModels(){
 const root=self.registration.scope, INBOX='tiltlab-incoming-v1';
 // Fetch one build-specific HTML file for both entry points. Reject a stale
 // or partial response before replacing a working offline installation.
-const BUILD='43e355244a7b'
+const BUILD='21eba37957a3'
 self.oninstall=e=>e.waitUntil((async()=>{
  const url=new URL('index.html',root)
  url.searchParams.set('v',BUILD)
- const page=await fetch(url,{cache:'no-store',integrity:'sha256-xX7xbqwv3rFQCfdxsbNmX/IUP1HnhFbBwaHRxSx6FDg='})
+ const page=await fetch(url,{cache:'no-store',integrity:'sha256-LzHQspLXxtz8MW5Rv76nYq438ZhRinqZoK7YLZbrTFc='})
  if(!page.ok)throw Error('Editor unavailable')
  const c=await caches.open(CACHE)
  await c.addAll(FILES.slice(2).map(p=>new Request(new URL(p,root),{cache:'reload'})))
@@ -34,7 +34,7 @@ self.oninstall=e=>e.waitUntil((async()=>{
  await self.skipWaiting()
 })())
 self.onmessage=e=>{
- if(e.data==='tiltlab-build')e.ports[0]?.postMessage({build:BUILD,version:'2.16'})
+ if(e.data==='tiltlab-build')e.ports[0]?.postMessage({build:BUILD,version:'2.17'})
 }
 
 async function prune(){

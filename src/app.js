@@ -129,20 +129,37 @@ function sync(){
  $('focusCriterion').textContent=S.mini?'Физическая оптика · ƒ/'+S.aperture+' · бирюза при радиусе < 0,6 px на 1000. Для большей глубины резкости увеличь число ƒ в «Оптике».':'Свободная кривая · бирюза при радиусе < 0,6 px на 1000. Порог влияет только на подсветку.'
  $('wrapaperture').querySelector('span').textContent=S.mini?'Диафрагма':'Переход · условная диафрагма'
 }
+let alongHeight=false
+function profileAxis(vertical){
+ alongHeight=vertical;press('plotX',!vertical);press('plotY',vertical);plot()
+}
+$('plotX').onclick=()=>profileAxis(false)
+$('plotY').onclick=()=>profileAxis(true)
 function plot(){
- const c=$('plot'),g=c.getContext('2d');g.clearRect(0,0,720,308);
- if(!map||tab!=='focus'||!$('volume').open)return;
- const rad=Number($('angleView').value)*Math.PI/180,co=Math.cos(rad),si=Math.sin(rad);
- const at=(x,y,z)=>[100+x*520,154+(y-.5)*229*co-(z-.5)*204*si];
- g.fillStyle='#c2c7d4';g.font='18px sans-serif';g.fillText('Ближе ↑',622,26);g.fillText('Дальше ↓',615,294);
- g.fillText('Верх фото',280,21);g.fillText('Низ фото',280,302);
+ const c=$('plot'),g=c.getContext('2d')
+ if(!map||tab!=='focus'||!$('volume').open)return
+ const H=map.h>map.w&&!alongHeight?580:410
+ if(c.height!==H)c.height=H
+ g.clearRect(0,0,720,H)
+ const rad=Number($('angleView').value)*Math.PI/180,co=Math.cos(rad),si=Math.sin(rad)
+ // Orthonormal rotation of the photo. Depth has a relative, non-metric scale.
+ const width=alongHeight?map.h:map.w,height=alongHeight?map.w:map.h
+ const depth=.56*Math.max(width,height)
+ const scale=Math.min(540/width,(H-96)/(height*co+depth*si))
+ const at=(x,y,z)=>[360+((alongHeight?y:x)-.5)*width*scale,H/2+(((alongHeight?1-x:y)-.5)*height*co-(z-.5)*depth*si)*scale]
+ g.fillStyle='#c2c7d4';g.font='22px sans-serif';g.textAlign='center'
+ g.fillText(alongHeight?'Верх':'Лево',46,H/2+7);g.fillText(alongHeight?'Низ':'Право',674,H/2+7)
+ g.fillText(rad>1.56?'Ближе':(alongHeight?'Справа':'Верх фото')+(rad?' · ближе':''),360,28)
+ g.fillText(rad>1.56?'Дальше':(alongHeight?'Слева':'Низ фото')+(rad?' · дальше':''),360,H-12)
+ g.textAlign='start'
  const ps=S.dual?['A','B']:['A'];
  const test=radiusAt(S,map);const coeff=ps.map(k=>plane(S[k],map));
- for(let y=0;y<1;y+=.024)for(let x=0;x<1;x+=.016){
+ const step=Math.max(map.w,map.h)/100
+ for(let y=.5*step/map.h;y<1;y+=step/map.h)for(let x=.5*step/map.w;x<1;x+=step/map.w){
   let z=bilinear(map,x,y),[i,j]=at(x,y,z);
   const focused=isSharp(test(x,y,z));
   const k=4*(Math.floor(y*preview.height)*preview.width+Math.floor(x*preview.width)),px=preview.data;
-  g.fillStyle=focused?'#8be8ce':'rgb('+px[k]+','+px[k+1]+','+px[k+2]+')';g.fillRect(i,j,7,5)
+  g.fillStyle=focused?'#8be8ce':'rgb('+px[k]+','+px[k+1]+','+px[k+2]+')';g.fillRect(i-2,j-2,4,4)
  }
  ps.forEach((key,k)=>{
   let [a,b,c]=coeff[k],p=(x,y)=>at(x,y,a+b*x+c*y);
@@ -161,7 +178,8 @@ $('plot').onpointerdown=e=>{if(!map)return;remember();tiltDrag=[e.clientX,e.clie
 $('plot').onpointermove=e=>{
  if(!tiltDrag)return;
  const [x,y,b,c]=tiltDrag,limit=v=>Math.min(300,Math.max(-300,Math.round(v*2)/2));
- active().sx=limit(b+(e.clientX-x)*.45);active().sy=limit(c-(e.clientY-y)*.6);refresh(true)
+ const dx=(e.clientX-x)*.45,dy=(e.clientY-y)*.6
+ active().sx=limit(b+(alongHeight?dy:dx));active().sy=limit(c+(alongHeight?dx:-dy));refresh(true)
 };
 $('plot').onpointerup=$('plot').onpointercancel=$('plot').onlostpointercapture=()=>{if(tiltDrag){tiltDrag=null;delete active().pins;delete active().rule;delete active().goal;resetTools();refresh()}};
 function overlay(){
@@ -242,13 +260,13 @@ function display(){
  }
  $('badge').hidden=!before&&!showMap&&!marks;$('badge').textContent=before?'До':showMap?'Глубина':pivotDiff?'Изменения к параллельной':'Бирюзовый · в резкости';overlay()
 }
-function dimensions(limit){
- const w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,limit/Math.max(w,h),Math.sqrt((limit>4096?24000000:13000000)/(w*h)));
+function dimensions(limit,source=img){
+ const w=source.naturalWidth,h=source.naturalHeight,k=Math.min(1,limit/Math.max(w,h),Math.sqrt((limit>4096?24000000:13000000)/(w*h)));
  return [Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))]
 }
 function readPixels(limit,source=img){
- const w=source.naturalWidth,h=source.naturalHeight,k=Math.min(1,limit/Math.max(w,h),Math.sqrt((limit>4096?24000000:13000000)/(w*h)));
- const cn=document.createElement('canvas');cn.width=Math.max(1,Math.round(w*k));cn.height=Math.max(1,Math.round(h*k));
+ const [w,h]=dimensions(limit,source)
+ const cn=document.createElement('canvas');cn.width=w;cn.height=h;
  const ctx=cn.getContext('2d',{willReadFrequently:true});
  ctx.drawImage(source,0,0,cn.width,cn.height);const data=ctx.getImageData(0,0,cn.width,cn.height);
  cn.width=cn.height=1;return data
@@ -257,7 +275,8 @@ function fit(){
  if(!img)return;
  const stage=$('stage'),box=$('frame'),r=img.naturalWidth/img.naturalHeight;
  if(innerWidth<=760&&!document.body.classList.contains('big')&&innerHeight>520){
-  stage.style.height=Math.min(innerWidth/r,Math.max(150,innerHeight*(innerHeight<650?.29:.36)))+'px';
+  const target=r<1?Math.min(innerHeight*.48,innerHeight-378):innerHeight*(innerHeight<650?.29:.36)
+  stage.style.height=Math.min(innerWidth/r,Math.max(150,target))+'px';
  }else stage.style.removeProperty('height');
  const w=Math.min(stage.clientWidth,stage.clientHeight*r);
  box.style.width=w+'px';box.style.height=w/r+'px';
@@ -410,6 +429,7 @@ async function openImage(file,index=0){
   demoScene='';listenGuide();sampleId=file?-1:index;
   $$('#strip button').forEach((b,i)=>b.setAttribute('aria-pressed',i===sampleId));
   fileName=file?file.name:'X9s Pro · '+match.time.replace(/(..)(..)(..)/,'$1:$2:$3')+' · превью';
+  $('workbench').classList.toggle('vertical',photo.naturalHeight>photo.naturalWidth)
   $('name').textContent=fileName;$('size').textContent=photo.naturalWidth+' × '+photo.naturalHeight;
   initial=depth?.focus||[.5,.5];const resume=sessions.get(sampleId);
   if(resume)sources=resume.sources;
@@ -800,7 +820,16 @@ async function checkModels(){
  }
 }
 const required=id=>id==='v3'?['v3.bin','v3-weights.bin']:[id==='v4'?'v2-fp.bin':'v2-q.bin']
+function showNetShape(){
+ if(!img)return ''
+ const shape=netShape(...dimensions(1120),+$('netSize').value).join(' × ')
+ const label='Вход ИИ '+shape+' · фото '+img.naturalWidth+' × '+img.naturalHeight
+ $('netShape').textContent=label
+ return label
+}
+$('netSize').onchange=showNetShape
 function describeModel(){
+ showNetShape()
  checkModels();
  const id=$('modelChoice').value||'v2',parts=required(id),ready=parts.every(n=>localWeights[n])&&(embedded||localWeights['runtime.bin']||!standalone)||embedded&&id==='v2'
  if(standalone&&!embedded&&!localWeights['runtime.bin'])parts.unshift('runtime.bin');
@@ -989,12 +1018,13 @@ $('save').onclick=()=>{
  resetExport();
  const options=$('resolution');options.replaceChildren();
  let last='';
- for(const limit of [6144,4096,2560,1600,1080]){
+ for(const limit of [6144,4096,3840,2560,1600,1080]){
   const [w,h]=dimensions(limit),name=w+' × '+h;if(name===last)continue;
-  options.add(new Option(name+(last?'':' · максимум'),limit));last=name
+  const tag=w===img.naturalWidth&&h===img.naturalHeight?' · исходный размер':!last?' · максимум':Math.max(w,h)===3840?' · 4K':''
+  options.add(new Option(name+tag,limit));last=name
  }
  options.selectedIndex=innerWidth<760&&Math.max(img.naturalWidth,img.naturalHeight)>4096?1:0;
- if(+options.value>4096)$('exportNote').textContent='Максимум 24 Мп. Для экономии памяти выбери 4096 px или меньше.';
+ if(Math.max(...dimensions(+options.value))>4096)$('exportNote').textContent='Максимум 24 Мп. Для экономии памяти выбери 4096 px или меньше.';
  $('export').showModal()
 };
 $$('.close').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
@@ -1325,3 +1355,25 @@ if(new URL(location.href).searchParams.has('guide')&&!new URL(location.href).sea
 
 const exampleID=new URL(location.href).searchParams.get('example')
 if(!new URL(location.href).searchParams.has('guide')&&Object.hasOwn(lessons,exampleID)&&!new URL(location.href).searchParams.has('incoming'))window.addEventListener('DOMContentLoaded',()=>sceneDemo(lessons[exampleID][0],exampleID))
+
+// The full example is loaded only on demand. Never replace a photo
+// the user has opened while its assets were in flight.
+async function verticalDemo(){
+ try{
+  const [response,depth]=await Promise.all([fetch('./examples/moscow-vertical.jpg'),decodeImage('./examples/moscow-vertical.png')])
+  if(!response.ok)throw Error('Снимок недоступен')
+  const file=new File([await response.blob()],'Moscow-2160x3840.jpg',{type:'image/jpeg'})
+  if(img||loading)return
+  workspace='auto';paintMode()
+  await openImage(file)
+  if(fileName!==file.name||!img)return
+  const src=readPixels(1120,depth)
+  if(src.width!==630||src.height!==1120||img.naturalWidth!==2160||img.naturalHeight!==3840)throw Error('Размер примера не совпал')
+  sources.ai={w:src.width,h:src.height,W:434,H:770,data:Uint8Array.from({length:src.width*src.height},(_,i)=>src.data[4*i])}
+  S.ai=100;S.ai_seen=true;updateMap();lab=null
+  $('aiStatus').textContent='Готовая карта V2 Q8 · вход 434 × 770. Фото © Andrey Filippov · CC BY 2.0.'
+  selectTab('focus');focusView(false);refresh()
+  await scanCity()
+ }catch(e){notify('Для загрузки примера 4K нужна сеть. '+e.message)}
+}
+if(exampleID==='vertical')window.addEventListener('DOMContentLoaded',()=>{if(!startQuery.has('incoming')&&!startQuery.has('guide'))verticalDemo()})
